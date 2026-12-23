@@ -3,7 +3,7 @@
 Bài tập nhóm môn **Kiến trúc và Thiết kế phần mềm** – Nhóm 13.
 
 Hệ thống gồm **7 microservice nghiệp vụ** + **API Gateway** + **Service Discovery (Eureka)**.
-Mỗi service là một ứng dụng Spring Boot riêng, có kho dữ liệu riêng, giao tiếp với nhau qua **REST API**.
+Mỗi service là một ứng dụng Spring Boot riêng, có **cơ sở dữ liệu SQLite riêng** (một file `data/<tên service>.db`), giao tiếp với nhau qua **REST API**.
 
 ```
 Trình duyệt (UI)
@@ -26,29 +26,31 @@ Trình duyệt (UI)
 - (Tùy chọn) Python 3 để chạy kiểm thử end-to-end
 
 ## 2. Chạy hệ thống (Windows)
-1. `build.bat` – build toàn bộ và chạy 40 unit test (TC01–TC30 trừ TC21, cùng TC36, TC37, TC40 và các ca phân quyền, kiểm tra đầu vào). Chạy khi hệ thống đang tắt.
-2. `start-all.bat` – mở 9 cửa sổ, mỗi cửa sổ là một service.
+1. `build.bat` – build toàn bộ và chạy 42 unit test (TC01–TC30 trừ TC21, cùng TC36, TC37, TC40, TC41, TC42 và các ca phân quyền, kiểm tra đầu vào). Chạy khi hệ thống đang tắt.
+2. `start-all.bat` – mở 9 cửa sổ, mỗi cửa sổ là một service. Lần chạy đầu, mỗi service tự tạo file CSDL của mình trong thư mục `data/` và nạp dữ liệu mẫu.
 3. Đợi khoảng 60 giây, mở:
    - Giao diện: <http://localhost:8080>
    - Eureka dashboard (danh sách service đang chạy): <http://localhost:8761>
 4. Tài khoản demo (mật khẩu `123456`): `admin`, `letan`, `xuly`, `giaonhan`, `kho`.
 5. `run-e2e.bat` – kiểm thử end-to-end qua Gateway (11 ca: TC21, TC31, TC34, TC35, TC38, TC39...).
    `run-e2e.bat --failover` thêm TC32, TC33 (script nhắc bạn tắt/bật service).
-6. `stop-all.bat` – tắt toàn bộ.
+6. `stop-all.bat` – tắt toàn bộ. Dữ liệu vẫn còn trong `data/`, lần bật sau dùng tiếp.
+7. `reset-data.bat` – xóa thư mục `data/` để quay về dữ liệu mẫu ban đầu (chạy sau `stop-all.bat`, ví dụ trước buổi demo).
 
 Linux/macOS: `mvn clean package`, rồi chạy `java -jar <service>/target/<service>.jar` cho discovery-server trước, các service sau.
 
 ## 3. Cấu trúc thư mục
 | Thư mục | Nội dung |
 |---|---|
-| `laundry-common` | Thư viện dùng chung: ngoại lệ, phân quyền theo vai trò (ma trận Bảng 2.5), định dạng lỗi, cấu hình Feign, `SystemConfig` (Singleton – các thông số cấu hình, mỗi service một thể hiện). Không chứa quy tắc nghiệp vụ |
+| `laundry-common` | Thư viện dùng chung: ngoại lệ, phân quyền theo vai trò (ma trận Bảng 2.5), định dạng lỗi, cấu hình Feign, `SystemConfig` (Singleton – các thông số cấu hình, mỗi service một thể hiện), kết nối SQLite (`db/Db`, `db/DbConfig`). Không chứa quy tắc nghiệp vụ |
 | `discovery-server` | Eureka Server |
 | `api-gateway` | Spring Cloud Gateway + giao diện web (`src/main/resources/static`); `InternalApiFilter` chặn API nội bộ |
 | `*-service` | 7 microservice nghiệp vụ |
 | `e2e` | Script kiểm thử end-to-end |
+| `data` | (tạo khi chạy) 7 file CSDL SQLite, mỗi service một file – không đưa lên git |
 
 Bên trong mỗi service chia tầng giống nhau:
-`controller` (REST API) → `service` (nghiệp vụ) → `domain` (lớp nghiệp vụ, mẫu thiết kế) → `repository` (dữ liệu riêng)
+`controller` (REST API) → `service` (nghiệp vụ) → `domain` (lớp nghiệp vụ, mẫu thiết kế) → `repository` (đọc/ghi CSDL SQLite riêng bằng `JdbcTemplate`; mỗi Repository tự tạo bảng của mình khi khởi động)
 cộng thêm `client` (gọi service khác bằng OpenFeign) và `integration` (hệ thống bên ngoài giả lập).
 
 ## 4. Vị trí các mẫu thiết kế
@@ -87,10 +89,12 @@ Các API **nội bộ** chỉ dành cho service gọi service và bị Gateway c
 Khi một service gọi service khác, các header này được chuyển tiếp tự động (`FeignSupportConfig`).
 
 ## 6. Giới hạn (cố ý giữ đơn giản)
-- Dữ liệu lưu trong bộ nhớ của từng service (mất khi tắt). Muốn dùng CSDL thật chỉ cần thay lớp trong `repository`.
-- **Lưu ý khi demo:** chỉ tắt/bật lại các service phụ trợ (notification, catalog, payment...). Nếu khởi động lại riêng
-  **order-service**, mã đơn lại bắt đầu từ DH001 trong khi processing/payment vẫn còn dữ liệu của DH001 cũ → hãy
-  `stop-all.bat` rồi `start-all.bat` để làm mới toàn bộ.
+- Mỗi service một file SQLite (Database per Service). SQLite hợp cho demo một máy, không cần cài đặt; khi triển khai thật
+  nên dùng CSDL máy chủ riêng cho từng service (PostgreSQL/MySQL) – chỉ phải viết lại các lớp trong `repository`.
+- Mã (DH001, KH001...) do bộ đếm trong từng tiến trình cấp, tiếp tục từ mã lớn nhất đã lưu khi khởi động. Vì vậy **không chạy
+  hai bản cùng một service** trên cùng dữ liệu (hai bộ đếm riêng có thể cấp trùng mã); thực tế dùng sequence của CSDL hoặc UUID.
+- Không có khóa ngoại giữa CSDL của các service khác nhau. Nếu xóa riêng một file `.db` (ví dụ chỉ `order-service.db`), dữ liệu
+  giữa các service sẽ lệch nhau → hãy dùng `reset-data.bat` để xóa đồng loạt.
 - Xác thực bằng header (minh họa): gọi thẳng cổng 8081–8087 có thể tự khai vai trò. Thực tế nên dùng JWT kiểm tra tại Gateway và đặt service trong mạng nội bộ.
 - Khi demo tắt một service, cần chờ khoảng 40–45 giây để Eureka gỡ service khỏi danh bạ.
 - Giao tiếp đồng bộ bằng REST. Có thể mở rộng sang message broker (RabbitMQ/Kafka) cho thông báo.

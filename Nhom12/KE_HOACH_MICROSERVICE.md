@@ -15,7 +15,7 @@
 | API Gateway | Spring Cloud Gateway (port 8080), phục vụ luôn giao diện web | Slide B1/B2: “API Gateway là điểm vào duy nhất” |
 | Service Discovery | Eureka (port 8761) | Slide B1: Netflix dùng Zuul + Eureka |
 | Giao tiếp | **Chỉ REST** (OpenFeign gọi qua tên service) | Slide B2: “giao tiếp qua API nhẹ”; dễ hiểu, dễ debug |
-| Dữ liệu | **Mỗi service một kho dữ liệu riêng, in-memory** (Repository interface) | Nguyên tắc Database per Service (slide B2); thầy cho phép mock dữ liệu bằng List; thay CSDL thật chỉ cần đổi lớp Repository (DIP) |
+| Dữ liệu | **Mỗi service một CSDL SQLite riêng** (file `data/<service>.db`, Repository dùng JdbcTemplate) – *ban đầu in-memory, chuyển sang SQLite ngày 23/12* | Nguyên tắc Database per Service (slide B2); việc chuyển chỉ đổi lớp Repository, controller/service/domain giữ nguyên (DIP) |
 | Phân quyền | Đăng nhập ở staff-service → UI gửi header `X-User-Id`, `X-User-Role`; mỗi service kiểm tra theo ma trận Bảng 2.5 | Giữ nguyên AccessPolicy cũ; ghi rõ hạn chế (thực tế dùng JWT) |
 | Observer giữa service | processing-service giữ danh sách listener; listener gọi REST sang notification-service; lỗi bị bắt lại | Giữ đúng mẫu Observer GoF đã học, vẫn cô lập lỗi |
 | Giao diện | 1 trang HTML/JS thuần, nhiều tab | Component diagram bắt đầu từ UI |

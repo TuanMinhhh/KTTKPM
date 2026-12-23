@@ -5,6 +5,8 @@
 >
 > **Chưa học kỹ môn này?** Đọc trang **2. Kiến thức nền** (`kien-thuc-nen.html`, khoảng 45 phút) trước. Trang này giải thích từ đầu: phần mềm web hoạt động thế nào, kiến trúc phần mềm và microservice là gì, hướng đối tượng, mẫu thiết kế, nguyên lý SOLID, cách đọc từng loại sơ đồ UML trong báo cáo, kiểm thử, xác thực và phân quyền. Cuối trang có 10 câu tự kiểm tra kèm đáp án.
 >
+> **Muốn thấy toàn cảnh hệ thống?** Đọc trang **3. Kiến trúc hệ thống** (`kien-truc.html`, khoảng 30 phút): 9 thành phần và nhiệm vụ, Gateway chuyển yêu cầu ra sao, các service gọi nhau thế nào, dữ liệu nằm ở đâu, ma trận phân quyền, chuyện gì xảy ra khi một service bị tắt, kèm 4 sơ đồ (bấm vào hình để phóng to).
+>
 > **Khi bảo vệ**, mỗi người trình bày phần của mình theo 5 bước: **yêu cầu** (làm gì) → **sơ đồ** (hình trong báo cáo) → **code** (mở file) → **test** (chứng minh chạy đúng) → **demo** (thao tác trên giao diện).
 
 ---
@@ -25,7 +27,7 @@
 | Danh bạ nội bộ | Service khởi động thì tự ghi tên, địa chỉ vào danh bạ (cổng 8761) | **Service Discovery** (phần mềm **Eureka**) |
 | Gọi điện nội bộ | Service gọi nhau qua mạng bằng HTTP | **REST**, dùng thư viện **OpenFeign** |
 
-Để đơn giản, dữ liệu được lưu trong bộ nhớ: tắt service là mất, bật lại thì tự nạp dữ liệu mẫu.
+Mỗi service lưu dữ liệu vào **một file cơ sở dữ liệu SQLite riêng** (thư mục `data/`, ví dụ `data/order-service.db`). Tắt rồi bật lại, dữ liệu vẫn còn. Lần chạy đầu tiên mỗi service tự tạo file và nạp dữ liệu mẫu.
 
 **Ai phụ trách phần nào:**
 
@@ -73,13 +75,13 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
    | Kho | Nhân viên kho |
    | Quản trị | Quản trị viên |
 
-4. **Lúc mới khởi động chưa có đơn nào** (chỉ có khách hàng mẫu). Trước khi demo, đăng nhập Lễ tân và tạo sẵn 3 đơn:
+4. **Lần chạy đầu tiên chưa có đơn nào** (chỉ có khách hàng mẫu). Trước khi demo, đăng nhập Lễ tân và tạo sẵn 3 đơn. Đơn được lưu vào CSDL nên có thể tạo từ hôm trước, hôm demo bật lên vẫn còn:
    - một đơn giặt 5 kg + ủi 3 món (161.000 đ);
    - một đơn **chỉ giặt**, không ủi (để thấy bước ủi bị bỏ qua);
    - một đơn **lấy tận nơi** (để demo giao nhận).
 5. Demo cô lập lỗi: đóng cửa sổ của notification-service hoặc catalog-service, **chờ khoảng 45 giây** rồi mới thao tác. Lúc nhóm chạy thử, danh bạ Eureka mất khoảng 40–44 giây mới gạch tên service đã tắt.
-6. **Không** khởi động lại riêng order-service: mã đơn sẽ đếm lại từ đầu và trùng với dữ liệu cũ ở các service khác. Muốn làm mới thì chạy `stop-all.bat` rồi `start-all.bat`.
-7. `run-e2e.bat` tự tạo thêm đơn và tạm đổi giá một dịch vụ, nên chạy nó **sau** khi demo trên giao diện.
+6. Muốn **xóa sạch, quay về dữ liệu mẫu**: chạy `stop-all.bat`, rồi `reset-data.bat` (xóa thư mục `data/`), rồi `start-all.bat`. Muốn chứng minh dữ liệu được lưu thật: `stop-all.bat` rồi `start-all.bat` – các đơn vẫn còn, đơn mới được cấp mã tiếp theo (không trùng).
+7. `run-e2e.bat` tự tạo thêm đơn (và các đơn này được lưu lại), nên chạy nó **sau** khi demo trên giao diện, hoặc chạy xong thì `reset-data.bat`.
 8. Slide: `slides/Slide_Nhom13_Microservices.pptx` (mỗi slide có ghi chú thuyết trình).
 9. Báo cáo: `report/BaoCao_Nhom13_Microservices.pdf` (bản nộp, 27 trang). Bản đầy đủ, chi tiết hơn nằm ở `report/ban-day-du/` để tra cứu khi bị hỏi sâu.
 
@@ -101,10 +103,10 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
   Là danh bạ. Service khởi động thì tự ghi tên và địa chỉ, rồi cứ 5 giây báo "tôi còn chạy" một lần. Ai cần gọi thì tra theo tên. Nhờ vậy service đổi cổng hay đổi máy cũng không phải sửa code.
 
 - **Database per Service là gì? Sao không dùng chung một cơ sở dữ liệu?**
-  Nếu dùng chung, các service phụ thuộc nhau qua cấu trúc bảng: sửa bảng của service này có thể làm hỏng service kia. Ở đây mỗi service có kho dữ liệu riêng (lớp *repository*); cần dữ liệu của service khác thì gọi API của nó.
+  Nếu dùng chung, các service phụ thuộc nhau qua cấu trúc bảng: sửa bảng của service này có thể làm hỏng service kia. Ở đây mỗi service có **file SQLite riêng** (`data/<tên service>.db`) và chỉ lớp *repository* của chính nó mở file đó; cần dữ liệu của service khác thì gọi API của nó. Giữa các file không có khóa ngoại: đơn hàng chỉ ghi mã chi nhánh `CN001`, không "nối bảng" sang CSDL của branch-service.
 
-- **Vì sao dữ liệu lưu trong bộ nhớ?**
-  Đề tài tập trung vào kiến trúc. Mọi thao tác dữ liệu đều đi qua lớp Repository, nên muốn dùng cơ sở dữ liệu thật chỉ cần viết lớp Repository mới, phần còn lại giữ nguyên (*nguyên lý DIP*: phụ thuộc vào giao diện, không phụ thuộc vào cách làm cụ thể).
+- **Dữ liệu lưu ở đâu? Sao chọn SQLite?**
+  Mỗi service một file SQLite. SQLite là cơ sở dữ liệu nằm gọn trong một file, không phải cài máy chủ CSDL, nên `start-all.bat` vẫn chạy được ngay trên máy bất kỳ – hợp với demo. Mỗi lớp Repository tự tạo bảng của mình khi service khởi động (`CREATE TABLE IF NOT EXISTS`) và đọc/ghi bằng câu SQL qua `JdbcTemplate` của Spring. Phần `controller`, `service`, `domain` không đổi gì khi chuyển từ lưu trong bộ nhớ sang SQLite – đúng như *nguyên lý DIP*: phụ thuộc vào giao diện, không phụ thuộc vào cách làm cụ thể. Ví dụ rõ nhất: `StaffService` chỉ biết interface `EmployeeRepository`; lớp cài đặt đổi từ `InMemoryEmployeeRepository` sang `SqliteEmployeeRepository` mà `StaffService` không phải sửa dòng nào. Khi triển khai thật sẽ dùng PostgreSQL/MySQL riêng cho từng service – lại chỉ phải viết lại Repository.
 
 - **Phân quyền làm thế nào?**
   Đăng nhập ở staff-service. Sau đó giao diện gửi kèm mỗi yêu cầu một "thẻ nhân viên" (header `X-User-Id`, `X-User-Role`). Các API được chia thành 3 loại:
@@ -137,7 +139,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 | **Strategy** | Nhiều cách làm cùng một việc, chọn cách phù hợp | Tính tiền theo kg hoặc theo món |
 | **Prototype** | Photo bản mẫu rồi sửa, khỏi làm lại từ đầu | Nhân bản một gói dịch vụ |
 | API Gateway, Service Discovery | Quầy lễ tân, danh bạ | `api-gateway`, `discovery-server` |
-| Database per Service | Mỗi phòng giữ sổ sách riêng | Mỗi service một repository riêng |
+| Database per Service | Mỗi phòng giữ sổ sách riêng | Mỗi service một file SQLite riêng, chỉ repository của nó được mở |
 
 **File cần mở khi trình bày** (theo thứ tự):
 1. `api-gateway/src/main/resources/application.yml` – bảng chỉ đường. `lb://catalog-service` nghĩa là "tra Eureka xem catalog-service ở đâu rồi chuyển tới".
@@ -158,7 +160,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 3. *Prototype sao chép sâu hay nông?* – Kết hợp: gói con được sao chép tiếp (sâu), còn dịch vụ đơn thì bản sao dùng chung với gói gốc. Nhờ vậy đổi giá một dịch vụ thì cả gói gốc lẫn bản sao cùng đổi, đúng ý "giá gói tính từ giá các thành phần". *Lưu ý:* chú thích trong code `ServicePackage.java` ghi "nhân bản sâu (gói con được nhân bản, dịch vụ đơn dùng chung)" – nghĩa là sâu theo cấu trúc gói; nếu thầy hỏi thì giải thích như trên.
 4. *Strategy khác viết if/else thế nào?* – Mỗi cách tính nằm trong một lớp riêng và tự kiểm tra điều kiện của mình (ví dụ theo món thì phải là số nguyên). Nơi tính tiền (`priceFor()`) chỉ gọi `calculate()` và không phải sửa. Muốn thêm cách tính mới (ví dụ theo m² cho chăn) thì cần: 1 lớp chiến lược mới + 1 giá trị mới trong `PricingUnit` + 1 dòng chọn trong `PricingStrategies.forUnit()`. Phần tính tiền không đổi – gần với *nguyên lý Open/Closed* (mở để mở rộng, hạn chế sửa code cũ).
 5. *Gateway biết service ở đâu bằng cách nào?* – Thấy `lb://catalog-service` thì hỏi Eureka, rồi chọn một bản đang chạy.
-6. *Nếu chạy 2 bản catalog-service?* – Cả hai đăng ký cùng một tên; Gateway và Feign tự chia đều yêu cầu cho hai bản. **Nhưng** hiện dữ liệu lưu trong bộ nhớ của từng bản, nên đổi giá ở bản này thì bản kia không biết. Muốn chạy nhiều bản thật sự thì các bản phải dùng chung một cơ sở dữ liệu thật – đây là hạn chế của việc lưu trong bộ nhớ.
+6. *Nếu chạy 2 bản catalog-service?* – Cả hai đăng ký cùng một tên; Gateway và Feign tự chia đều yêu cầu cho hai bản. Hai bản trên cùng máy sẽ mở chung file `catalog-service.db`, nên đổi giá ở bản này thì bản kia thấy. **Nhưng** bộ đếm mã (DV001, DV002…) nằm trong từng tiến trình, nên hai bản cùng thêm dịch vụ có thể cấp trùng mã. Muốn chạy nhiều bản thật sự thì dùng CSDL máy chủ (PostgreSQL) và để CSDL sinh mã (sequence) hoặc dùng UUID.
 
 ---
 
@@ -180,7 +182,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 3. `order-service/.../facade/OrderProcessFacade.java` – `receiveOrder()` (tạo đơn, có bù trừ), `pay()` (thu tiền), `summary()` (chi tiết đơn gộp từ nhiều service).
 4. `order-service/.../client/*.java` – 4 "số điện thoại" (Feign client) để gọi catalog, branch, processing, payment.
 5. `branch-service/.../service/InventoryService.java` – nhập/xuất kho từng chi nhánh (QĐ05), cảnh báo sắp hết.
-6. Test: `OrderServiceTest` (TC07–TC11, TC26 phần đơn hàng, TC27, TC29, TC30, TC36, TC40, kiểm tra quyền xem) và `BranchServiceTest` (TC11, TC28).
+6. Test: `OrderServiceTest` (TC07–TC11, TC26 phần đơn hàng, TC27, TC29, TC30, TC36, TC40, TC41, kiểm tra quyền xem). TC41 = lưu đơn vào file SQLite, "khởi động lại", đơn và giá đã chụp vẫn còn, mã đơn mới không trùng và `BranchServiceTest` (TC11, TC28).
 
 **Demo phần mình:**
 1. Đăng nhập Lễ tân, tạo đơn giặt 5 kg + ủi 3 món → tổng 161.000 đ. (Phần demo này bạn có thể làm luôn bước "tạo sẵn 3 đơn" ở Phần chung.)
@@ -218,7 +220,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 4. `processing-service/.../observer/NotificationListener.java` – người nghe (*Observer*): nghe thấy thì gọi sang notification-service. `config/ObserverConfig.java` – đăng ký người nghe lúc khởi động.
 5. `processing-service/.../service/DeliveryService.java` – giao nhận: hỏi staff-service xem người được cử có phải nhân viên giao nhận không, ghi hành trình GPS (giả lập).
 6. `notification-service/.../service/NotificationService.java` – soạn và gửi tin, lưu lịch sử.
-7. Test: `ProcessingServiceTest` (TC12–TC16, TC23, TC24, TC37) và `NotificationServiceTest` (TC15, TC17). TC15 = tạo đơn + 3 lần chuyển trạng thái → 4 sự kiện, 4 tin nhắn.
+7. Test: `ProcessingServiceTest` (TC12–TC16, TC23, TC24, TC37, TC42 – khởi động lại vẫn còn trạng thái, lịch sử, giao nhận, GPS và đơn chuyển tiếp đúng) và `NotificationServiceTest` (TC15, TC17). TC15 = tạo đơn + 3 lần chuyển trạng thái → 4 sự kiện, 4 tin nhắn.
 
 **Demo phần mình** (cần 3 đơn tạo sẵn ở Phần chung):
 1. Đăng nhập **Xử lý**, bấm "Chuyển trạng thái" nhiều lần. Chỉ ra đơn chỉ giặt thì bỏ qua bước ủi.
@@ -259,7 +261,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 1. `payment-service/.../domain/PaymentCreator.java` – `pay()` là quy trình chung; `createProcessor()` là "factory method" để lớp con điền vào. Tiếp theo là `PaymentCreators.java` và các lớp `*PaymentProcessor`.
 2. `payment-service/.../integration/PaymentGatewayAdapter.java` + `ExternalPayApi.java` (hệ thống bên ngoài – *Adaptee*).
 3. `notification-service/.../integration/SmsSenderAdapter.java` – đổi số 0901… thành +84901….
-4. `laundry-common/.../SystemConfig.java` (Singleton); `security/AuthorizationService.java`, `AccessPolicy.java` (phân quyền); `feign/FeignSupportConfig.java` (chuyển thẻ nhân viên khi service gọi service).
+4. `laundry-common/.../SystemConfig.java` (Singleton); `security/AuthorizationService.java`, `AccessPolicy.java` (phân quyền); `feign/FeignSupportConfig.java` (chuyển thẻ nhân viên khi service gọi service); `db/Db.java`, `db/DbConfig.java` (mở file SQLite riêng của từng service). Ở staff-service: `repository/SqliteEmployeeRepository.java` – cài đặt interface `EmployeeRepository` bằng SQLite.
 5. `api-gateway/.../InternalApiFilter.java` – chặn API nội bộ khi bị gọi từ bên ngoài.
 6. Test đơn vị: `PaymentServiceTest` (TC18–TC20, TC22), `CommonPatternTest` (TC01, TC25), `StaffServiceTest` (đăng nhập đúng/sai, chỉ quản trị viên được tạo nhân viên).
 7. Test chạy cả hệ thống `e2e/e2e_test.py` (chạy bằng `run-e2e.bat`, gọi qua Gateway): 11 phép kiểm tra gồm TC31, 5 luồng E2E-01..05, TC21, TC34, TC35, TC38, TC39. Chạy thêm tùy chọn `--failover` thì có thêm TC32, TC33 (tắt service), tổng 13.
@@ -280,3 +282,4 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 6. *Vì sao payment-service không tự hỏi order-service số tiền? Người dùng có tự khai số tiền được không?* – Facade ở order-service gửi sẵn số tiền đã chép trong đơn, nên payment-service không phụ thuộc order-service và không có gọi vòng tròn. Người dùng không tự khai được: `POST /api/payments` là API nội bộ, Gateway chặn khi gọi từ ngoài (TC38). Người dùng chỉ thu tiền được qua `/api/orders/{id}/payments`.
 7. *Kiểm tra quyền đặt ở đâu?* – Trong từng service (`AuthorizationService.require`), nên dù gọi qua Gateway hay service gọi service đều bị kiểm tra. Ngoại lệ là API nội bộ gửi thông báo (`POST /api/notifications/order-status`): API này không kiểm tra quyền trong service, mà được bảo vệ bằng cách Gateway chặn khi gọi từ bên ngoài.
 8. *Lỗi giữa các service xử lý thế nào?* – `FeignSupportConfig` đọc nội dung lỗi của service được gọi và giữ nguyên câu thông báo (ví dụ 503 "Service … hiện không khả dụng."). Nếu không kết nối được tới service đó (service đã tắt), `GlobalExceptionHandler` trả 503 "Không kết nối được tới … Vui lòng thử lại sau.".
+9. *Dữ liệu lưu thế nào? Sao không dùng JPA/Hibernate?* – Mỗi service một file SQLite; lớp `Db` trong `laundry-common` mở file đó (thư mục `data/`), mỗi Repository tự tạo bảng và viết câu SQL bằng `JdbcTemplate`. Không dùng JPA vì phải gắn chú thích `@Entity` lên các lớp domain – đúng những lớp đang minh họa mẫu thiết kế (Composite, State...) – và Hibernate không hỗ trợ sẵn SQLite. Mã mới không trùng sau khi khởi động lại nhờ `IdGenerator.seen()`: lúc khởi động, Repository báo các mã đã có để bộ đếm chạy tiếp từ số lớn nhất.

@@ -1,6 +1,7 @@
 package com.laundry.order;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -8,6 +9,7 @@ import com.laundry.common.AccessDeniedException;
 import com.laundry.common.BusinessException;
 import com.laundry.common.IdGenerator;
 import com.laundry.common.RemoteServiceException;
+import com.laundry.common.db.Db;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
 import com.laundry.common.security.Role;
@@ -21,10 +23,12 @@ import com.laundry.order.repository.OrderRepository;
 import com.laundry.order.service.CustomerService;
 import com.laundry.order.service.OrderService;
 import com.laundry.order.service.ReportService;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class OrderServiceTest {
     private final CurrentUser reception = CurrentUser.of("NV002", Role.RECEPTION);
@@ -51,8 +55,9 @@ class OrderServiceTest {
         branches = new FakeClients.Branch();
         processing = new FakeClients.Processing();
         payments = new FakeClients.Payment();
-        customers = new CustomerService(new CustomerRepository(), auth);
-        orders = new OrderService(new OrderRepository(), auth, customers, branches, catalog);
+        Db db = Db.memory();   // một CSDL SQLite trong bộ nhớ cho cả hai bảng (đơn tham chiếu khách hàng)
+        customers = new CustomerService(new CustomerRepository(db), auth);
+        orders = new OrderService(new OrderRepository(db), auth, customers, branches, catalog);
         facade = new OrderProcessFacade(orders, customers, branches, processing, payments, auth);
         reports = new ReportService(orders, branches, payments, auth);
         an = customers.create(reception, "Nguyễn Văn An", "0901234567", "12 Cầu Giấy");
@@ -195,5 +200,36 @@ class OrderServiceTest {
         assertThrows(BusinessException.class, () -> facade.receiveOrder(reception,
             orders.newOrder(reception).customer(an.id()).branch("CN002").addLine("DV001", 1)));
         assertEquals("DH002", storeOrder().id(), "đơn thất bại vì kiểm tra nghiệp vụ không được tiêu tốn mã");
+    }
+
+    @Test
+    @DisplayName("TC41 - SQLite: khởi động lại order-service → khách, đơn và giá đã chụp vẫn còn; mã đơn mới không trùng")
+    void tc41_persistAfterRestart(@TempDir Path dir) {
+        String file = dir.resolve("order-service.db").toString();
+        AuthorizationService auth = new AuthorizationService();
+
+        // Lần chạy thứ nhất: tạo một đơn và lưu vào file
+        Db first = Db.file(file);
+        CustomerService c1 = new CustomerService(new CustomerRepository(first), auth);
+        OrderService o1 = new OrderService(new OrderRepository(first), auth, c1, branches, catalog);
+        String kh = c1.create(reception, "Lê Minh Châu", "0987654321", "8 Nguyễn Trãi").id();
+        String dh = o1.create(reception, o1.newOrder(reception).customer(kh).branch("CN001")
+            .addLine("DV001", 5).addLine("DV004", 3)).id();
+
+        // "Khởi động lại": bộ đếm mã về 0 như JVM mới, mở lại đúng file đó
+        IdGenerator.reset();
+        Db second = Db.file(file);
+        CustomerService c2 = new CustomerService(new CustomerRepository(second), auth);
+        OrderService o2 = new OrderService(new OrderRepository(second), auth, c2, branches, catalog);
+
+        Order saved = o2.get(reception, dh);
+        assertEquals(161_000L, saved.total());
+        assertEquals(2, saved.lines().size());
+        assertEquals(25_000L, saved.lines().get(0).unitPrice(), "giá đã chụp lúc tạo đơn (QĐ06) phải còn nguyên");
+        assertEquals(List.of("IRON"), saved.lines().get(1).types());
+        assertEquals("Lê Minh Châu", c2.get(kh).name());
+        String next = o2.create(reception, o2.newOrder(reception).customer(kh).branch("CN001").addLine("DV001", 1)).id();
+        assertNotEquals(dh, next, "mã đơn mới không được trùng mã đã lưu");
+        assertEquals("DH" + String.format("%03d", Integer.parseInt(dh.substring(2)) + 1), next);
     }
 }

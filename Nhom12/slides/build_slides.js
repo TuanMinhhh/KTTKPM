@@ -129,7 +129,7 @@ agenda.forEach(([t, who], i) => {
   text(s, who, { x: 1.6, y: y + 0.36, w: 6.2, h: 0.3, fontSize: 14, color: C.accent4 });
 });
 card(s, 8.5, 1.55, 4.2, 4.6, C.background2, "summary");
-const stats = [["7", "microservice nghiệp vụ"], ["10", "mẫu thiết kế GoF"], ["40/40", "unit test đạt"]];
+const stats = [["7", "microservice nghiệp vụ"], ["10", "mẫu thiết kế GoF"], ["42/42", "unit test đạt"]];
 stats.forEach(([n, l], i) => {
   text(s, n, { x: 8.8, y: 1.8 + i * 1.45, w: 3.6, h: 0.8, fontSize: 44, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
   text(s, l, { x: 8.8, y: 2.6 + i * 1.45, w: 3.6, h: 0.35, fontSize: 15, color: C.text1 });
@@ -193,7 +193,7 @@ s.addNotes("Minh: bốn phong cách theo bài giảng. Microservices thắng ở
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kiến trúc" });
 title(s, "Kiến trúc tổng thể");
 img(s, DIA("H2_1_kien_truc_tong_the.png"), 0.6, 1.3, 12.1, 5.5, "Kiến trúc tổng thể");
-s.addNotes("Mọi yêu cầu từ giao diện đi qua API Gateway (8080). Gateway hỏi Eureka (8761) để biết service ở đâu. 7 service, mỗi service một tiến trình và một kho dữ liệu riêng. Cổng thanh toán, SMS, GPS là giả lập.");
+s.addNotes("Mọi yêu cầu từ giao diện đi qua API Gateway (8080). Gateway hỏi Eureka (8761) để biết service ở đâu. 7 service, mỗi service một tiến trình và một CSDL SQLite riêng (file .db). Cổng thanh toán, SMS, GPS là giả lập.");
 
 // 6. Phân rã 7 service
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kiến trúc" });
@@ -230,7 +230,7 @@ title(s, "Giao tiếp REST và dữ liệu riêng từng service");
 img(s, DIA("H2_2_phu_thuoc_service.png"), 0.6, 1.3, 12.1, 3.0, "Quan hệ gọi REST");
 const comm = [
   ["REST + OpenFeign", "Gọi theo tên service; header người dùng được chuyển tiếp để service đích tự kiểm tra quyền"],
-  ["Database per Service", "Không đọc dữ liệu của service khác; cần thì gọi API"],
+  ["Database per Service", "Mỗi service một file SQLite riêng; cần dữ liệu khác thì gọi API"],
   ["QĐ06 tự nhiên", "order-service chép giá từ catalog-service vào dòng đơn của mình"],
   ["QĐ07 tự nhiên", "Xử lý ở processing-service, thanh toán ở payment-service"],
 ];
@@ -380,7 +380,7 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mẫu thiết kế" })
 title(s, "Các mẫu kiến trúc microservice");
 [["API Gateway", "Giao diện không phải biết địa chỉ 7 service", "Một cổng 8080 định tuyến theo tên service, chặn API nội bộ, trả 503 thống nhất"],
  ["Service Discovery", "Địa chỉ, cổng có thể đổi; có thể chạy nhiều bản", "Service tự đăng ký với Eureka; Gateway và Feign tra theo tên, cân bằng tải"],
- ["Database per Service", "CSDL chung làm các service dính nhau", "Mỗi service sở hữu dữ liệu; cần dữ liệu khác thì gọi API"],
+ ["Database per Service", "CSDL chung làm các service dính nhau", "Mỗi service một CSDL SQLite riêng; cần dữ liệu khác thì gọi API"],
  ["Saga (đơn giản)", "Tạo đơn ghi dữ liệu ở 2 service", "processing lỗi thì order-service hủy đơn vừa tạo (bù trừ)"]].forEach(([n, prob, sol], i) => {
   const x = 0.6 + i * 3.07;
   card(s, x, 1.45, 2.87, 4.9, C.background2, "pattern");
@@ -397,7 +397,7 @@ s.addNotes("Minh: API Gateway và Service Discovery có trong bài giảng (Netf
 pres.addSection({ title: "Kết quả" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kết quả" });
 title(s, "Kiểm thử: đúng nghiệp vụ và đúng kiến trúc");
-[["40/40", "unit test JUnit", "TC01–TC30 (trừ TC21) cùng TC36, TC37, TC40, phân quyền, kiểm tra đầu vào; service khác dùng bản giả"],
+[["42/42", "unit test JUnit", "TC01–TC30 (trừ TC21) cùng TC36, TC37, TC40–TC42, phân quyền, kiểm tra đầu vào; service khác dùng bản giả"],
  ["11/11", "kiểm thử đầu-cuối", "Gọi qua Gateway như người dùng thật"],
  ["2/2", "kiểm thử cô lập lỗi", "Tắt notification (TC32) và catalog (TC33) – hệ thống vẫn chạy"]].forEach(([n, l, d], i) => {
   const x = 0.6 + i * 4.1;
@@ -416,7 +416,7 @@ s.addTable(tc.map((r, i) => r.map((c) => (i === 0 ? { text: c, options: { bold: 
   x: 0.6, y: 4.2, w: 12.1, colW: [1.2, 9.4, 1.5], fontSize: 14, color: C.text1, border: { type: "solid", pt: 0.75, color: "BFD3D9" },
   rowH: 0.44, valign: "middle", margin: 0.08, objectName: "tests",
 });
-s.addNotes("Trường: mvn clean package chạy 40 test; e2e_test.py chạy 11 ca qua Gateway; TC32/TC33 tắt hẳn service (chờ Eureka gỡ ~40 giây) để chứng minh cô lập lỗi.");
+s.addNotes("Trường: mvn clean package chạy 42 test; e2e_test.py chạy 11 ca qua Gateway; TC32/TC33 tắt hẳn service (chờ Eureka gỡ ~40 giây) để chứng minh cô lập lỗi.");
 
 // 17. Demo
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kết quả" });
@@ -444,8 +444,8 @@ s.addNotes("Chạy start-all.bat trước giờ bảo vệ. Nếu máy lỗi, d�
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Kết quả" });
 s.addText("Kết luận", { placeholder: "title" });
 s.addText("Microservices giúp hệ thống chịu lỗi, triển khai độc lập và chia việc rõ ràng – với thiết kế giữ ở mức đơn giản", { placeholder: "body" });
-const done = ["7 service + Gateway + Eureka, giao diện web", "10 mẫu GoF (mỗi mẫu có test) + 4 mẫu kiến trúc", "40/40 unit test, 11/11 E2E, cô lập lỗi đạt"];
-const next = ["CSDL thật cho từng service", "JWT tại Gateway", "Message broker cho thông báo, Docker"];
+const done = ["7 service + Gateway + Eureka, giao diện web", "10 mẫu GoF (mỗi mẫu có test) + 4 mẫu kiến trúc", "42/42 unit test, 11/11 E2E, cô lập lỗi đạt"];
+const next = ["PostgreSQL thay SQLite để chạy nhiều bản", "JWT tại Gateway", "Message broker cho thông báo, Docker"];
 [["Đạt được", done], ["Hướng phát triển", next]].forEach(([h, list], i) => {
   const x = 0.8 + i * 4.6;
   text(s, h, { x, y: 5.05, w: 4.3, h: 0.4, fontSize: 18, bold: true, color: C.accent3 });

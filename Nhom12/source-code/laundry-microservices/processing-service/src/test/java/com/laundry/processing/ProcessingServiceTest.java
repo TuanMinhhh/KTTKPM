@@ -2,10 +2,12 @@ package com.laundry.processing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.laundry.common.AccessDeniedException;
 import com.laundry.common.BusinessException;
 import com.laundry.common.NotFoundException;
+import com.laundry.common.db.Db;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
 import com.laundry.common.security.Role;
@@ -20,12 +22,14 @@ import com.laundry.processing.repository.DeliveryRepository;
 import com.laundry.processing.repository.ProcessingRepository;
 import com.laundry.processing.service.DeliveryService;
 import com.laundry.processing.service.ProcessingService;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ProcessingServiceTest {
     private final CurrentUser reception = CurrentUser.of("NV002", Role.RECEPTION);
@@ -51,8 +55,9 @@ class ProcessingServiceTest {
         AuthorizationService auth = new AuthorizationService();
         publisher = new OrderStatusPublisher();
         publisher.subscribe(received::add);   // Observer ghi lại sự kiện để kiểm tra
-        ProcessingRepository processingRepo = new ProcessingRepository();
-        deliveries = new DeliveryService(new DeliveryRepository(), processingRepo, auth, staff, new SimulatedGpsProvider());
+        Db db = Db.memory();   // CSDL SQLite trong bộ nhớ, sạch cho mỗi test
+        ProcessingRepository processingRepo = new ProcessingRepository(db);
+        deliveries = new DeliveryService(new DeliveryRepository(db), processingRepo, auth, staff, new SimulatedGpsProvider());
         processing = new ProcessingService(processingRepo, auth, publisher, deliveries);
     }
 
@@ -172,5 +177,37 @@ class ProcessingServiceTest {
             new ProcessingService.StartRequest("<script>", "KH001", "0901234567", "CN001", false, "AT_STORE", null, null)));
         start("DH001", false);
         assertThrows(AccessDeniedException.class, () -> processing.all(CurrentUser.of("NV005", Role.WAREHOUSE)));
+    }
+
+    @Test
+    @DisplayName("TC42 - SQLite: khởi động lại processing-service → trạng thái, lịch sử, giao nhận và GPS còn nguyên; đơn chuyển tiếp đúng")
+    void tc42_persistAfterRestart(@TempDir Path dir) {
+        String file = dir.resolve("processing-service.db").toString();
+        AuthorizationService auth = new AuthorizationService();
+
+        // Lần chạy thứ nhất: đơn lấy tận nơi (không là ủi) – phân công, lấy đồ, bắt đầu giặt
+        Db first = Db.file(file);
+        ProcessingRepository repo1 = new ProcessingRepository(first);
+        DeliveryService d1 = new DeliveryService(new DeliveryRepository(first), repo1, auth, staff, new SimulatedGpsProvider());
+        ProcessingService p1 = new ProcessingService(repo1, auth, publisher, d1);
+        p1.start(reception, new ProcessingService.StartRequest("DH001", "KH001", "0901234567", "CN001",
+            false, "HOME_PICKUP", "12 Cầu Giấy", "12 Cầu Giấy"));
+        d1.assign(reception, "DH001", "NV004");
+        d1.markPickedUp(courier, "DH001");
+        p1.advance(processor, "DH001");
+
+        // "Khởi động lại": mở lại đúng file đó bằng các đối tượng mới
+        Db second = Db.file(file);
+        ProcessingRepository repo2 = new ProcessingRepository(second);
+        DeliveryService d2 = new DeliveryService(new DeliveryRepository(second), repo2, auth, staff, new SimulatedGpsProvider());
+        ProcessingService p2 = new ProcessingService(repo2, auth, publisher, d2);
+
+        assertEquals(StatusCode.WASHING, p2.statusOf("DH001"));
+        assertEquals(2, p2.history("DH001").size());
+        assertEquals(DeliveryStatus.PICKED_UP, d2.find("DH001").status());
+        assertEquals("NV004", d2.find("DH001").courierId());
+        assertTrue(!d2.find("DH001").track().isEmpty(), "các điểm GPS phải được lưu lại");
+        // State được dựng lại đúng: đơn không là ủi đi thẳng từ Đang giặt sang Sẵn sàng giao
+        assertEquals(StatusCode.READY, p2.advance(processor, "DH001").to());
     }
 }

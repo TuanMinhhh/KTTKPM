@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.laundry.notification.domain.Notification;
+import com.laundry.common.db.Db;
 import com.laundry.notification.integration.ExternalSmsApi;
 import com.laundry.notification.integration.SmsSenderAdapter;
 import com.laundry.notification.repository.NotificationRepository;
@@ -21,7 +22,7 @@ class NotificationServiceTest {
     @BeforeEach
     void setUp() {
         smsApi = new ExternalSmsApi();
-        notifications = new NotificationService(new SmsSenderAdapter(smsApi), new NotificationRepository(),
+        notifications = new NotificationService(new SmsSenderAdapter(smsApi), new NotificationRepository(Db.memory()),
             new com.laundry.common.security.AuthorizationService());
     }
 

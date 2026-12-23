@@ -21,6 +21,16 @@ public class Delivery {
         this.returnAddress = returnAddress;
     }
 
+    /** Dựng lại hồ sơ giao nhận đã lưu trong CSDL (dùng bởi DeliveryRepository). */
+    public static Delivery restore(String orderId, String branchId, String pickupAddress, String returnAddress,
+                                   String courierId, DeliveryStatus status, List<GpsPoint> track) {
+        Delivery d = new Delivery(orderId, branchId, pickupAddress, returnAddress);
+        d.courierId = courierId;
+        d.status = status;
+        d.track.addAll(track);
+        return d;
+    }
+
     public String orderId() { return orderId; }
     public String branchId() { return branchId; }
     public String pickupAddress() { return pickupAddress; }

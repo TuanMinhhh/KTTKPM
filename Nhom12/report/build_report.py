@@ -49,7 +49,7 @@ set_rich(P(12), "**Thiết kế kiến trúc:** Lựa chọn kiến trúc Micros
                 "theo nghiệp vụ, có API Gateway làm điểm vào duy nhất và Service Discovery (Eureka) để các service tìm thấy nhau.")
 set_rich(P(15), "**Cài đặt và kiểm thử:** Xây dựng 7 microservice bằng Spring Boot cùng API Gateway, Eureka và giao diện web; "
                 "kiểm thử đơn vị trong từng service và kiểm thử đầu-cuối qua Gateway, chuẩn bị kịch bản trình diễn.")
-set_rich(P(39), "Mỗi service lưu dữ liệu trong bộ nhớ (in-memory) thay vì cơ sở dữ liệu thật; xác thực người dùng ở mức minh họa "
+set_rich(P(39), "Mỗi service lưu dữ liệu vào một cơ sở dữ liệu SQLite riêng (một file, không cần cài máy chủ CSDL); xác thực người dùng ở mức minh họa "
                 "(header sau đăng nhập) thay vì JWT; các service chạy trên một máy, mỗi service là một tiến trình riêng.")
 assign = T(42)
 set_cell(assign.rows[1].cells[3], "Nhóm trưởng; phụ trách API Gateway, Service Discovery và catalog-service (dịch vụ, bảng giá); "
@@ -211,11 +211,11 @@ def chapter2():
                "Vì lời gọi là đồng bộ, khi notification-service treo thì thao tác chuyển trạng thái phải chờ tới hết thời gian chờ (5 giây); hướng khắc phục là gửi bất đồng bộ hoặc qua message broker."),
         bullet("Gateway trả 503 với thông báo dễ hiểu khi service đích đang tắt hoặc chưa đăng ký với Eureka."),
         heading("2.7. Quản lý dữ liệu"),
-        bullet("**Database per Service:** mỗi service có kho dữ liệu riêng, truy cập qua lớp Repository; không service nào đọc trực tiếp dữ liệu của service khác."),
+        bullet("**Database per Service:** mỗi service có một CSDL SQLite riêng (file data/<tên service>.db), chỉ lớp Repository của service đó truy cập; không service nào đọc trực tiếp dữ liệu của service khác, giữa các CSDL không có khóa ngoại."),
         bullet("**Tham chiếu chéo chỉ lưu mã:** đơn hàng lưu mã chi nhánh, mã dịch vụ; hồ sơ xử lý lưu mã đơn. Dữ liệu cần dùng được truyền kèm khi gọi (ví dụ số điện thoại khách gửi sang processing-service để gửi thông báo, tránh gọi ngược)."),
         bullet("**QĐ06:** dòng đơn lưu bản sao đơn giá và thành tiền tại thời điểm tạo đơn trong dữ liệu của order-service; catalog-service đổi giá sau đó không ảnh hưởng đơn cũ."),
         bullet("**QĐ07:** trạng thái xử lý (processing-service) và trạng thái thanh toán (payment-service) nằm ở hai service khác nhau nên luôn độc lập; màn hình chi tiết đơn gộp hai trạng thái qua Facade."),
-        bullet("**Bản cài đặt demo:** dữ liệu lưu trong bộ nhớ của từng service; chuyển sang cơ sở dữ liệu thật chỉ cần thay lớp Repository, không ảnh hưởng tầng nghiệp vụ."),
+        bullet("**Bản cài đặt:** Repository dùng Spring JdbcTemplate viết câu SQL trực tiếp và tự tạo bảng khi service khởi động; chọn SQLite vì gói gọn trong một file, chạy demo không cần cài máy chủ CSDL. Chuyển sang PostgreSQL/MySQL chỉ cần thay lớp Repository, không ảnh hưởng tầng nghiệp vụ."),
         heading("2.8. Bảo mật và phân quyền"),
         para("Người dùng đăng nhập qua staff-service. Sau khi đăng nhập, giao diện gửi kèm mã nhân viên, vai trò và chi nhánh trong header của mỗi yêu cầu. "
              "Phân quyền được thực hiện ở ba lớp:"),
@@ -253,7 +253,7 @@ def chapter2():
         image(doc, DIA / "H2_3_component_diagram.png", max_height_cm=20),
         cap_fig("Hình 2.3. Sơ đồ thành phần của hệ thống"),
         heading("2.11. Kiến trúc triển khai"),
-        para("Mỗi service được đóng gói thành một artifact .jar, triển khai trên một môi trường thực thi «executionEnvironment» JVM riêng (Hình 2.4). Bản demo chạy cả 9 tiến trình trên một máy; khi triển khai thật, "
+        para("Mỗi service được đóng gói thành một artifact .jar, triển khai trên một môi trường thực thi «executionEnvironment» JVM riêng (Hình 2.4). Bản demo chạy cả 9 tiến trình trên một máy, 7 service mỗi service đọc/ghi một file CSDL SQLite riêng trong thư mục data/; khi triển khai thật, "
              "các tiến trình có thể đặt ở nhiều máy hoặc container mà không phải sửa mã nhờ Eureka (service đăng ký địa chỉ thật của mình khi khởi động)."),
         image(doc, DIA / "H2_4_deployment.png", width_cm=15.5),
         cap_fig("Hình 2.4. Sơ đồ triển khai"),
@@ -262,9 +262,9 @@ def chapter2():
         table(["Mã", "Yêu cầu", "Quyết định kiến trúc đáp ứng"], [
             ("NFR01", "Dễ sử dụng", "Giao diện web theo vai trò, chỉ hiện các màn hình được phép"),
             ("NFR02", "Bảo mật", "Đăng nhập tại staff-service; mỗi service tự kiểm tra quyền theo Bảng 2.5; Gateway chặn API nội bộ (hạn chế: xác thực bằng header)"),
-            ("NFR03", "Toàn vẹn dữ liệu", "Mỗi dữ liệu chỉ có một service sở hữu; kiểm tra ràng buộc (trùng SĐT, tồn kho âm) tại service đó"),
+            ("NFR03", "Toàn vẹn dữ liệu", "Mỗi dữ liệu chỉ có một service sở hữu; ràng buộc kiểm tra tại service đó và trong CSDL SQLite (khóa chính, UNIQUE cho SĐT và tên đăng nhập, khóa ngoại trong cùng service); đơn và dòng đơn ghi trong một giao dịch"),
             ("NFR04", "Nhất quán", "QĐ06 bằng sao chép giá vào đơn; QĐ07 bằng hai service độc lập"),
-            ("NFR05", "Hiệu năng", "Có thể chạy thêm bản sao service chịu tải; Gateway cân bằng tải qua Eureka"),
+            ("NFR05", "Hiệu năng", "Gateway cân bằng tải qua Eureka nên kiến trúc cho phép chạy thêm bản sao service (hạn chế của bản cài đặt: mã do bộ đếm trong từng tiến trình cấp, muốn chạy nhiều bản cần CSDL máy chủ sinh mã)"),
             ("NFR06", "Bảo trì", "Ranh giới service theo nghiệp vụ; cấu trúc phân tầng thống nhất trong mọi service"),
             ("NFR07", "Mở rộng", "Thêm service mới chỉ cần đăng ký Eureka và thêm route ở Gateway; mẫu thiết kế cho điểm mở rộng trong service"),
             ("NFR08", "Tương thích", "Giao tiếp HTTP/JSON chuẩn, giao diện chạy trên trình duyệt"),
@@ -573,6 +573,8 @@ UNIT_TESTS = [
     ("TC30", "FR03", "order", "Khách An có 2 đơn, khách Bình chưa có đơn"),
     ("TC36", "Facade (bù trừ)", "order", "processing-service lỗi: không để lại đơn; đơn thất bại vì quy tắc không làm nhảy mã đơn"),
     ("TC40", "FR04, Facade", "order", "Lọc đơn: theo khách An ra 2 đơn; theo Đang giặt ra 1 đơn (trạng thái lấy từ processing-service); trạng thái sai bị từ chối"),
+    ("TC41", "Database per Service", "order", "Mở lại file SQLite sau khi khởi động lại: đơn, dòng đơn và giá đã chụp còn nguyên; mã đơn mới không trùng"),
+    ("TC42", "State + lưu trữ", "processing", "Sau khi khởi động lại: trạng thái, lịch sử, giao nhận và GPS còn nguyên; đơn chuyển tiếp đúng (State được dựng lại)"),
     ("TC37", "Giao nhận + State", "processing", "Đơn lấy tận nơi: chưa lấy đồ thì chưa giặt; chưa sẵn sàng thì chưa trả; chưa trả thì chưa hoàn tất"),
     ("–", "Phân quyền", "order, processing, payment, staff", "NV kho không xem được đơn, khách; NV xử lý không thu tiền, không khởi tạo hồ sơ; đăng nhập sai trả 401"),
     ("–", "Kiểm tra đầu vào", "catalog, order, processing, staff", "Số lượng NaN/vô cực/>1000, đơn giá quá lớn, phương thức thanh toán sai, mã đơn sai định dạng, trùng tên đăng nhập có dấu cách"),
@@ -603,11 +605,12 @@ def chapter5():
             ("Service Discovery", "Netflix Eureka (Spring Cloud)", "Bảng điều khiển tại http://localhost:8761"),
             ("Gọi REST giữa service", "Spring Cloud OpenFeign + LoadBalancer", "Thời gian chờ: kết nối 2 giây, đọc 5 giây"),
             ("Giao diện", "HTML, CSS, JavaScript thuần; Leaflet (bản đồ)", "Một trang, nhiều tab theo vai trò"),
+            ("Lưu trữ dữ liệu", "SQLite (sqlite-jdbc 3.45) + Spring JdbcTemplate", "Mỗi service một file data/<tên>.db; reset-data.bat xóa để về dữ liệu mẫu"),
             ("Xây dựng, kiểm thử", "Maven 3.9 (multi-module), JUnit 5, Python 3 (kiểm thử đầu-cuối)", "build.bat, start-all.bat, run-e2e.bat"),
             ("Sơ đồ", "Mermaid", "Mã nguồn sơ đồ trong thư mục diagrams/src"),
         ], [2300, 3300, 3760]),
         heading("5.2. Cấu trúc mã nguồn"),
-        para("Mã nguồn là một project Maven gồm 10 module: 7 service nghiệp vụ, API Gateway, Eureka và thư viện dùng chung, tổng cộng khoảng 125 tệp Java (gần 4.000 dòng) "
+        para("Mã nguồn là một project Maven gồm 10 module: 7 service nghiệp vụ, API Gateway, Eureka và thư viện dùng chung, tổng cộng 128 tệp Java (khoảng 4.700 dòng) "
              "cùng 9 tệp kiểm thử. Mọi service có cùng cấu trúc gói: controller → service → domain → repository, thêm client (Feign) và integration (hệ thống ngoài giả lập)."),
         cap_table("Bảng 5.2. Các module và lớp chính"),
         table(["Module", "Gói", "Lớp chính"], [
@@ -685,7 +688,7 @@ def chapter5():
         heading("5.6.1. Kiểm thử đơn vị trong từng service"),
         para("Các ca TC01–TC30 xây dựng ở giai đoạn thiết kế được giữ nguyên mã và kết quả mong đợi, chuyển sang JUnit 5 trong service tương ứng (riêng TC21 cần hai service "
              "nên được kiểm ở mức đầu-cuối). Khi kiểm thử một service, các service khác được thay bằng bản giả (fake) cài đặt cùng interface Feign, nên mỗi service kiểm thử "
-             "được độc lập. Kết quả: **40/40 phương thức JUnit đạt** (mvn clean package), bao phủ 29 mã TC01–TC30 (trừ TC21), ba ca bổ sung TC36, TC37, TC40 và các ca về phân quyền, "
+             "được độc lập. CSDL trong kiểm thử là SQLite trong bộ nhớ (mỗi ca một CSDL sạch); riêng TC41, TC42 dùng file tạm để kiểm tra dữ liệu còn sau khi khởi động lại. Kết quả: **42/42 phương thức JUnit đạt** (mvn clean package), bao phủ 29 mã TC01–TC30 (trừ TC21), năm ca bổ sung TC36, TC37, TC40, TC41, TC42 và các ca về phân quyền, "
              "kiểm tra đầu vào; một số mã (TC11, TC15, TC26) được kiểm ở hai service."),
         cap_table("Bảng 5.5. Kết quả kiểm thử đơn vị"),
         table(["Mã", "Nhóm", "Service", "Nội dung và kết quả mong đợi", "Kết quả"],
@@ -736,7 +739,7 @@ def chapter5():
         ], [1300, 1900, 4860, 1300]),
         heading("5.9. Kết luận chương 5"),
         para("Hệ thống được cài đặt đúng theo kiến trúc Microservices của Chương 2: 7 service nghiệp vụ, API Gateway, Eureka và giao diện web; 10 mẫu thiết kế, 7 quy tắc "
-             "nghiệp vụ và ma trận phân quyền được thể hiện trong mã nguồn. 40 phương thức kiểm thử đơn vị và 11 ca kiểm thử đầu-cuối đều đạt, trong đó có các ca chứng minh "
+             "nghiệp vụ và ma trận phân quyền được thể hiện trong mã nguồn. 42 phương thức kiểm thử đơn vị và 11 ca kiểm thử đầu-cuối đều đạt, trong đó có các ca chứng minh "
              "lợi ích của kiến trúc: dữ liệu giá giữ đúng giữa hai service, trạng thái xử lý và thanh toán độc lập, và một service tắt không làm hệ thống ngừng hoạt động."),
     ]
     return flatten(out)
@@ -755,17 +758,17 @@ conclusion = [
            "bên trong các service và 3 mẫu kiến trúc microservice, mỗi mẫu gắn với một vấn đề cụ thể."),
     bullet("**Thực hiện các hoạt động trong pha thiết kế:** đặc tả yêu cầu (Chương 1), thiết kế kiến trúc (Chương 2), thiết kế bằng UML (Chương 3), áp dụng mẫu thiết kế "
            "(Chương 4) và kiểm chứng bằng cài đặt (Chương 5)."),
-    bullet("**Sản phẩm kiểm chứng được:** 10 module Maven, giao diện web, 40/40 phương thức kiểm thử đơn vị và 11/11 ca kiểm thử đầu-cuối đạt, kịch bản demo 9 bước."),
+    bullet("**Sản phẩm kiểm chứng được:** 10 module Maven, giao diện web, CSDL SQLite riêng cho từng service, 42/42 phương thức kiểm thử đơn vị và 11/11 ca kiểm thử đầu-cuối đạt, kịch bản demo 9 bước."),
     bullet("**Kết quả của từng thành viên:** mỗi thành viên sở hữu một nhóm service cùng các mẫu thiết kế bên trong (Phụ lục D), trình bày được từ yêu cầu, sơ đồ đến mã và kiểm thử."),
     heading("2. Hạn chế"),
-    bullet("Dữ liệu lưu trong bộ nhớ của từng service nên mất khi tắt service."),
+    bullet("SQLite chỉ phù hợp chạy trên một máy; mã do bộ đếm trong từng tiến trình cấp nên chưa chạy được nhiều bản sao của một service."),
     bullet("Xác thực bằng header sau đăng nhập chỉ ở mức minh họa: gọi thẳng cổng của service (bỏ qua Gateway) có thể tự khai vai trò; cổng thanh toán, SMS và GPS đều là giả lập."),
     bullet("Các service giao tiếp đồng bộ; khi một service phụ thuộc tắt thì chức năng cần nó tạm thời không dùng được (dù không làm sập service khác), và khi notification-service treo "
            "thì chuyển trạng thái phải chờ hết thời gian chờ."),
     bullet("Bù trừ khi tạo đơn chưa xử lý trường hợp processing-service đã tạo hồ sơ nhưng phản hồi quá thời gian chờ."),
     bullet("Chưa kiểm thử hiệu năng, chưa đóng gói container."),
     heading("3. Hướng phát triển"),
-    bullet("Thay Repository trong bộ nhớ bằng cơ sở dữ liệu riêng cho từng service (MySQL/PostgreSQL)."),
+    bullet("Chuyển Repository từ SQLite sang CSDL máy chủ riêng cho từng service (PostgreSQL/MySQL), sinh mã bằng sequence/UUID để chạy nhiều bản sao."),
     bullet("Dùng JWT kiểm tra tại API Gateway; bổ sung quản lý tài khoản đầy đủ."),
     bullet("Chuyển thông báo sang message broker (RabbitMQ/Kafka) bằng cách thay NotificationListener; thêm Circuit Breaker cho các lời gọi đồng bộ."),
     bullet("Đóng gói Docker, triển khai nhiều bản sao service chịu tải; thêm giám sát và truy vết yêu cầu qua nhiều service."),
@@ -788,7 +791,7 @@ def appendix():
         heading("Phụ lục A. Hướng dẫn cài đặt và chạy hệ thống"),
         para("**Bước 1. Chuẩn bị môi trường.** Cài JDK 17 trở lên và Maven 3.9 trở lên; kiểm tra bằng java -version và mvn -v. Lần build đầu cần Internet để Maven tải thư viện. "
              "(Tùy chọn) Python 3 để chạy kiểm thử đầu-cuối."),
-        para("**Bước 2. Build.** Trong thư mục laundry-microservices chạy build.bat (hoặc mvn clean package) khi hệ thống đang tắt. Kết quả mong đợi: BUILD SUCCESS, 40 phương thức kiểm thử đạt."),
+        para("**Bước 2. Build.** Trong thư mục laundry-microservices chạy build.bat (hoặc mvn clean package) khi hệ thống đang tắt. Kết quả mong đợi: BUILD SUCCESS, 42 phương thức kiểm thử đạt."),
         para("**Bước 3. Khởi động.** Chạy start-all.bat: mở Eureka trước, sau đó 7 service và cuối cùng API Gateway, mỗi tiến trình một cửa sổ. Đợi khoảng 60 giây."),
         para("**Bước 4. Sử dụng.** Mở http://localhost:8080; tài khoản demo (mật khẩu 123456): admin, letan, xuly, giaonhan, kho. Eureka: http://localhost:8761."),
         para("**Bước 5. Kiểm thử đầu-cuối.** Chạy run-e2e.bat; thêm tham số --failover để chạy TC32, TC33 (script nhắc tắt/bật service)."),
@@ -831,11 +834,11 @@ def appendix():
             ("Phạm Tuấn Minh", "api-gateway, discovery-server, catalog-service", "Composite, Strategy, Prototype; API Gateway, Service Discovery",
              "ServiceComponent, ServicePackage, PricingStrategy; application.yml của gateway", "TC02–TC06, TC31, TC34"),
             ("Cao Đức Anh", "order-service, branch-service", "Builder, Facade (Saga đơn giản)", "OrderBuilder, OrderProcessFacade, ReportService, InventoryService",
-             "TC07–TC11, TC21, TC27–TC30, TC36, TC40"),
+             "TC07–TC11, TC21, TC27–TC30, TC36, TC40, TC41"),
             ("Phạm Anh Tú", "processing-service, notification-service", "State, Observer", "OrderStates, OrderProcessing, OrderStatusPublisher, NotificationListener, DeliveryService",
-             "TC12–TC16, TC23, TC24, TC32, TC37"),
+             "TC12–TC16, TC23, TC24, TC32, TC37, TC42"),
             ("Dương Tất Trường", "payment-service, staff-service, laundry-common", "Factory Method, Adapter, Singleton",
-             "PaymentCreator, PaymentGatewayAdapter, SmsSenderAdapter, SystemConfig, FeignSupportConfig, InternalApiFilter", "TC01, TC17–TC22, TC25, TC26, TC33, TC35, TC38, TC39"),
+             "PaymentCreator, PaymentGatewayAdapter, SmsSenderAdapter, SystemConfig, FeignSupportConfig, Db, InternalApiFilter", "TC01, TC17–TC22, TC25, TC26, TC33, TC35, TC38, TC39"),
         ], [1500, 1900, 1900, 2560, 1500]),
     ]
     return flatten(out)

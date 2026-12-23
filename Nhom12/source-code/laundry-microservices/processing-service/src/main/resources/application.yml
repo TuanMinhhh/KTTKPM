@@ -26,3 +26,8 @@ eureka:
     instance-id: ${spring.application.name}:${server.port}
     lease-renewal-interval-in-seconds: 5
     lease-expiration-duration-in-seconds: 10
+
+# CSDL SQLite riêng của service (Database per Service) – một file, tạo tự động khi chạy lần đầu
+laundry:
+  db:
+    file: ${DATA_DIR:data}/processing-service.db

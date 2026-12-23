@@ -12,6 +12,13 @@ public class StockItem {
         this.materialId = materialId;
     }
 
+    /** Dựng lại dòng tồn kho đã lưu trong CSDL. */
+    public StockItem(String branchId, String materialId, int quantity, int threshold) {
+        this(branchId, materialId);
+        this.quantity = quantity;
+        this.threshold = threshold;
+    }
+
     public String getBranchId() { return branchId; }
     public String getMaterialId() { return materialId; }
     public int getQuantity() { return quantity; }

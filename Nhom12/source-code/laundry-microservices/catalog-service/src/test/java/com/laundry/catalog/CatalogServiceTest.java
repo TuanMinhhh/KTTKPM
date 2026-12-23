@@ -11,6 +11,7 @@ import com.laundry.catalog.domain.ServiceType;
 import com.laundry.catalog.repository.CatalogRepository;
 import com.laundry.catalog.service.CatalogService;
 import com.laundry.common.AccessDeniedException;
+import com.laundry.common.db.Db;
 import com.laundry.common.BusinessException;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
@@ -29,7 +30,7 @@ class CatalogServiceTest {
 
     @BeforeEach
     void setUp() {
-        catalog = new CatalogService(new CatalogRepository(), new AuthorizationService());
+        catalog = new CatalogService(new CatalogRepository(Db.memory()), new AuthorizationService());
         wash = catalog.addService(admin, "Giặt thường", ServiceType.WASH, PricingUnit.KG, 25_000);
         BasicService dry = catalog.addService(admin, "Sấy khô", ServiceType.DRY, PricingUnit.KG, 10_000);
         BasicService ironKg = catalog.addService(admin, "Là ủi theo kg", ServiceType.IRON, PricingUnit.KG, 18_000);

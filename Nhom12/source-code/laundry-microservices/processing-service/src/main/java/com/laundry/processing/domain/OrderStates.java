@@ -10,6 +10,17 @@ public final class OrderStates {
         return new Received();
     }
 
+    /** Đối tượng trạng thái ứng với mã đã lưu trong CSDL (dùng khi đọc hồ sơ xử lý ra). */
+    public static OrderState of(StatusCode code) {
+        return switch (code) {
+            case RECEIVED -> new Received();
+            case WASHING -> new Washing();
+            case IRONING -> new Ironing();
+            case READY -> new Ready();
+            case COMPLETED -> new Completed();
+        };
+    }
+
     public static final class Received implements OrderState {
         @Override public StatusCode code() { return StatusCode.RECEIVED; }
         @Override public OrderState next(OrderProcessing ctx) { return new Washing(); }

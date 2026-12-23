@@ -10,6 +10,7 @@ import com.laundry.branch.repository.InventoryRepository;
 import com.laundry.branch.service.BranchService;
 import com.laundry.branch.service.InventoryService;
 import com.laundry.common.BusinessException;
+import com.laundry.common.db.Db;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
 import com.laundry.common.security.Role;
@@ -18,8 +19,9 @@ import org.junit.jupiter.api.Test;
 
 class BranchServiceTest {
     private final AuthorizationService auth = new AuthorizationService();
-    private final BranchService branches = new BranchService(new BranchRepository(), auth);
-    private final InventoryService inventory = new InventoryService(new InventoryRepository(), auth, branches);
+    private final Db db = Db.memory();   // CSDL SQLite trong bộ nhớ, sạch cho mỗi test
+    private final BranchService branches = new BranchService(new BranchRepository(db), auth);
+    private final InventoryService inventory = new InventoryService(new InventoryRepository(db), auth, branches);
     private final CurrentUser warehouse = CurrentUser.of("NV005", Role.WAREHOUSE);
 
     @Test

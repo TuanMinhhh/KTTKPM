@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.laundry.common.AccessDeniedException;
+import com.laundry.common.db.Db;
 import com.laundry.common.BusinessException;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
@@ -28,7 +29,7 @@ class PaymentServiceTest {
     @BeforeEach
     void setUp() {
         payApi = new ExternalPayApi();
-        payments = new PaymentService(new PaymentRepository(), new AuthorizationService(), new PaymentGatewayAdapter(payApi));
+        payments = new PaymentService(new PaymentRepository(Db.memory()), new AuthorizationService(), new PaymentGatewayAdapter(payApi));
     }
 
     @Test

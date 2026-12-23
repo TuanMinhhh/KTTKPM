@@ -66,8 +66,12 @@ public class ProcessingService {
         return p;
     }
 
-    /** Chuyển đơn sang trạng thái kế tiếp (State) rồi phát sự kiện cho các Observer. */
-    public StatusChange advance(CurrentUser actor, String orderId) {
+    /**
+     * Chuyển đơn sang trạng thái kế tiếp (State) rồi phát sự kiện cho các Observer.
+     * synchronized: đọc – đổi trạng thái – ghi lại CSDL phải liền một mạch, tránh hai người bấm cùng lúc
+     * cùng đọc trạng thái cũ và làm mất một lần chuyển.
+     */
+    public synchronized StatusChange advance(CurrentUser actor, String orderId) {
         auth.require(actor, ModuleId.M04, AccessLevel.MANAGE);
         OrderProcessing p = find(orderId);
         checkDelivery(p);

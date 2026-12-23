@@ -36,7 +36,7 @@ def apply(doc, E, DIA):
     set_rich(P(1), "**Đề tài: HỆ THỐNG QUẢN LÝ DỊCH VỤ GIẶT ỦI THEO KIẾN TRÚC MICROSERVICES**")
     set_rich(P(5), text(5).replace("“Kiến trúc và thiết kế Hệ thống quản lý dịch vụ giặt ủi”",
                                    "“Hệ thống quản lý dịch vụ giặt ủi theo kiến trúc Microservices”"))
-    set_rich(P(39), "Mỗi service lưu dữ liệu trong bộ nhớ (in-memory) thay vì cơ sở dữ liệu thật; xác thực người dùng ở mức minh họa "
+    set_rich(P(39), "Mỗi service lưu dữ liệu vào một cơ sở dữ liệu SQLite riêng (một file, không cần cài máy chủ CSDL); xác thực người dùng ở mức minh họa "
                     "(header sau đăng nhập) thay vì JWT; các service chạy trên một máy, mỗi service là một tiến trình riêng.")
     a = T(42)
     set_cell(a.rows[1].cells[3], "Nhóm trưởng; API Gateway, Service Discovery, catalog-service; mẫu Composite, Strategy, Prototype; "

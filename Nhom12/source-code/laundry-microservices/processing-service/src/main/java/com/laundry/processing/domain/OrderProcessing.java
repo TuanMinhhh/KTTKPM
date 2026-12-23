@@ -29,6 +29,23 @@ public class OrderProcessing {
         history.add(new StatusChange(orderId, null, state.code(), createdBy, LocalDateTime.now()));
     }
 
+    private OrderProcessing(String orderId, String customerId, String customerPhone, String branchId,
+                            boolean requiresIroning, StatusCode status, List<StatusChange> history) {
+        this.orderId = orderId;
+        this.customerId = customerId;
+        this.customerPhone = customerPhone;
+        this.branchId = branchId;
+        this.requiresIroning = requiresIroning;
+        this.state = OrderStates.of(status);
+        this.history.addAll(history);
+    }
+
+    /** Dựng lại hồ sơ đã lưu trong CSDL: trạng thái hiện tại và toàn bộ lịch sử (dùng bởi ProcessingRepository). */
+    public static OrderProcessing restore(String orderId, String customerId, String customerPhone, String branchId,
+                                          boolean requiresIroning, StatusCode status, List<StatusChange> history) {
+        return new OrderProcessing(orderId, customerId, customerPhone, branchId, requiresIroning, status, history);
+    }
+
     /** Chuyển sang trạng thái kế tiếp: trạng thái hiện tại tự quyết định trạng thái sau (State). */
     public synchronized StatusChange advance(String byEmployeeId) {
         StatusCode from = state.code();

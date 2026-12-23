@@ -97,7 +97,7 @@ add(
          "áp dụng 10 mẫu thiết kế GoF và 4 mẫu kiến trúc microservice vào đúng vấn đề của bài toán; cài đặt, kiểm thử và trình diễn các luồng nghiệp vụ chính."),
     heading("3. Phạm vi"),
     para("Hệ thống phục vụ nhân viên cửa hàng (tiếp nhận, xử lý, giao nhận, kho, quản trị). Thanh toán trực tuyến, SMS và GPS được mô phỏng; "
-         "dữ liệu lưu trong bộ nhớ của từng service để tập trung vào kiến trúc. Không xây dựng ứng dụng đặt đơn cho khách hàng."),
+         "mỗi service lưu dữ liệu vào một CSDL SQLite riêng (một file, không cần cài máy chủ CSDL). Không xây dựng ứng dụng đặt đơn cho khách hàng."),
     heading("4. Phân công công việc"),
     tbl("Bảng 0.1. Phân công trong nhóm", ["Thành viên", "Service phụ trách", "Mẫu thiết kế", "Nội dung báo cáo"], [
         ("Phạm Tuấn Minh (NT)", "api-gateway, discovery-server, catalog-service", "Composite, Strategy, Prototype; API Gateway, Service Discovery", "Mở đầu, Chương 2, Kết luận"),
@@ -207,13 +207,13 @@ add(
     tbl("Bảng 2.3. Các mẫu kiến trúc được áp dụng", ["Mẫu", "Vấn đề", "Giải pháp trong hệ thống"], [
         ("API Gateway", "Giao diện phải biết địa chỉ 7 service", "Một cổng vào 8080, định tuyến theo /api/**, trả lỗi 503 thống nhất, chặn API nội bộ"),
         ("Service Discovery", "Địa chỉ service thay đổi, có thể chạy nhiều bản", "Service tự đăng ký với Eureka; Gateway, Feign tra theo tên và cân bằng tải"),
-        ("Database per Service", "Dùng chung CSDL làm các service dính nhau", "Mỗi service sở hữu dữ liệu riêng; cần dữ liệu khác thì gọi API"),
+        ("Database per Service", "Dùng chung CSDL làm các service dính nhau", "Mỗi service một file SQLite riêng; cần dữ liệu khác thì gọi API"),
         ("Saga (dạng đơn giản)", "Tạo đơn ghi dữ liệu ở hai service", "Facade điều phối; processing-service lỗi thì hủy đơn vừa tạo (bù trừ)"),
     ], [2100, 2900, 4070]),
     heading("2.4. Giao tiếp và dữ liệu"),
     para("Giao diện chỉ gọi qua Gateway. Service gọi nhau bằng **OpenFeign** (khai báo interface, gọi theo tên service, thời gian chờ đọc 5 giây). "
          "Phụ thuộc giữa các service không tạo vòng: dữ liệu cần thiết được gửi kèm khi gọi (ví dụ order-service gửi số điện thoại khách và tổng tiền đã chụp). "
-         "Mỗi service sở hữu dữ liệu của mình (**Database per Service**); để đơn giản, dữ liệu lưu trong bộ nhớ qua lớp Repository, có thể thay bằng CSDL thật mà không đổi nghiệp vụ."),
+         "Mỗi service sở hữu dữ liệu của mình (**Database per Service**): một file SQLite riêng (data/<tên service>.db) chỉ lớp Repository của service đó truy cập; giữa các CSDL không có khóa ngoại – đơn hàng chỉ lưu mã chi nhánh, muốn biết thêm thì gọi API của branch-service. Đổi sang CSDL khác chỉ phải viết lại Repository."),
     fig("H2_2_phu_thuoc_service.png", "Hình 2.2. Quan hệ gọi REST giữa các service", h=5.0),
     tbl("Bảng 2.4. Các lời gọi chính giữa service", ["Bên gọi → bên được gọi", "Mục đích", "Khi bên được gọi lỗi"], [
         ("order → catalog", "Lấy giá để chụp vào dòng đơn (QĐ06)", "Không tạo được đơn, trả 503"),
@@ -240,7 +240,7 @@ add(
     fig("H2_3_component_diagram.png", "Hình 2.3. Sơ đồ thành phần", h=9.0),
     para("Sơ đồ thành phần (Hình 2.3) cho thấy giao diện chỉ phụ thuộc vào Gateway; mỗi service cung cấp giao diện REST và gọi service khác qua Feign client. "
          "Về triển khai (Hình 2.4), mỗi service đóng gói thành một tệp .jar chạy trên một JVM riêng; bản demo chạy 9 tiến trình (Eureka, Gateway, 7 service) "
-         "trên một máy bằng start-all.bat, có thể tách ra nhiều máy hoặc container mà không đổi mã nguồn."),
+         "trên một máy bằng start-all.bat, mỗi service kèm một file CSDL SQLite trong thư mục data/; có thể tách ra nhiều máy hoặc container mà không đổi mã nguồn."),
     fig("H2_4_deployment.png", "Hình 2.4. Sơ đồ triển khai", h=7.5),
 )
 
@@ -432,11 +432,12 @@ add(
         ("Ngôn ngữ, nền tảng", "Java 17, Spring Boot 3.3.4; mỗi service một ứng dụng độc lập"),
         ("Gateway, Discovery, gọi REST", "Spring Cloud Gateway, Netflix Eureka, OpenFeign + LoadBalancer (Spring Cloud 2023.0.3)"),
         ("Giao diện", "HTML, CSS, JavaScript; bản đồ Leaflet; một trang, nhiều tab theo vai trò"),
+        ("Lưu trữ dữ liệu", "SQLite (sqlite-jdbc) + Spring JdbcTemplate; mỗi service một file CSDL, Repository tự tạo bảng khi khởi động"),
         ("Xây dựng, kiểm thử", "Maven multi-module, JUnit 5; Python cho kiểm thử đầu-cuối"),
         ("Sơ đồ", "Mermaid (mã nguồn trong diagrams/src)"),
     ], [2700, 6370]),
     para("Mã nguồn gồm 10 module Maven: laundry-common, discovery-server, api-gateway và 7 service; mỗi service theo cùng cấu trúc gói controller, service, domain, repository, "
-         "client, integration, config (tổng cộng 126 lớp Java, khoảng 4.000 dòng). Các script build.bat, start-all.bat, stop-all.bat, run-e2e.bat dùng để biên dịch, chạy và kiểm thử."),
+         "client, integration, config (tổng cộng 128 lớp Java, khoảng 4.700 dòng). Các script build.bat, start-all.bat, stop-all.bat, run-e2e.bat dùng để biên dịch, chạy và kiểm thử; reset-data.bat xóa dữ liệu để quay về dữ liệu mẫu."),
     heading("5.2. Cài đặt các quy tắc nghiệp vụ"),
     tbl("Bảng 5.2. Vị trí cài đặt các quy tắc nghiệp vụ", ["Quy tắc", "Vị trí cài đặt", "Kiểm thử"], [
         ("QĐ01, QĐ02", "OrderBuilder.build(); DeliveryService chỉ tạo giao nhận cho đơn lấy tận nơi, bắt buộc đủ địa chỉ", "TC09, TC23"),
@@ -447,7 +448,7 @@ add(
         ("QĐ07", "Trạng thái xử lý ở processing-service, thanh toán ở payment-service", "TC21, TC22"),
     ], [1400, 6170, 1500]),
     heading("5.3. Kiểm thử"),
-    para("Kiểm thử đơn vị dùng JUnit 5 cho từng service, các service khác được thay bằng bản giả nên chạy độc lập: **40/40 ca đạt**. "
+    para("Kiểm thử đơn vị dùng JUnit 5 cho từng service, các service khác được thay bằng bản giả, CSDL là SQLite trong bộ nhớ nên chạy độc lập: **42/42 ca đạt**. "
          "Kiểm thử đầu-cuối (e2e_test.py) chạy trên hệ thống thật qua Gateway: **11/11 đạt**; chế độ --failover thêm 2 ca tắt service: **2/2 đạt**."),
     tbl("Bảng 5.3. Kết quả kiểm thử đơn vị (tóm tắt)", ["Mã", "Nội dung và kết quả mong đợi", "Kết quả"], [
         ("TC01", "Singleton: getInstance() luôn trả cùng một đối tượng", "Đạt"),
@@ -459,6 +460,7 @@ add(
         ("TC25, TC26", "Phân quyền: ma trận 11 thao tác, 13 xem, 26 không; thao tác sai vai trò bị từ chối", "Đạt"),
         ("TC27–TC30", "Khách hàng, kho, báo cáo: trùng SĐT bị từ chối; tồn 5 có cảnh báo, xuất quá tồn bị từ chối; doanh thu theo chi nhánh", "Đạt"),
         ("TC36, TC40", "Facade: processing-service lỗi thì không để lại đơn; lọc đơn theo khách hàng và trạng thái xử lý đúng", "Đạt"),
+        ("TC41, TC42", "Lưu SQLite: mở lại file CSDL sau khi “khởi động lại” – đơn và giá đã chụp, trạng thái, lịch sử, GPS còn nguyên; mã đơn mới không trùng; đơn chuyển tiếp đúng", "Đạt"),
     ], [1700, 6370, 1000]),
     tbl("Bảng 5.4. Kết quả kiểm thử đầu-cuối", ["Mã", "Nội dung và kết quả quan sát", "Kết quả"], [
         ("TC31", "8 ứng dụng (7 service + Gateway) đăng ký với Eureka; gọi API qua cổng 8080", "Đạt"),
@@ -490,13 +492,13 @@ add(
     heading("1. Kết quả đạt được"),
     para("Nhóm đã đặc tả bài toán, thiết kế và cài đặt hệ thống quản lý dịch vụ giặt ủi theo kiến trúc Microservices gồm API Gateway, Eureka và 7 service; "
          "mô hình hóa bằng 5 loại biểu đồ UML; áp dụng 10 mẫu GoF và 4 mẫu kiến trúc vào đúng vấn đề của bài toán. Hệ thống chạy được các luồng chính, "
-         "đạt 40/40 ca kiểm thử đơn vị, 11/11 ca đầu-cuối và chứng minh được cô lập lỗi khi tắt service."),
+         "đạt 42/42 ca kiểm thử đơn vị, 11/11 ca đầu-cuối, chứng minh được cô lập lỗi khi tắt service và dữ liệu còn nguyên sau khi khởi động lại."),
     heading("2. Hạn chế"),
-    bullet("Dữ liệu lưu trong bộ nhớ, mất khi tắt service; chưa chạy nhiều bản sao một service có dữ liệu dùng chung."),
+    bullet("SQLite phù hợp chạy trên một máy; mã do bộ đếm trong từng tiến trình cấp nên chưa chạy được nhiều bản sao của một service – cần CSDL máy chủ (PostgreSQL) và sequence/UUID."),
     bullet("Xác thực bằng header chỉ để minh họa; gọi thẳng cổng service có thể tự khai vai trò."),
     bullet("Gọi REST đồng bộ: service đích treo thì bên gọi phải chờ hết thời gian chờ; bù trừ chưa xử lý trường hợp trả lời chậm."),
     heading("3. Hướng phát triển"),
-    para("Dùng cơ sở dữ liệu riêng cho từng service; xác thực JWT tại Gateway; gửi thông báo bất đồng bộ qua message broker; đóng gói Docker; "
+    para("Chuyển từ SQLite sang CSDL máy chủ riêng cho từng service (PostgreSQL) để chạy nhiều bản sao; xác thực JWT tại Gateway; gửi thông báo bất đồng bộ qua message broker; đóng gói Docker; "
          "bổ sung ứng dụng đặt đơn cho khách hàng và tích hợp cổng thanh toán, SMS thật."),
     heading("TÀI LIỆU THAM KHẢO"),
     para("[1] Lâm Duy Quý, Bài giảng Kiến trúc và Thiết kế phần mềm (Bài 01–03), Học viện Công nghệ Bưu chính Viễn thông, 2026."),
@@ -511,7 +513,7 @@ add(
     heading("PHỤ LỤC"),
     heading("Phụ lục A. Hướng dẫn chạy hệ thống"),
     bullet("Yêu cầu: JDK 17, Maven 3.9; Python 3 nếu chạy kiểm thử đầu-cuối."),
-    bullet("Trong thư mục source-code/laundry-microservices: chạy build.bat (biên dịch, chạy 40 test), sau đó start-all.bat; đợi khoảng 60 giây."),
+    bullet("Trong thư mục source-code/laundry-microservices: chạy build.bat (biên dịch, chạy 42 test), sau đó start-all.bat; đợi khoảng 60 giây. Muốn quay về dữ liệu mẫu: stop-all.bat rồi reset-data.bat."),
     bullet("Mở http://localhost:8761 (Eureka, thấy 8 ứng dụng) và http://localhost:8080 (giao diện); đăng nhập nhanh theo vai trò, mật khẩu 123456."),
     bullet("Chạy run-e2e.bat để kiểm thử đầu-cuối; stop-all.bat để tắt toàn bộ."),
     heading("Phụ lục B. Cấu trúc thư mục nộp bài"),

@@ -11,7 +11,7 @@ flowchart TB
     UI -->|"HTTP/JSON"| GW
     GW -.->|"tra cứu địa chỉ"| EU
 
-    subgraph SERVICES["Các microservice nghiệp vụ – mỗi service một tiến trình và một kho dữ liệu riêng"]
+    subgraph SERVICES["Các microservice nghiệp vụ – mỗi service một tiến trình và một CSDL SQLite riêng (file .db)"]
         ST["<b>staff-service</b> :8081<br/>M08 Nhân viên<br/><i>DL: nhân viên</i>"]:::svc
         BR["<b>branch-service</b> :8082<br/>M09 Chi nhánh, kho<br/><i>DL: chi nhánh, tồn kho</i>"]:::svc
         CA["<b>catalog-service</b> :8083<br/>M01 Dịch vụ, giá<br/><i>DL: dịch vụ, gói</i>"]:::svc

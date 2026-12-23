@@ -3,6 +3,12 @@ target/
 logs/
 *.log
 
+# Dữ liệu SQLite khi chạy hệ thống (mỗi service một file .db; xóa bằng reset-data.bat)
+Nhom12/source-code/laundry-microservices/data/
+*.db
+*.db-wal
+*.db-shm
+
 # Thư viện Node của phần dựng slide (cài lại bằng npm install)
 node_modules/
 
