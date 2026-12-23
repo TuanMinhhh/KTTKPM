@@ -1,0 +1,47 @@
+flowchart TB
+    classDef art fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef infra fill:#fff3e0,stroke:#ef6c00,color:#e65100
+    classDef env fill:#fafafa,stroke:#757575,color:#212121
+
+    subgraph CLIENT["«device» Máy người dùng"]
+        subgraph BRW["«executionEnvironment» Trình duyệt web"]
+            UIA["«artifact» index.html, app.js"]:::art
+        end
+    end
+
+    subgraph SERVER["«device» Máy chủ ứng dụng (bản demo: 1 máy)"]
+        subgraph J0["«executionEnvironment» JVM :8080"]
+            GWA["«artifact» api-gateway.jar"]:::infra
+        end
+        subgraph J9["«executionEnvironment» JVM :8761"]
+            EUA["«artifact» discovery-server.jar"]:::infra
+        end
+        subgraph J1["«executionEnvironment» JVM :8081"]
+            A1["«artifact» staff-service.jar"]:::art
+        end
+        subgraph J2["«executionEnvironment» JVM :8082"]
+            A2["«artifact» branch-service.jar"]:::art
+        end
+        subgraph J3["«executionEnvironment» JVM :8083"]
+            A3["«artifact» catalog-service.jar"]:::art
+        end
+        subgraph J4["«executionEnvironment» JVM :8084"]
+            A4["«artifact» order-service.jar"]:::art
+        end
+        subgraph J5["«executionEnvironment» JVM :8085"]
+            A5["«artifact» processing-service.jar"]:::art
+        end
+        subgraph J6["«executionEnvironment» JVM :8086"]
+            A6["«artifact» payment-service.jar"]:::art
+        end
+        subgraph J7["«executionEnvironment» JVM :8087"]
+            A7["«artifact» notification-service.jar"]:::art
+        end
+    end
+
+    UIA -- "HTTP :8080" --> GWA
+    GWA -- "HTTP" --> A1 & A2 & A3 & A4 & A5 & A6 & A7
+    A4 -. "HTTP (Feign)" .-> A2 & A3 & A5 & A6
+    A5 -. "HTTP (Feign)" .-> A1 & A7
+    GWA -. "đăng ký, tra cứu" .-> EUA
+    A4 -. "đăng ký, nhịp tim (mọi service)" .-> EUA

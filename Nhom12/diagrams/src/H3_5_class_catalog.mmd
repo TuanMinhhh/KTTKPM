@@ -1,0 +1,65 @@
+classDiagram
+    direction LR
+    class CatalogController {
+        +all() List~ServiceView~
+        +quote(id, quantity) Quote
+        +updatePrice(actor, id, req)
+        +createPackage(actor, req)
+        +copyPackage(actor, id, req)
+    }
+    class CatalogService {
+        +addService(actor, name, type, unit, price) BasicService
+        +createPackage(actor, name, discount, ids) ServicePackage
+        +copyPackage(actor, id, name, discount) ServicePackage
+        +updatePrice(actor, id, price)
+        +quote(id, quantity) Quote
+    }
+    class CatalogRepository {
+        +save(ServiceComponent)
+        +findById(id)
+        +findAll()
+    }
+    class ServiceComponent {
+        <<interface>>
+        +id() String
+        +name() String
+        +unit() PricingUnit
+        +unitPrice() long
+        +types() Set~ServiceType~
+        +priceFor(quantity) long
+    }
+    class BasicService {
+        -unitPrice long
+        +setUnitPrice(long)
+    }
+    class ServicePackage {
+        -discountPercent int
+        -children List~ServiceComponent~
+        +add(ServiceComponent)
+        +unitPrice() long
+        +copy() ServicePackage
+    }
+    class Prototype~T~ {
+        <<interface>>
+        +copy() T
+    }
+    class PricingStrategy {
+        <<interface>>
+        +calculate(unitPrice, quantity) long
+    }
+    class PerKgPricing
+    class PerItemPricing
+    class PricingStrategies {
+        +forUnit(PricingUnit)$ PricingStrategy
+    }
+    CatalogController --> CatalogService
+    CatalogService --> CatalogRepository
+    CatalogRepository o-- ServiceComponent
+    ServiceComponent <|.. BasicService : Leaf
+    ServiceComponent <|.. ServicePackage : Composite
+    ServicePackage o-- "1..*" ServiceComponent : children
+    Prototype <|.. ServicePackage
+    ServiceComponent ..> PricingStrategies : priceFor()
+    PricingStrategies ..> PricingStrategy
+    PricingStrategy <|.. PerKgPricing
+    PricingStrategy <|.. PerItemPricing

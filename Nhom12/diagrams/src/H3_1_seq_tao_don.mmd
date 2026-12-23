@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    actor LT as NV tiếp nhận
+    participant UI as Web UI
+    participant GW as API Gateway
+    participant OC as OrderController
+    participant OB as OrderBuilder
+    participant CA as catalog-service
+    participant OF as OrderProcessFacade
+    participant OS as OrderService
+    participant BR as branch-service
+    participant PR as processing-service
+    participant NO as notification-service
+
+    LT->>UI: Nhập khách, chi nhánh, dịch vụ
+    UI->>+GW: POST /api/orders (X-User-Role: RECEPTION)
+    GW->>+OC: định tuyến lb://order-service
+    OC->>OS: newOrder(actor) – kiểm tra quyền M03
+    loop mỗi dòng dịch vụ
+        OC->>+OB: addLine(serviceId, quantity)
+        OB->>+CA: GET /api/catalog/services/{id}/quote
+        CA-->>-OB: đơn giá, thành tiền (Strategy)
+        Note over OB: chụp giá vào OrderLine (QĐ06)
+        deactivate OB
+    end
+    OC->>+OF: receiveOrder(actor, builder)
+    OF->>+OS: create(actor, builder)
+    OS->>OB: build() – QĐ01, QĐ02
+    OS->>+BR: GET /api/branches/{id}
+    BR-->>-OS: chi nhánh đang hoạt động (QĐ04)
+    OS->>OS: cấp mã DHxxx, lưu đơn
+    OS-->>-OF: Order
+    OF->>+PR: POST /api/processing (mã đơn, SĐT khách, có ủi?, hình thức)
+    alt processing-service khởi tạo thành công
+        PR->>PR: tạo Delivery (nếu lấy tận nơi), tạo OrderProcessing (RECEIVED)
+        PR->>+NO: POST /api/notifications/order-status (Observer)
+        NO-->>-PR: đã ghi nhận SMS
+        PR-->>OF: 201 Created
+        OF-->>OC: Order
+        OC-->>GW: 201 Created (mã đơn, tổng tiền)
+    else processing-service lỗi hoặc không phản hồi
+        PR-->>-OF: lỗi
+        OF->>OS: discard(orderId) – bù trừ, hủy đơn vừa tạo
+        OF-->>-OC: 503
+        OC-->>-GW: 503 kèm thông báo
+    end
+    GW-->>-UI: phản hồi
+    UI-->>LT: Hiển thị kết quả

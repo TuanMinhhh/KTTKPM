@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giặt ủi Sạch Sẽ – Quản lý</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%231769aa%22/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Màn hình đăng nhập ===== -->
+<section id="login-screen" class="login">
+    <div class="login-card">
+        <h1>Giặt ủi Sạch Sẽ</h1>
+        <p class="muted">Hệ thống quản lý dịch vụ giặt ủi – kiến trúc Microservices</p>
+        <form id="login-form">
+            <label>Tên đăng nhập <input id="login-username" value="letan" autocomplete="username"></label>
+            <label>Mật khẩu <input id="login-password" type="password" value="123456" autocomplete="current-password"></label>
+            <button type="submit" class="primary">Đăng nhập</button>
+        </form>
+        <p class="muted small">Đăng nhập nhanh (mật khẩu 123456):</p>
+        <div class="quick-login">
+            <button data-user="letan">Lễ tân</button>
+            <button data-user="xuly">Xử lý</button>
+            <button data-user="giaonhan">Giao nhận</button>
+            <button data-user="kho">Kho</button>
+            <button data-user="admin">Quản trị</button>
+        </div>
+        <p id="login-error" class="error"></p>
+    </div>
+</section>
+
+<!-- ===== Ứng dụng chính ===== -->
+<section id="app" hidden>
+    <header class="topbar">
+        <strong>Giặt ủi Sạch Sẽ</strong>
+        <nav id="tabs"></nav>
+        <div class="user"><span id="user-info"></span> <button id="logout" class="link">Đăng xuất</button></div>
+    </header>
+    <div id="toast" class="toast" hidden></div>
+
+    <main>
+        <!-- Đơn hàng -->
+        <div class="page" data-page="orders">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Tạo đơn hàng</h2>
+                    <form id="order-form">
+                        <label>Khách hàng <select id="o-customer"></select></label>
+                        <label>Chi nhánh <select id="o-branch"></select></label>
+                        <label>Hình thức nhận
+                            <select id="o-method">
+                                <option value="AT_STORE">Khách mang đồ đến cửa hàng</option>
+                                <option value="HOME_PICKUP">Nhân viên đến lấy đồ tận nơi</option>
+                            </select>
+                        </label>
+                        <div id="o-addresses" hidden>
+                            <label>Địa chỉ lấy đồ <input id="o-pickup"></label>
+                            <label>Địa chỉ trả đồ <input id="o-return"></label>
+                        </div>
+                        <label>Ghi chú <input id="o-note"></label>
+                        <h3>Dịch vụ</h3>
+                        <div id="o-lines"></div>
+                        <button type="button" id="o-add-line">+ Thêm dịch vụ</button>
+                        <p>Tạm tính: <strong id="o-estimate">0 đ</strong> <span class="muted small">(giá chính thức do catalog-service báo khi tạo đơn)</span></p>
+                        <button type="submit" class="primary">Tạo đơn</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>Chi tiết đơn <span class="muted small">(order-service gộp dữ liệu từ processing + payment – Facade)</span></h2>
+                    <div id="order-detail" class="muted">Chọn một đơn trong danh sách bên dưới.</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Danh sách đơn hàng <button class="link" data-reload="orders">Tải lại</button></h2>
+                <div class="actions">
+                    <label class="inline">Lọc theo khách hàng <select id="of-customer"></select></label>
+                    <label class="inline">Lọc theo trạng thái xử lý
+                        <select id="of-status">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="RECEIVED">Đã tiếp nhận</option>
+                            <option value="WASHING">Đang giặt</option>
+                            <option value="IRONING">Đang ủi/hoàn thiện</option>
+                            <option value="READY">Sẵn sàng giao</option>
+                            <option value="COMPLETED">Hoàn tất</option>
+                        </select>
+                    </label>
+                </div>
+                <table id="orders-table"></table>
+            </div>
+        </div>
+
+        <!-- Xử lý đơn -->
+        <div class="page" data-page="processing">
+            <div class="card">
+                <h2>Xử lý đơn <span class="muted small">(processing-service – mẫu State)</span> <button class="link" data-reload="processing">Tải lại</button></h2>
+                <table id="processing-table"></table>
+            </div>
+        </div>
+
+        <!-- Giao nhận -->
+        <div class="page" data-page="deliveries">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Giao nhận tận nơi <button class="link" data-reload="deliveries">Tải lại</button></h2>
+                    <table id="deliveries-table"></table>
+                </div>
+                <div class="card">
+                    <h2>Hành trình GPS (mô phỏng) <span id="map-title" class="muted small"></span></h2>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Khách hàng -->
+        <div class="page" data-page="customers">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Thêm khách hàng</h2>
+                    <form id="customer-form">
+                        <label>Họ tên <input id="c-name" required></label>
+                        <label>Số điện thoại <input id="c-phone" required></label>
+                        <label>Địa chỉ <input id="c-address"></label>
+                        <button type="submit" class="primary">Lưu</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>Tìm khách hàng</h2>
+                    <input id="c-search" placeholder="Nhập tên hoặc số điện thoại...">
+                    <table id="customers-table"></table>
+                    <div id="customer-history"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dịch vụ & giá -->
+        <div class="page" data-page="catalog">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Dịch vụ và gói <span class="muted small">(catalog-service – Composite, Strategy, Prototype)</span></h2>
+                    <table id="catalog-table"></table>
+                </div>
+                <div class="card admin-only">
+                    <h2>Thêm dịch vụ</h2>
+                    <form id="service-form">
+                        <label>Tên <input id="s-name" required></label>
+                        <label>Loại
+                            <select id="s-type">
+                                <option value="WASH">Giặt</option><option value="DRY">Sấy</option>
+                                <option value="IRON">Là/ủi</option><option value="DRY_CLEAN">Giặt khô</option>
+                            </select>
+                        </label>
+                        <label>Đơn vị <select id="s-unit"><option value="KG">kg</option><option value="ITEM">món</option></select></label>
+                        <label>Đơn giá (đ) <input id="s-price" type="number" min="1000" max="10000000" step="1000" required></label>
+                        <button type="submit" class="primary">Thêm</button>
+                    </form>
+                    <h2>Tạo gói dịch vụ (Composite)</h2>
+                    <form id="package-form">
+                        <label>Tên gói <input id="p-name" required></label>
+                        <label>Giảm giá (%) <input id="p-discount" type="number" min="0" max="90" value="10"></label>
+                        <div id="p-components" class="checks"></div>
+                        <button type="submit" class="primary">Tạo gói</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kho -->
+        <div class="page" data-page="inventory">
+            <div class="card">
+                <h2>Kho vật tư <span class="muted small">(branch-service)</span></h2>
+                <label class="inline">Chi nhánh <select id="inv-branch"></select></label>
+                <table id="inventory-table"></table>
+            </div>
+        </div>
+
+        <!-- Thông báo -->
+        <div class="page" data-page="notifications">
+            <div class="card">
+                <h2>Thông báo đã gửi cho khách <span class="muted small">(notification-service – Adapter SMS)</span> <button class="link" data-reload="notifications">Tải lại</button></h2>
+                <table id="notifications-table"></table>
+            </div>
+        </div>
+
+        <!-- Báo cáo -->
+        <div class="page" data-page="reports">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Doanh thu theo chi nhánh <button class="link" data-reload="reports">Tải lại</button></h2>
+                    <table id="report-table"></table>
+                </div>
+                <div class="card">
+                    <h2>Số lần sử dụng dịch vụ</h2>
+                    <table id="usage-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hệ thống -->
+        <div class="page" data-page="system">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Kiến trúc đang chạy</h2>
+                    <p>Mọi yêu cầu từ giao diện đi qua <b>API Gateway (8080)</b>; Gateway hỏi <b>Eureka (8761)</b> để tìm service.</p>
+                    <p><a href="http://localhost:8761" target="_blank" rel="noopener">Mở Eureka dashboard ↗</a></p>
+                    <table id="services-table"></table>
+                </div>
+                <div class="card admin-only">
+                    <h2>Giả lập sự cố (demo – quản trị viên)</h2>
+                    <p><button id="sim-pay-fail">Cổng thanh toán từ chối giao dịch online kế tiếp</button></p>
+                    <p><button id="sim-sms-on">Nhà cung cấp SMS bị lỗi</button> <button id="sim-sms-off">SMS hoạt động lại</button></p>
+                    <p class="muted small">Để demo cô lập lỗi: đóng cửa sổ của notification-service hoặc catalog-service rồi thao tác bình thường.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

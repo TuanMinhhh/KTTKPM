@@ -1,0 +1,22 @@
+flowchart LR
+    classDef actor fill:#ffffff,stroke:#424242,color:#212121
+    classDef uc fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+
+    QT["👤 Quản trị viên"]:::actor
+    KHO["👤 NV quản lý kho"]:::actor
+
+    subgraph SYS["(b) Quản trị và thống kê"]
+        direction TB
+        UC02(["UC02 Quản lý dịch vụ và bảng giá"]):::uc
+        UC11(["UC11 Quản lý nhân viên"]):::uc
+        UC12(["UC12 Quản lý chi nhánh"]):::uc
+        UC13(["UC13 Quản lý kho vật tư"]):::uc
+        UC14(["UC14 Xem báo cáo thống kê"]):::uc
+        UC01(["UC01 Quản lý khách hàng (xem)"]):::uc
+        UC04(["UC04 Tra cứu đơn hàng"]):::uc
+        UC08(["UC08 Phân công giao nhận"]):::uc
+        UC10(["UC10 Theo dõi hành trình GPS"]):::uc
+    end
+
+    QT --- UC02 & UC11 & UC12 & UC13 & UC14 & UC01 & UC04 & UC08 & UC10
+    UC13 --- KHO

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản đồ đọc code – Bắt đầu ở đây</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="on">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Bản đồ đọc code – Bắt đầu ở đây</h1><p>Hiểu cả hệ thống trong 15 phút, không cần biết code trước.</p><div class="meta"><span class="tag">Đọc đầu tiên</span><span class="tag">15 phút</span><span class="tag">Không cần biết Java</span></div></header>
+
+<div class="note"><b>Tài liệu này dành cho ai?</b> Cho người chưa biết gì về project, thậm chí chưa quen Java hay Spring.
+Đọc theo thứ tự: <b>trang này</b> (15 phút) → <b>Kiến thức nền</b> (45 phút, nếu chưa học kỹ môn này) → <b>Từ điển</b> (tra khi cần) → <b>trang của mình</b> (khoảng 1 giờ) → tự chạy thử.</div>
+
+<h2>1. Phần mềm này làm gì?</h2>
+<div class="card">
+<p>Đây là phần mềm cho một <b>chuỗi cửa hàng giặt ủi có nhiều chi nhánh</b>. Nhân viên dùng nó để:</p>
+<ul>
+<li>Lập đơn khi khách mang đồ đến, hoặc khi khách đặt lấy đồ tận nhà.</li>
+<li>Theo dõi đồ đang ở bước nào: <i>Đã tiếp nhận → Đang giặt → Đang ủi → Sẵn sàng giao → Hoàn tất</i>.</li>
+<li>Cử nhân viên đi lấy đồ và trả đồ tận nơi.</li>
+<li>Thu tiền: tiền mặt, chuyển khoản hoặc thanh toán online.</li>
+<li>Tự nhắn tin SMS báo khách mỗi khi đơn đổi trạng thái.</li>
+<li>Quản lý bảng giá, kho vật tư (xà phòng, nước xả…) và xem báo cáo doanh thu.</li>
+</ul>
+<p>Có 5 loại nhân viên dùng phần mềm, mỗi loại thấy những chức năng khác nhau: <b>tiếp nhận</b> (lập đơn, thu tiền), <b>xử lý</b> (giặt, ủi),
+<b>giao nhận</b> (đi lấy/trả đồ), <b>kho</b> (nhập/xuất vật tư), <b>quản trị</b> (bảng giá, báo cáo).</p>
+</div>
+
+<h2>2. Hiểu kiến trúc qua một ví dụ đời thường</h2>
+<div class="card">
+<p>Hãy tưởng tượng một <b>cửa hàng giặt ủi lớn chia thành 7 phòng</b>. Mỗi phòng làm một việc và giữ <b>sổ sách riêng</b> của mình.
+Khách không đi thẳng vào các phòng mà luôn nói chuyện với <b>quầy lễ tân ở cửa</b>. Các phòng liên lạc với nhau bằng <b>điện thoại nội bộ</b>,
+tra số trong một <b>danh bạ</b>. Phần mềm của nhóm được thiết kế giống hệt như vậy:</p>
+</div>
+<div class="card table-wrap"><table><tr><th>Trong cửa hàng</th><th>Trong phần mềm</th><th>Tên kỹ thuật</th></tr><tr><td>7 phòng, mỗi phòng một việc</td><td>7 chương trình nhỏ chạy riêng: bảng giá, đơn hàng, chi nhánh & kho, giặt & giao nhận, thu ngân, tin nhắn, nhân sự</td><td><b>Microservice</b> (mỗi chương trình là một <i>service</i>)</td></tr><tr><td>Mỗi phòng có sổ sách riêng, phòng khác không được viết vào</td><td>Mỗi service tự giữ dữ liệu của mình, muốn biết thì phải hỏi</td><td><b>Database per Service</b></td></tr><tr><td>Quầy lễ tân ở cửa: nghe yêu cầu rồi chuyển đúng phòng</td><td>Một chương trình đứng trước, nhận mọi yêu cầu từ màn hình rồi chuyển cho đúng service</td><td><b>API Gateway</b></td></tr><tr><td>Danh bạ nội bộ: phòng nào mở cửa thì ghi tên vào; im lặng lâu thì bị gạch tên</td><td>Service khởi động thì tự đăng ký tên và địa chỉ; cứ 5 giây báo “tôi còn chạy”</td><td><b>Service Discovery</b> (dùng <b>Eureka</b>)</td></tr><tr><td>Gọi điện nội bộ, nói theo mẫu phiếu</td><td>Service gọi nhau qua mạng bằng HTTP, dữ liệu viết dạng JSON</td><td><b>REST API</b> (dùng thư viện <b>OpenFeign</b>)</td></tr><tr><td>Đeo thẻ nhân viên; phòng nào cũng xem thẻ trước khi làm</td><td>Mỗi yêu cầu mang theo mã và vai trò người dùng; service nào cũng kiểm tra quyền</td><td><b>Phân quyền</b> theo ma trận (Bảng 2.5)</td></tr><tr><td>Phòng tin nhắn nghỉ, xưởng giặt vẫn giặt bình thường</td><td>notification-service tắt, các chức năng khác vẫn chạy</td><td><b>Cô lập lỗi</b></td></tr></table></div>
+<div class="card">
+<p><b>Vì sao không làm một chương trình to duy nhất?</b> Một chương trình to (gọi là <i>monolith</i>) dễ làm hơn lúc đầu, nhưng một chỗ hỏng có thể kéo sập cả hệ thống,
+và muốn sửa một phần cũng phải chạy lại tất cả. Chia nhỏ thì mỗi phần sửa, chạy và hỏng độc lập.
+<b>Cái giá phải trả:</b> nhiều chương trình phải chạy cùng lúc, gọi nhau qua mạng thì chậm hơn và có thể lỗi mạng, khó kiểm tra hơn.
+Báo cáo Chương 2 có phần so sánh này – <b>câu hỏi gần như chắc chắn bị hỏi</b>.</p>
+</div>
+
+<h2>3. Bản đồ hệ thống</h2>
+<div class="card"><div class="flow">Màn hình trên trình duyệt (index.html + app.js)
+      │  gửi yêu cầu tới  http://localhost:8080/api/...
+      ▼
+API Gateway (cổng 8080)  ──tra danh bạ──►  Eureka (cổng 8761)
+      │ nhìn đường dẫn để chuyển đi
+      ├─ /api/catalog/**                       → catalog-service       bảng giá             (Minh)
+      ├─ /api/customers/** /api/orders/**      → order-service         khách hàng, đơn hàng (Đức Anh)
+      ├─ /api/reports/**                       → order-service         báo cáo              (Đức Anh)
+      ├─ /api/branches/** /api/inventory/**    → branch-service        chi nhánh, kho       (Đức Anh)
+      ├─ /api/processing/** /api/deliveries/** → processing-service    giặt, giao nhận      (Anh Tú)
+      ├─ /api/notifications/**                 → notification-service  tin nhắn SMS         (Anh Tú)
+      ├─ /api/payments/**                      → payment-service       thu tiền             (Tất Trường)
+      └─ /api/auth/** /api/staff/**            → staff-service         đăng nhập, nhân viên (Tất Trường)</div>
+<p class="muted">Dấu <code>**</code> nghĩa là “mọi đường dẫn bắt đầu bằng phần phía trước”. Ví dụ <code>/api/orders/DH001</code> khớp với <code>/api/orders/**</code> nên được chuyển cho order-service.</p></div>
+
+<h2>4. Theo chân một đơn hàng từ đầu đến cuối</h2>
+<div class="card">
+<p>Chị An mang đến chi nhánh 1 <b>5 kg đồ cần giặt</b> và <b>3 chiếc áo cần ủi</b>. Đây là những gì xảy ra bên trong phần mềm
+(nhãn màu xanh là mẫu thiết kế được dùng ở bước đó – giải thích ở mục 5):</p>
+<ol class="story">
+<li>Nhân viên tiếp nhận đăng nhập. staff-service kiểm tra mật khẩu, trả về mã và vai trò nhân viên. Từ đó mọi yêu cầu đều mang theo các thông tin này.</li>
+<li>Nhân viên chọn khách, chọn dịch vụ rồi bấm <i>Tạo đơn</i>. Màn hình gửi yêu cầu tới Gateway; Gateway chuyển cho <b>order-service</b>.</li>
+<li>order-service lập đơn <b>từng bước</b>: khách nào, chi nhánh nào, dòng dịch vụ nào <span class="tag">Builder</span>.
+Với mỗi dòng, nó gọi sang <b>catalog-service</b> hỏi giá: giặt 25.000 đ/kg × 5 = 125.000 đ; ủi 12.000 đ/món × 3 = 36.000 đ
+<span class="tag">Strategy</span>. Giá được <b>chép luôn vào đơn</b>, nên sau này bảng giá có đổi thì đơn cũ vẫn giữ giá cũ.</li>
+<li>order-service hỏi <b>branch-service</b>: “chi nhánh 1 còn hoạt động không?”. Còn → cấp mã đơn <b>DH001</b>, tổng 161.000 đ.</li>
+<li>order-service báo <b>processing-service</b> mở hồ sơ giặt cho DH001 (trạng thái “Đã tiếp nhận”). Nếu bước này lỗi, order-service <b>hủy đơn vừa lập</b>
+để hai bên không lệch nhau <span class="tag">Facade</span> <span class="tag">bù trừ</span>.</li>
+<li>processing-service “hô” lên: <i>DH001 vừa đổi trạng thái</i>. Ai đăng ký nghe thì nhận tin – ở đây là bộ phận chuyển tin sang
+<b>notification-service</b>, nơi nhắn SMS cho chị An <span class="tag">Observer</span> <span class="tag">Adapter</span>.</li>
+<li>Nhân viên xử lý bấm chuyển bước: Đang giặt → Đang ủi → Sẵn sàng giao. Mỗi trạng thái tự biết bước tiếp theo
+(đơn không có ủi thì bỏ qua bước Đang ủi) <span class="tag">State</span>. Mỗi lần đổi đều có SMS.</li>
+<li>Chị An đến lấy đồ, trả tiền online. order-service nhờ <b>payment-service</b> thu 161.000 đ. payment-service chọn đúng
+“người phụ trách” cho hình thức online <span class="tag">Factory Method</span>, rồi nói chuyện với cổng thanh toán bên ngoài qua một bộ chuyển đổi <span class="tag">Adapter</span>.</li>
+<li>Nhân viên chuyển đơn sang Hoàn tất. Quản trị viên xem báo cáo: chi nhánh 1 có thêm 161.000 đ.</li>
+</ol>
+<p class="muted">Nếu khách đặt <b>lấy đồ tận nhà</b>: processing-service tạo thêm một chuyến giao nhận. Phải lấy đồ về rồi mới được giặt, và phải trả đồ rồi mới được hoàn tất.</p>
+</div>
+
+<h2>5. Mẫu thiết kế là gì?</h2>
+<div class="card">
+<p><b>Mẫu thiết kế (design pattern)</b> là <i>cách giải quen thuộc cho một vấn đề hay gặp</i> khi viết phần mềm, giống như “công thức nấu ăn” được nhiều người dùng và đã có tên.
+Bộ 23 mẫu nổi tiếng nhất do 4 tác giả viết năm 1994, gọi là <b>mẫu GoF</b> (Gang of Four – “nhóm bốn người”). Chia 3 nhóm:</p>
+<ul>
+<li><b>Nhóm khởi tạo</b> – cách <i>tạo ra</i> đối tượng: Singleton, Factory Method, Builder, Prototype.</li>
+<li><b>Nhóm cấu trúc</b> – cách <i>ghép</i> các lớp với nhau: Adapter, Composite, Facade.</li>
+<li><b>Nhóm hành vi</b> – cách các đối tượng <i>phối hợp, chia việc</i>: Strategy, State, Observer.</li>
+</ul>
+<p>Project dùng 10 mẫu. Mỗi người phụ trách 2–3 mẫu:</p>
+</div>
+<div class="card table-wrap"><table><tr><th>Mẫu</th><th>Hiểu nôm na</th><th>Dùng ở đâu</th><th>Ai</th></tr><tr><td>Composite</td><td>Thư mục chứa file và chứa cả thư mục con; hỏi dung lượng thư mục = cộng các thứ bên trong</td><td>Gói combo chứa dịch vụ đơn và gói con</td><td>Minh</td></tr><tr><td>Strategy</td><td>Đi làm bằng xe máy hay xe buýt: cùng mục đích, nhiều cách, chọn cách phù hợp</td><td>Tính tiền theo kg hoặc theo món</td><td>Minh</td></tr><tr><td>Prototype</td><td>Photo bản mẫu rồi sửa, khỏi soạn lại từ đầu</td><td>Nhân bản một gói dịch vụ</td><td>Minh</td></tr><tr><td>Builder</td><td>Điền phiếu từng ô; nộp thì nhân viên mới kiểm tra cả phiếu và đóng dấu</td><td>Lập đơn hàng</td><td>Đức Anh</td></tr><tr><td>Facade</td><td>Một nhân viên lo hết thủ tục với các phòng, khách chỉ nói chuyện với một người</td><td>Tạo đơn, thu tiền, xem chi tiết đơn</td><td>Đức Anh</td></tr><tr><td>State</td><td>Tấm thẻ treo trên túi đồ: mỗi trạng thái biết bước tiếp theo là gì</td><td>Trạng thái giặt của đơn</td><td>Anh Tú</td></tr><tr><td>Observer</td><td>Bấm “đăng ký kênh”: có video mới thì tự được báo</td><td>Đổi trạng thái → tự nhắn SMS</td><td>Anh Tú</td></tr><tr><td>Factory Method</td><td>Quy trình thu tiền giống nhau, chỉ khâu “ai xử lý” thay theo hình thức trả</td><td>Tiền mặt / chuyển khoản / online</td><td>Tất Trường</td></tr><tr><td>Adapter</td><td>Đầu chuyển phích cắm 3 chân sang ổ 2 lỗ</td><td>Nói chuyện với cổng thanh toán, nhà mạng SMS</td><td>Tất Trường</td></tr><tr><td>Singleton</td><td>Mỗi phòng chỉ có một bảng thông báo cấu hình chung</td><td>Cấu hình hệ thống <code>SystemConfig</code></td><td>Tất Trường</td></tr></table></div>
+<div class="card"><p>Ngoài ra còn 4 <b>mẫu kiến trúc</b> (ở mức cả hệ thống, không phải mức lớp): <b>API Gateway</b>, <b>Service Discovery</b>, <b>Database per Service</b>
+(Minh giải thích) và <b>Saga</b> dạng đơn giản – lỗi thì hủy bước trước (Đức Anh giải thích).</p></div>
+
+<h2>6. Bên trong một service có gì?</h2>
+<div class="card"><p>Cả 7 service đều chia code thành các “ngăn” (gọi là <b>package</b>, thực chất là thư mục) giống nhau. Biết một service là đọc được cả 7.
+Ví dụ cửa hàng: <i>controller</i> là người đứng quầy nhận phiếu, <i>service</i> là trưởng phòng quyết định, <i>repository</i> là tủ hồ sơ.</p></div>
+<div class="card table-wrap"><table><tr><th>Ngăn (package)</th><th>Chứa gì</th><th>Ví dụ</th></tr><tr><td><code>controller</code></td><td>Nhận yêu cầu từ màn hình, chuyển cho service, trả kết quả. Không tự quyết định gì.</td><td><code>OrderController</code></td></tr><tr><td><code>service</code></td><td>Phần “quyết định”: kiểm tra quyền, kiểm tra quy tắc nghiệp vụ, gọi các phần khác.</td><td><code>OrderService</code></td></tr><tr><td><code>domain</code></td><td>Các khái niệm nghiệp vụ (đơn hàng, gói dịch vụ…) và <b>mẫu thiết kế</b>. <b>Quan trọng nhất khi bảo vệ.</b></td><td><code>OrderBuilder</code>, <code>OrderStates</code></td></tr><tr><td><code>repository</code></td><td>Nơi cất dữ liệu. Để đơn giản, cất trong bộ nhớ: tắt service là mất, bật lại thì nạp dữ liệu mẫu.</td><td><code>OrderRepository</code></td></tr><tr><td><code>client</code></td><td>Các “số điện thoại” để gọi service khác.</td><td><code>CatalogClient</code></td></tr><tr><td><code>integration</code></td><td>Hệ thống bên ngoài (giả lập) và bộ chuyển đổi Adapter.</td><td><code>PaymentGatewayAdapter</code></td></tr><tr><td><code>config</code></td><td>Cài đặt lúc khởi động, nạp dữ liệu mẫu.</td><td><code>DataSeeder</code></td></tr></table></div>
+<div class="card"><p><b>Các file “hạ tầng” chỉ cần biết làm gì, không cần đọc từng dòng.</b> Nếu bị hỏi sâu, trả lời:
+“Đây là phần cấu hình của Spring Cloud để các service tìm thấy nhau, gọi nhau và báo lỗi thống nhất; nghiệp vụ và mẫu thiết kế nằm ở <code>domain</code> và <code>service</code>.”</p></div>
+<div class="card table-wrap"><table><tr><th>File</th><th>Làm gì (nói 1 câu là đủ)</th></tr><tr><td><code>InternalApiFilter</code> (Gateway)</td><td>Chặn 3 chức năng nội bộ nếu bị gọi từ bên ngoài.</td></tr><tr><td><code>GatewayErrorHandler</code> (Gateway)</td><td>Service đang tắt thì trả lời “Service … hiện không khả dụng” (mã 503).</td></tr><tr><td><code>FeignSupportConfig</code></td><td>Khi service gọi service: chuyển tiếp thẻ nhân viên, và đọc lỗi của bên kia để báo lại đúng.</td></tr><tr><td><code>GlobalExceptionHandler</code></td><td>Đổi lỗi trong code thành mã trả lời 400/401/403/404/503 kèm câu tiếng Việt.</td></tr><tr><td><code>CurrentUserArgumentResolver</code></td><td>Đọc thẻ nhân viên (mã, vai trò) trong mỗi yêu cầu.</td></tr><tr><td><code>DataSeeder</code></td><td>Nạp dữ liệu mẫu khi service khởi động.</td></tr></table></div>
+
+<h2>7. Tự chạy thử</h2>
+<div class="card"><ul class="check"><li>Máy cần có JDK 17 và Maven (muốn chạy test cả hệ thống <code>run-e2e.bat</code> thì cần thêm Python). Mở thư mục <code>source-code/laundry-microservices</code>.</li><li>Nháy đúp <code>build.bat</code>: biên dịch và chạy 40 test. Thấy chữ <b>BUILD SUCCESS</b> là được.</li><li>Nháy đúp <code>start-all.bat</code>: mở 9 cửa sổ đen (Eureka, Gateway, 7 service). Đợi khoảng 60 giây.</li><li>Mở <code>http://localhost:8761</code>: thấy danh sách 8 ứng dụng đã đăng ký là hệ thống đã sẵn sàng.</li><li>Mở <code>http://localhost:8080</code>: bấm một nút vai trò để đăng nhập nhanh (mật khẩu đều là <code>123456</code>). Nút <b>Lễ tân</b> = nhân viên tiếp nhận, <b>Xử lý</b> = nhân viên xử lý, <b>Giao nhận</b>, <b>Kho</b>, <b>Quản trị</b>.</li><li>Lúc mới khởi động <b>chưa có đơn nào</b>. Đăng nhập Lễ tân tạo sẵn 3 đơn: giặt 5 kg + ủi 3 món; một đơn chỉ giặt; một đơn lấy tận nơi.</li><li>Thử cô lập lỗi: đóng cửa sổ notification-service, <b>chờ khoảng 45 giây</b> (đo thực tế, Eureka mất 40–44 giây mới gạch tên) rồi chuyển trạng thái một đơn – vẫn được.</li><li>Xong thì nháy đúp <code>stop-all.bat</code>.</li></ul></div>
+<p>Tiếp theo: đọc <a href="kien-thuc-nen.html">Kiến thức nền</a> (microservice, hướng đối tượng, mẫu thiết kế, cách đọc sơ đồ UML, kiểm thử), tra <a href="tu-dien.html">Từ điển</a> khi gặp từ lạ, rồi mở trang của mình ở thanh phía trên.</p>
+
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>

@@ -1,0 +1,63 @@
+classDiagram
+    direction LR
+    class Employee {
+        <<staff-service>>
+        id, name, role, username
+        branchId : String
+    }
+    class Branch {
+        <<branch-service>>
+        id, name, address, active
+    }
+    class StockItem {
+        <<branch-service>>
+        quantity, threshold
+        materialId : String
+    }
+    class Material {
+        <<branch-service>>
+        id, name, unit
+    }
+    class ServiceComponent {
+        <<catalog-service>>
+        id, name, unit, unitPrice
+    }
+    class Customer {
+        <<order-service>>
+        id, name, phone, address
+    }
+    class Order {
+        <<order-service>>
+        id, method, total, addresses
+        customerId, branchId : String
+    }
+    class OrderLine {
+        <<order-service>>
+        unitPrice, amount (giá đã chụp)
+        serviceId : String
+    }
+    class OrderProcessing {
+        <<processing-service>>
+        status, requiresIroning
+        orderId, customerPhone : String
+    }
+    class Delivery {
+        <<processing-service>>
+        status, addresses
+        orderId, courierId : String
+    }
+    class Payment {
+        <<payment-service>>
+        method, amount, status
+        orderId : String
+    }
+    class Notification {
+        <<notification-service>>
+        content, sent
+        orderId, phone : String
+    }
+    Branch "1" *-- "0..*" StockItem : trong cùng service
+    StockItem "0..*" --> "1" Material
+    Customer "1" -- "0..*" Order : trong cùng service
+    Order "1" *-- "1..*" OrderLine
+    OrderProcessing "1" -- "0..1" Delivery : trong cùng service

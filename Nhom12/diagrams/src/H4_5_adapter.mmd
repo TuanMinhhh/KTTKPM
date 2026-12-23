@@ -1,0 +1,38 @@
+classDiagram
+    direction TB
+        class NotificationService {
+            <<notification-service>>
+            +orderStatusChanged(notice) Notification
+        }
+        class SmsSender {
+            <<interface>>
+            +send(phone, text) boolean
+        }
+        class SmsSenderAdapter {
+            -api ExternalSmsApi
+            +send(phone, text) boolean
+        }
+        class ExternalSmsApi {
+            +sendText(msisdn, body) int
+        }
+        class OnlinePaymentProcessor {
+            <<payment-service>>
+            +process(orderId, amount) PaymentResult
+        }
+        class PaymentGateway {
+            <<interface>>
+            +charge(orderId, amount) GatewayResponse
+        }
+        class PaymentGatewayAdapter {
+            -api ExternalPayApi
+            +charge(orderId, amount) GatewayResponse
+        }
+        class ExternalPayApi {
+            +makeCharge(ref, amountVnd) ChargeResult
+        }
+    NotificationService --> SmsSender : Client → Target
+    SmsSender <|.. SmsSenderAdapter
+    SmsSenderAdapter --> ExternalSmsApi : Adaptee (0901… → +84901…)
+    OnlinePaymentProcessor --> PaymentGateway : Client → Target
+    PaymentGateway <|.. PaymentGatewayAdapter
+    PaymentGatewayAdapter --> ExternalPayApi : Adaptee ("00" → approved)

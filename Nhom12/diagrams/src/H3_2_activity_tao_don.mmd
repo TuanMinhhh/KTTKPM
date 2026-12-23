@@ -1,0 +1,41 @@
+flowchart TB
+    classDef start fill:#212121,stroke:#212121,color:#ffffff
+    classDef act fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef sys fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef dec fill:#fff8e1,stroke:#f9a825,color:#5d4037
+
+    subgraph L1["Khách hàng"]
+        S((" ")):::start
+        A1["Yêu cầu dịch vụ<br/>(tại quầy hoặc lấy tận nơi)"]:::act
+    end
+    subgraph L2["NV tiếp nhận"]
+        A2["Tìm khách hàng"]:::act
+        D1{"Đã có?"}:::dec
+        A3["Thêm khách hàng"]:::act
+        A4["Chọn chi nhánh, dịch vụ,<br/>khối lượng/số món, hình thức"]:::act
+        D2{"Lấy tận nơi?"}:::dec
+        A5["Nhập địa chỉ lấy và trả đồ"]:::act
+        A6["Gửi yêu cầu tạo đơn"]:::act
+        A7["Sửa thông tin theo thông báo lỗi"]:::act
+    end
+    subgraph L3["order-service"]
+        B1["Kiểm tra quyền; lấy giá hiện hành<br/>từ catalog-service và chụp vào dòng đơn (QĐ06)"]:::sys
+        B2["Kiểm tra QĐ01, QĐ02;<br/>khách hàng; chi nhánh còn hoạt động (QĐ04)"]:::sys
+        D3{"Hợp lệ?"}:::dec
+        B3["Cấp mã đơn, lưu đơn"]:::sys
+    end
+    subgraph L4["processing-service, notification-service"]
+        C1["Tạo hồ sơ xử lý: Đã tiếp nhận;<br/>đơn lấy tận nơi: thêm hồ sơ giao nhận (Chờ phân công)"]:::sys
+        C2["Gửi SMS báo đã nhận đơn"]:::sys
+        E((("  "))):::start
+    end
+
+    S --> A1 --> A2 --> D1
+    D1 -- "chưa" --> A3 --> A4
+    D1 -- "có" --> A4
+    A4 --> D2
+    D2 -- "có" --> A5 --> A6
+    D2 -- "không" --> A6
+    A6 --> B1 --> B2 --> D3
+    D3 -- "không" --> A7 --> A4
+    D3 -- "có" --> B3 --> C1 --> C2 --> E

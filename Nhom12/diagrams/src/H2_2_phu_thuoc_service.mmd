@@ -1,0 +1,18 @@
+flowchart LR
+    classDef svc fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef core fill:#c8e6c9,stroke:#1b5e20,color:#1b5e20,stroke-width:2px
+
+    OR["order-service<br/>(Facade điều phối)"]:::core
+    CA["catalog-service"]:::svc
+    BR["branch-service"]:::svc
+    PR["processing-service"]:::svc
+    PA["payment-service"]:::svc
+    NO["notification-service"]:::svc
+    ST["staff-service"]:::svc
+
+    OR -->|"1. GET /quote<br/>lấy giá (QĐ06)"| CA
+    OR -->|"2. GET /branches/{id}<br/>chi nhánh hoạt động (QĐ04)"| BR
+    OR -->|"3. POST /processing<br/>khởi tạo hồ sơ xử lý"| PR
+    OR -->|"4. POST /payments<br/>thu tiền"| PA
+    PR -->|"GET /staff/{id}<br/>kiểm tra NV giao nhận"| ST
+    PR -->|"POST /notifications/order-status<br/>(Observer)"| NO

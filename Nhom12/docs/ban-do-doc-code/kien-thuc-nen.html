@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiến thức nền – cho người chưa biết gì</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="on">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Kiến thức nền – cho người chưa biết gì</h1><p>Kiến trúc phần mềm, microservice, hướng đối tượng, mẫu thiết kế, UML, kiểm thử – giải thích bằng lời thường, ví dụ lấy từ project.</p><div class="meta"><span class="tag">Đọc thứ hai</span><span class="tag">45 phút</span><span class="tag">Có câu tự kiểm tra</span></div></header>
+
+<div class="note"><b>Trang này dành cho ai?</b> Cho người <b>chưa học hoặc chưa nắm chắc</b> môn Kiến trúc và Thiết kế phần mềm.
+Mỗi mục giải thích một khái niệm bằng lời thường, có ví dụ đời thường và ví dụ lấy từ chính project. Cuối trang có câu hỏi tự kiểm tra kèm đáp án.
+Đọc lần lượt từ trên xuống, khoảng 45 phút.</div>
+
+<h2>1. Một phần mềm web hoạt động thế nào?</h2>
+<div class="card"><p>Phần mềm của nhóm là <b>phần mềm web</b>: người dùng mở trình duyệt, gõ địa chỉ, rồi bấm nút trên màn hình.
+Đằng sau luôn có hai bên nói chuyện với nhau:</p>
+<ul>
+<li><b>Client</b> (bên hỏi): trình duyệt, hiển thị màn hình. Phần này gọi là <b>frontend</b>.</li>
+<li><b>Server</b> (bên trả lời): chương trình chạy trên máy chủ, xử lý và lưu dữ liệu. Phần này gọi là <b>backend</b> – ở đây là code Java.</li>
+</ul>
+<p>Mỗi lần bấm nút, trình duyệt gửi một <b>yêu cầu (request)</b> qua mạng theo quy ước <b>HTTP</b>; server làm xong thì gửi lại một <b>câu trả lời (response)</b>.
+Dữ liệu gửi qua lại được viết dạng chữ gọi là <b>JSON</b>. Tập hợp các chức năng mà server cho phép gọi gọi là <b>API</b>.</p><div class="life"><b>Ví dụ đời thường:</b> Gọi món ở nhà hàng: khách (client) đưa phiếu gọi món (request) theo mẫu in sẵn (HTTP, JSON); bếp (server) nấu rồi mang món ra (response). Thực đơn chính là API: chỉ gọi được món có trong thực đơn.</div><div class="label">Ví dụ trong project: bấm “Tạo đơn”</div>
+<div class="flow">Trình duyệt  ──request──►  POST /api/orders      (POST = tạo mới, /api/orders = chức năng "đơn hàng")
+                         kèm JSON: { "customerId": "KH001", "branchId": "CN001", "lines": [...] }
+Trình duyệt  ◄─response──  201 Created              (201 = tạo thành công)
+                         kèm JSON: { "id": "DH001", "total": 161000, ... }</div>
+<p class="muted">Con số 201 là <b>mã trạng thái</b>: 2xx = thành công, 4xx = người gọi sai (400 dữ liệu sai, 401 chưa đăng nhập, 403 không có quyền, 404 không tìm thấy), 5xx = phía server lỗi (503 = service đang tắt).</p></div>
+
+<h2>2. Kiến trúc phần mềm là gì?</h2>
+<div class="card"><p><b>Kiến trúc phần mềm</b> là cách <b>chia phần mềm thành các khối lớn</b>, quy định mỗi khối làm gì và các khối <b>nói chuyện với nhau ra sao</b>.
+Nó giống bản vẽ mặt bằng của một ngôi nhà: chưa nói đến màu sơn hay kiểu bàn ghế (chi tiết code), mà nói phòng nào ở đâu, cửa nào thông phòng nào.</p>
+<p>Chọn kiến trúc là quyết định <b>khó đổi về sau</b>, nên phải cân nhắc từ đầu: hệ thống có lớn dần không, cần chịu lỗi tốt không, nhóm có bao nhiêu người…
+Có ba kiểu hay gặp trong bài giảng:</p><div class="life"><b>Ví dụ đời thường:</b> Ba cách mở một hàng ăn. <b>Quán nhỏ</b>: một người vừa nấu, vừa bưng, vừa thu tiền. <b>Nhà hàng</b>: chia tầng rõ ràng – phục vụ ở ngoài, bếp ở trong, kho ở sau – nhưng vẫn là một nhà hàng, đóng cửa là đóng hết. <b>Khu ẩm thực (food court)</b>: nhiều quầy độc lập, mỗi quầy một món, quầy phở nghỉ thì quầy cơm vẫn bán.</div></div><div class="card table-wrap"><table><tr><th>Kiểu</th><th>Ý tưởng</th><th>Ưu điểm</th><th>Nhược điểm</th></tr><tr><td><b>Monolith</b> (một khối)</td><td>Cả phần mềm là một chương trình duy nhất, chạy một lần là chạy hết.</td><td>Dễ làm, dễ chạy, dễ kiểm tra lúc đầu.</td><td>Càng lớn càng rối; một chỗ hỏng có thể sập cả hệ thống; sửa một chỗ phải chạy lại tất cả.</td></tr><tr><td><b>Phân tầng</b> (layered)</td><td>Vẫn là một chương trình, nhưng code chia thành các tầng: giao diện → nghiệp vụ → dữ liệu. Tầng trên chỉ gọi tầng dưới.</td><td>Code gọn gàng, dễ hiểu, dễ thay một tầng.</td><td>Vẫn triển khai chung một khối, vẫn hỏng chung.</td></tr><tr><td><b>Microservices</b></td><td>Chia thành nhiều chương trình nhỏ chạy riêng, mỗi chương trình lo một mảng nghiệp vụ, gọi nhau qua mạng.</td><td>Hỏng riêng, sửa riêng, chạy riêng; nhiều nhóm làm song song.</td><td>Phức tạp hơn nhiều: nhiều chương trình phải chạy, gọi qua mạng có thể lỗi, dữ liệu nằm rải rác.</td></tr></table></div><div class="card"><p><b>Project dùng cả hai:</b> ở mức hệ thống là <b>microservices</b> (7 service), còn bên trong mỗi service thì <b>phân tầng</b>
+(controller → service → domain → repository). Câu nên nhớ: <i>“Microservices ở mức hệ thống, phân tầng ở mức từng service.”</i>
+Bản nháp đầu tiên của đề tài là monolith phân tầng, sau đó nhóm chuyển sang microservices – Chương 2 của báo cáo có bảng so sánh (Bảng 2.1).</p></div>
+
+<h2>3. Microservice là gì?</h2>
+<div class="card"><p><b>Microservices</b> (kiến trúc vi dịch vụ) là cách xây phần mềm thành <b>nhiều service nhỏ</b>. Mỗi service:</p>
+<ol>
+<li><b>Lo một mảng nghiệp vụ</b> rõ ràng. Ví dụ: payment-service chỉ lo thu tiền, không biết gì về giặt ủi.</li>
+<li><b>Là một chương trình chạy riêng</b> (tiến trình riêng, cổng riêng). Project có 9 chương trình: 7 service + Gateway + Eureka – chính là 9 cửa sổ đen khi chạy <code>start-all.bat</code>.</li>
+<li><b>Giữ dữ liệu riêng</b>. order-service không được đọc thẳng dữ liệu của payment-service, muốn biết thì phải hỏi qua API.</li>
+<li><b>Nói chuyện với service khác qua mạng</b>, thường bằng HTTP + JSON (gọi là <b>REST API</b>).</li>
+<li><b>Sửa và chạy lại độc lập</b>: sửa cách thu tiền chỉ cần build lại payment-service.</li>
+<li><b>Hỏng độc lập</b>: notification-service tắt thì không gửi được SMS, nhưng đơn vẫn tạo và vẫn chuyển trạng thái được.</li>
+</ol>
+<p><b>Khi nào nên dùng?</b> Khi hệ thống lớn, nghiệp vụ tách bạch thành nhiều mảng, nhiều nhóm cùng làm, hoặc cần một phần chạy tiếp khi phần khác hỏng.
+<b>Khi nào không nên?</b> Khi phần mềm nhỏ, ít người làm – lúc đó monolith phân tầng đơn giản và rẻ hơn. Thầy rất hay hỏi câu này;
+nhóm trả lời: tiệm nhỏ thì monolith là đủ, nhóm chọn microservices vì định hướng nhiều chi nhánh, cần nối với dịch vụ ngoài dễ lỗi (cổng thanh toán, SMS) và vì mục tiêu học phần.</p></div>
+<div class="card"><p><b>Chia nhỏ thì phát sinh vấn đề mới.</b> Mỗi vấn đề có một “cách giải quen thuộc” gọi là <b>mẫu kiến trúc microservice</b>. Project dùng 4 mẫu:</p></div>
+<div class="card table-wrap"><table><tr><th>Vấn đề khi chia nhỏ</th><th>Mẫu giải quyết</th><th>Trong project</th></tr><tr><td>Màn hình phải nhớ địa chỉ của 7 service?</td><td><b>API Gateway</b>: một cổng vào duy nhất, nhìn đường dẫn rồi chuyển đến đúng service.</td><td><code>api-gateway</code>, cổng 8080</td></tr><tr><td>Service đổi địa chỉ, hoặc chạy nhiều bản – làm sao tìm thấy nhau?</td><td><b>Service Discovery</b>: một “danh bạ”; service khởi động thì tự ghi tên vào, ai cần thì tra theo tên.</td><td><code>discovery-server</code> (Eureka), cổng 8761</td></tr><tr><td>Dùng chung một cơ sở dữ liệu thì các service lại dính vào nhau.</td><td><b>Database per Service</b>: mỗi service một kho dữ liệu riêng.</td><td>Mỗi service có lớp <code>repository</code> riêng</td></tr><tr><td>Một thao tác phải ghi ở hai service; bước sau lỗi thì sao?</td><td><b>Saga</b>: chia thành các bước; bước sau lỗi thì làm bước “bù trừ” để hoàn tác bước trước.</td><td>Tạo đơn: processing-service lỗi thì order-service hủy đơn vừa tạo</td></tr></table></div><div class="card"><p><b>Gọi đồng bộ và bất đồng bộ.</b> Service gọi nhau có hai cách:
+<b>đồng bộ</b> – gọi rồi đứng chờ trả lời (như gọi điện thoại), dùng REST;
+<b>bất đồng bộ</b> – gửi tin vào một hàng đợi rồi làm việc khác, bên kia rảnh thì lấy ra xử lý (như gửi tin nhắn), dùng phần mềm <i>message broker</i> như RabbitMQ, Kafka.
+Project chỉ dùng <b>REST đồng bộ</b> (thư viện OpenFeign) cho đơn giản. Khi trình bày mẫu Observer, nói đúng là “Observer trong một service rồi gọi REST”, không gọi là hệ thống hướng sự kiện (event-driven).</p></div>
+
+<h2>4. Lập trình hướng đối tượng – phần tối thiểu cần biết</h2>
+<div class="card"><p>Mẫu thiết kế được xây trên vài khái niệm của <b>lập trình hướng đối tượng (OOP)</b>. Nắm 5 khái niệm sau là đủ để hiểu cả 10 mẫu:</p></div><div class="card table-wrap"><table><tr><th>Khái niệm</th><th>Hiểu nôm na</th><th>Trong project</th></tr><tr><td><b>Lớp (class)</b> và <b>đối tượng (object)</b></td><td>Lớp là bản thiết kế (khuôn bánh); đối tượng là thứ cụ thể làm ra từ khuôn (cái bánh).</td><td>Lớp <code>BasicService</code>; đối tượng “Giặt thường 25.000 đ/kg”</td></tr><tr><td><b>Đóng gói</b></td><td>Giấu chi tiết bên trong, chỉ cho bên ngoài dùng qua vài nút bấm – như máy giặt chỉ có nút, không phải mở máy ra.</td><td>Thuộc tính để <code>private</code>, chỉ đổi qua hàm</td></tr><tr><td><b>Interface</b> (giao diện)</td><td>Một “hợp đồng”: liệt kê việc phải làm được, chưa nói làm thế nào.</td><td><code>PaymentProcessor</code>: ai thu tiền cũng phải có hàm <code>process</code></td></tr><tr><td><b>Kế thừa</b></td><td>Lớp con nhận lại mọi thứ của lớp cha, rồi bổ sung hoặc sửa phần riêng.</td><td><code>Online extends PaymentCreator</code></td></tr><tr><td><b>Đa hình</b></td><td>Cùng một lệnh, mỗi đối tượng làm theo cách của mình. Người gọi không cần biết đang nói chuyện với ai.</td><td>Gọi <code>process(...)</code>: tiền mặt thì thu tại quầy, online thì gọi cổng thanh toán</td></tr></table></div><div class="card"><div class="label">Code thật: một hợp đồng, nhiều cách làm</div><pre><code>public interface PaymentProcessor {                        <span class="c">// hợp đồng: ai thu tiền cũng phải làm được 2 việc này</span>
+    PaymentMethod method();
+    PaymentResult process(String orderId, long amount);
+}
+public final class CashPaymentProcessor implements PaymentProcessor {   <span class="c">// một cách làm: tiền mặt</span>
+    @Override public PaymentMethod method() { return PaymentMethod.CASH; }
+    @Override public PaymentResult process(String orderId, long amount) {
+        return new PaymentResult(true, &quot;TM-&quot; + orderId, &quot;Đã thu tiền mặt tại quầy&quot;);
+    }
+}</code></pre><p>Ngoài <code>CashPaymentProcessor</code> còn <code>BankTransferPaymentProcessor</code> và <code>OnlinePaymentProcessor</code>.
+Nơi dùng chỉ cần biết “đây là một <code>PaymentProcessor</code>” rồi gọi <code>process</code> – đó là <b>đa hình</b>.
+Thêm hình thức mới (ví dụ ví điện tử) chỉ cần viết thêm một lớp, không phải sửa nơi dùng. Đây là ý tưởng chung của hầu hết các mẫu thiết kế.</p></div>
+
+<h2>5. Mẫu thiết kế là gì?</h2>
+<div class="card"><p><b>Mẫu thiết kế (design pattern)</b> là <b>cách giải đã được đặt tên</b> cho một vấn đề hay gặp khi thiết kế lớp và đối tượng.
+Nó không phải thư viện để tải về, mà là một <i>ý tưởng sắp xếp lớp</i>, mỗi lần dùng lại viết code cho hợp với bài toán.
+Lợi ích lớn nhất là <b>có tên chung để nói chuyện</b>: nói “chỗ này dùng Strategy” là cả nhóm hiểu ngay cấu trúc.</p>
+<p>Bộ nổi tiếng nhất là <b>23 mẫu GoF</b> (sách năm 1994 của 4 tác giả – “Gang of Four”), chia 3 nhóm: <b>khởi tạo</b> (tạo đối tượng thế nào),
+<b>cấu trúc</b> (ghép lớp thế nào), <b>hành vi</b> (các đối tượng chia việc thế nào). Project dùng 10 mẫu – xem bảng ở trang <a href="index.html">Bắt đầu</a>.</p>
+<p><b>Mẫu thiết kế khác mẫu kiến trúc thế nào?</b> Mẫu thiết kế ở mức <b>vài lớp trong một service</b> (Strategy, State…). Mẫu kiến trúc ở mức <b>cả hệ thống</b> (API Gateway, Saga…).</p>
+<p><b>Trình bày một mẫu luôn theo 5 ý</b> (báo cáo Chương 4 cũng viết như vậy):
+① <b>Vấn đề</b> gặp phải → ② <b>Giải pháp</b> (ý tưởng của mẫu) → ③ <b>Vai trò</b> (mẫu có những vai nào, lớp nào đóng vai nào) → ④ <b>Code</b> → ⑤ <b>Lợi ích</b>.</p></div><div class="card"><div class="label">Ví dụ đầy đủ theo 5 ý: Strategy (tính tiền)</div>
+<p>① <b>Vấn đề:</b> giặt tính tiền theo kg (được phép số lẻ như 2,5 kg), ủi tính theo món (phải là số nguyên). Nếu viết chung một hàm với nhiều <code>if/else</code> thì mỗi lần thêm cách tính lại phải sửa hàm đó.</p>
+<p>② <b>Giải pháp:</b> tách mỗi cách tính thành một lớp riêng, cùng thực hiện một interface; lúc cần thì chọn lớp phù hợp.</p>
+<p>③ <b>Vai trò:</b> <i>Strategy</i> = <code>PricingStrategy</code>; <i>Concrete Strategy</i> = <code>PerKgPricing</code>, <code>PerItemPricing</code>; <i>Context</i> (nơi dùng) = <code>ServiceComponent.priceFor</code>; chọn lớp nhờ <code>PricingStrategies.forUnit</code>.</p>
+<p>④ <b>Code thật (rút gọn):</b></p><pre><code>public interface PricingStrategy {                        <span class="c">// vai Strategy: hợp đồng &quot;tính tiền&quot;</span>
+    long calculate(long unitPrice, double quantity);
+}
+public final class PerKgPricing implements PricingStrategy {   <span class="c">// cách 1: theo kg</span>
+        return Math.round(unitPrice * quantity);                <span class="c">// 25.000 × 2,5 kg = 62.500</span>
+}
+public final class PerItemPricing implements PricingStrategy { <span class="c">// cách 2: theo món</span>
+        return unitPrice * (long) quantity;                      <span class="c">// 12.000 × 3 món = 36.000</span>
+}
+    public static PricingStrategy forUnit(PricingUnit unit) {   <span class="c">// chọn cách tính theo đơn vị của dịch vụ</span>
+        return unit == PricingUnit.KG ? PER_KG : PER_ITEM;
+    }</code></pre><p>⑤ <b>Lợi ích:</b> thêm cách tính mới (ví dụ theo m² cho thảm) chỉ cần thêm một lớp, thêm một giá trị vào <code>PricingUnit</code> và một nhánh trong <code>forUnit</code>; các lớp tính tiền cũ và nơi gọi <code>priceFor</code> không phải sửa. Mỗi cách tính được kiểm thử riêng.</p></div>
+
+<h2>6. Nguyên lý SOLID</h2>
+<div class="card"><p>SOLID là 5 nguyên lý giúp code <b>dễ sửa, dễ mở rộng</b>. Mẫu thiết kế thực chất là những cách cụ thể để làm đúng các nguyên lý này.
+Báo cáo nhắc tới ở mục 2.6; chỉ cần nói được mỗi chữ một câu kèm ví dụ:</p></div><div class="card table-wrap"><table><tr><th>Chữ</th><th>Nguyên lý</th><th>Nói một câu</th><th>Ví dụ trong project</th></tr><tr><td>S</td><td>Single Responsibility – một trách nhiệm</td><td>Mỗi lớp, mỗi service chỉ lo một việc.</td><td>payment-service chỉ thu tiền; <code>OrderController</code> chỉ nhận yêu cầu</td></tr><tr><td>O</td><td>Open/Closed – mở để mở rộng, đóng để sửa</td><td>Thêm tính năng bằng cách thêm lớp mới, không sửa lớp cũ.</td><td>Thêm hình thức thanh toán = thêm lớp (Factory Method)</td></tr><tr><td>L</td><td>Liskov Substitution – thay thế được</td><td>Lớp con dùng thay lớp cha (hoặc interface) mà chương trình vẫn đúng.</td><td>Mọi <code>PaymentProcessor</code>, <code>PricingStrategy</code> thay cho nhau được</td></tr><tr><td>I</td><td>Interface Segregation – interface nhỏ gọn</td><td>Đừng ép một lớp phụ thuộc vào những hàm nó không dùng.</td><td>Mỗi Feign client chỉ khai báo API cần gọi</td></tr><tr><td>D</td><td>Dependency Inversion – phụ thuộc vào trừu tượng</td><td>Nghiệp vụ phụ thuộc vào interface, không phụ thuộc vào cách làm cụ thể.</td><td>Nghiệp vụ dùng <code>PaymentGateway</code>, <code>SmsSender</code>, không dùng thẳng lớp giả lập</td></tr></table></div>
+
+<h2>7. UML – cách đọc các sơ đồ trong báo cáo</h2>
+<div class="card"><p><b>UML</b> (Unified Modeling Language) là bộ <b>ký hiệu vẽ chuẩn</b> để mô tả phần mềm, ai học cũng đọc được như nhau – giống ký hiệu trên bản vẽ kỹ thuật.
+Mỗi loại sơ đồ trả lời một câu hỏi khác nhau:</p></div><div class="card table-wrap"><table><tr><th>Sơ đồ</th><th>Trả lời câu hỏi</th><th>Trong báo cáo</th></tr><tr><td>Use case (ca sử dụng)</td><td>Ai dùng hệ thống và dùng để làm gì?</td><td>Hình 3.1, 3.2</td></tr><tr><td>Activity (hoạt động)</td><td>Một công việc đi qua những bước nào, rẽ nhánh ở đâu, ai làm bước nào?</td><td>Hình 3.3</td></tr><tr><td>Sequence (tuần tự)</td><td>Để làm xong một việc, các đối tượng gọi nhau theo thứ tự nào?</td><td>Hình 3.4, 3.5, 3.6</td></tr><tr><td>Class (lớp)</td><td>Có những lớp nào, mỗi lớp có gì, quan hệ với nhau ra sao?</td><td>Hình 3.7 – 3.10</td></tr><tr><td>State (trạng thái)</td><td>Một đối tượng đi qua những trạng thái nào, chuyển khi nào?</td><td>Hình 3.11</td></tr><tr><td>Component (thành phần)</td><td>Hệ thống gồm những khối nào, khối nào cung cấp/dùng giao diện của khối nào?</td><td>Hình 2.3</td></tr><tr><td>Deployment (triển khai)</td><td>Phần mềm chạy trên máy nào, mỗi máy chạy những gì?</td><td>Hình 2.4</td></tr></table></div><div class="card"><p><b>Ký hiệu hay gặp</b> (chỉ liệt kê những ký hiệu có trong sơ đồ của nhóm):</p></div><div class="card table-wrap"><table><tr><th>Sơ đồ</th><th>Ký hiệu</th><th>Nghĩa</th></tr><tr><td>Use case</td><td>Hình người</td><td><b>Tác nhân</b> (actor): người hoặc hệ thống bên ngoài dùng phần mềm, ví dụ NV tiếp nhận.</td></tr><tr><td></td><td>Hình bầu dục / khung bo tròn</td><td>Một <b>ca sử dụng</b>: một việc tác nhân làm được, ví dụ “UC03 Tạo đơn”.</td></tr><tr><td></td><td>Khung chữ nhật lớn</td><td><b>Ranh giới hệ thống</b>: trong khung là việc phần mềm làm.</td></tr><tr><td></td><td>Mũi tên nét đứt «include»</td><td>Ca này <b>luôn kéo theo</b> ca kia. Ví dụ tạo đơn luôn kéo theo gửi thông báo.</td></tr><tr><td>Activity</td><td>Chấm đen / chấm có vòng</td><td>Điểm <b>bắt đầu</b> / <b>kết thúc</b>.</td></tr><tr><td></td><td>Hình thoi</td><td><b>Rẽ nhánh</b> theo điều kiện, ví dụ “dữ liệu hợp lệ?”.</td></tr><tr><td></td><td>Các làn dọc (swimlane)</td><td>Mỗi làn là <b>một bên thực hiện</b> (nhân viên, order-service, catalog-service…).</td></tr><tr><td>Sequence</td><td>Ô trên cùng + đường dọc</td><td>Một <b>đối tượng</b> và “đường đời” của nó; thời gian chạy từ trên xuống.</td></tr><tr><td></td><td>Mũi tên nét liền</td><td><b>Gọi</b> (gửi yêu cầu). Số tròn ở đầu mũi tên là thứ tự bước.</td></tr><tr><td></td><td>Mũi tên nét đứt</td><td><b>Trả kết quả</b> về.</td></tr><tr><td></td><td>Khung “alt” / “loop”</td><td><b>alt</b> = trường hợp khác (thường là khi lỗi); <b>loop</b> = lặp lại (ví dụ với mỗi dòng dịch vụ).</td></tr><tr><td>Class</td><td>Hộp 3 ngăn</td><td>Tên lớp / thuộc tính / hàm. Nhãn «interface», «abstract», «record» cho biết loại lớp.</td></tr><tr><td></td><td>Nét đứt + tam giác rỗng</td><td><b>Thực hiện interface</b> (implements). Ví dụ <code>PerKgPricing</code> → <code>PricingStrategy</code>.</td></tr><tr><td></td><td>Nét liền + tam giác rỗng</td><td><b>Kế thừa</b> (extends). Ví dụ <code>Online</code> → <code>PaymentCreator</code>.</td></tr><tr><td></td><td>Nét liền + mũi tên thường</td><td><b>Liên kết</b>: lớp này giữ/dùng lâu dài lớp kia.</td></tr><tr><td></td><td>Nét đứt + mũi tên thường</td><td><b>Phụ thuộc</b>: lớp này chỉ dùng tạm lớp kia (ví dụ tạo ra nó, nhận làm tham số).</td></tr><tr><td></td><td>Hình thoi rỗng / đặc ở một đầu</td><td><b>Chứa</b>: thoi rỗng = chứa nhưng phần con sống riêng được (gói dịch vụ chứa dịch vụ); thoi đặc = phần con không tồn tại riêng (đơn hàng chứa dòng đơn).</td></tr><tr><td>State</td><td>Chấm đen → các ô bo tròn</td><td>Trạng thái đầu tiên, các trạng thái, mũi tên là chuyển trạng thái; chữ trong <code>[ ]</code> là điều kiện.</td></tr><tr><td>Component</td><td>Hộp «component», vòng tròn, mũi tên «use»</td><td>Hộp là một khối phần mềm; vòng tròn nối với hộp = giao diện khối đó cung cấp (ví dụ <code>IOrderAPI</code>); mũi tên «use» trỏ vào vòng tròn = khối khác dùng giao diện đó.</td></tr><tr><td>Deployment</td><td>«device», «executionEnvironment», «artifact»</td><td>Máy vật lý / môi trường chạy (trình duyệt, JVM) / tệp được chạy (<code>order-service.jar</code>).</td></tr></table></div><div class="card"><p><b>Mẹo đọc sơ đồ tuần tự khi bảo vệ:</b> đọc từ trên xuống, chỉ theo mũi tên nét liền và kể thành câu:
+“Nhân viên bấm → Gateway chuyển cho service → service kiểm tra quyền → gọi lớp A → A trả kết quả…”. Gặp khung <b>alt</b> thì nói “còn nếu lỗi thì…”.</p></div>
+
+<h2>8. Kiểm thử phần mềm</h2>
+<div class="card"><p><b>Kiểm thử tự động (test)</b> là viết code để chạy thử chức năng với dữ liệu mẫu rồi so với đáp án đúng. Máy chạy lại được bất cứ lúc nào, nên sửa code xong là biết ngay có làm hỏng chỗ khác không.</p></div><div class="card table-wrap"><table><tr><th>Loại</th><th>Thử cái gì</th><th>Trong project</th></tr><tr><td><b>Kiểm thử đơn vị</b> (unit test)</td><td>Một lớp hoặc một service, <b>tách riêng</b> khỏi phần còn lại. Service khác được thay bằng <b>bản giả</b> (fake) trả lời sẵn.</td><td>40 test JUnit, chạy trong <code>build.bat</code>. Ví dụ order-service dùng <code>FakeClients</code> thay cho catalog/branch/processing thật.</td></tr><tr><td><b>Kiểm thử đầu-cuối</b> (end-to-end, e2e)</td><td>Cả hệ thống thật đang chạy, gọi qua Gateway như người dùng thật.</td><td>11 phép thử trong <code>e2e_test.py</code> (<code>run-e2e.bat</code>); thêm 2 phép khi tắt service (<code>--failover</code>).</td></tr></table></div><div class="card"><p><b>Mã TC</b> (test case, ví dụ TC22) là số hiệu của từng ca kiểm thử, khớp với bảng trong Chương 5 của báo cáo. Khi bị hỏi “làm sao biết chạy đúng?”, chỉ ra mã TC và chạy test cho thầy xem.</p></div>
+
+<h2>9. Đăng nhập và phân quyền</h2>
+<div class="card"><p>Hai khái niệm hay bị nhầm:</p>
+<ul>
+<li><b>Xác thực</b> (authentication) – <i>bạn là ai?</i> Kiểm tra tên đăng nhập và mật khẩu. Sai hoặc chưa đăng nhập → mã <b>401</b>.</li>
+<li><b>Phân quyền</b> (authorization) – <i>bạn được làm gì?</i> Đã biết là ai rồi, xem vai trò có được làm việc này không. Không được → mã <b>403</b>.</li>
+</ul><div class="life"><b>Ví dụ đời thường:</b> Vào cơ quan: bảo vệ xem thẻ để biết bạn là nhân viên (xác thực). Vào tới nơi, phòng kế toán chỉ cho nhân viên kế toán vào (phân quyền).</div><p>Trong project: đăng nhập ở staff-service; sau đó mỗi yêu cầu mang theo mã và vai trò người dùng trong <b>header</b> (<code>X-User-Id</code>, <code>X-User-Role</code>);
+mỗi service tự tra <b>ma trận quyền</b> (Bảng 2.5 – vai trò nào được xem/được thao tác module nào).
+Đây là cách làm <b>để minh họa</b>: header do trình duyệt tự gửi nên có thể giả mạo. Hệ thống thật dùng <b>JWT</b> – một “thẻ” có chữ ký điện tử do server cấp khi đăng nhập, Gateway kiểm tra chữ ký rồi mới cho đi tiếp.</p></div>
+
+<h2>10. Tự kiểm tra</h2>
+<p class="muted">Tự trả lời trước, rồi bấm vào câu hỏi để xem đáp án.</p>
+<div class="card"><details><summary>Microservice là gì? Nói trong 2 câu.</summary><div>Là cách chia phần mềm thành nhiều chương trình nhỏ chạy riêng, mỗi chương trình lo một mảng nghiệp vụ và giữ dữ liệu riêng, gọi nhau qua mạng (REST). Nhờ vậy mỗi phần sửa, chạy và hỏng độc lập; đổi lại hệ thống phức tạp hơn.</div></details><details><summary>Monolith phân tầng khác microservices ở điểm nào?</summary><div>Monolith phân tầng chia code thành tầng nhưng vẫn là <b>một chương trình</b>, chạy chung và hỏng chung. Microservices là <b>nhiều chương trình</b> riêng biệt, mỗi cái có dữ liệu riêng.</div></details><details><summary>API Gateway và Eureka khác nhau thế nào?</summary><div>Gateway là <b>cổng vào</b> cho người dùng: nhận mọi yêu cầu và chuyển đến đúng service. Eureka là <b>danh bạ</b>: ghi service nào đang chạy ở đâu. Gateway tra Eureka để biết chuyển đi đâu.</div></details><details><summary>Vì sao mỗi service phải giữ dữ liệu riêng?</summary><div>Nếu dùng chung một cơ sở dữ liệu, sửa cấu trúc bảng của service này có thể làm hỏng service kia – các service lại dính vào nhau, mất ý nghĩa của việc chia nhỏ.</div></details><details><summary>Interface là gì và vì sao mẫu thiết kế hay dùng nó?</summary><div>Interface là “hợp đồng” liệt kê việc phải làm được. Nhờ interface, nơi dùng chỉ cần biết hợp đồng, không cần biết lớp cụ thể – nên thay hoặc thêm cách làm mới mà không phải sửa nơi dùng (đa hình).</div></details><details><summary>Trình bày một mẫu thiết kế gồm những ý nào?</summary><div>Vấn đề → Giải pháp → Vai trò (lớp nào đóng vai nào) → Code → Lợi ích.</div></details><details><summary>Trong sơ đồ lớp, nét đứt có tam giác rỗng nghĩa là gì?</summary><div>Lớp thực hiện một interface (implements). Nét liền có tam giác rỗng mới là kế thừa (extends).</div></details><details><summary>Trong sơ đồ tuần tự, mũi tên nét liền và nét đứt khác nhau thế nào?</summary><div>Nét liền là gọi (gửi yêu cầu), nét đứt là trả kết quả về.</div></details><details><summary>401 khác 403 thế nào?</summary><div>401 = chưa đăng nhập hoặc sai thông tin đăng nhập (chưa biết bạn là ai). 403 = đã biết bạn là ai nhưng vai trò của bạn không được làm việc này.</div></details><details><summary>Unit test khác e2e test thế nào?</summary><div>Unit test thử từng phần riêng lẻ, service khác thay bằng bản giả, chạy nhanh. E2e test chạy trên cả hệ thống thật qua Gateway, giống người dùng thật.</div></details></div><p>Hiểu hết các câu trên là đủ nền để đọc trang của mình. Tiếp theo: tra <a href="tu-dien.html">Từ điển</a> khi gặp từ lạ, rồi mở trang của mình ở thanh phía trên.</p>
+
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>

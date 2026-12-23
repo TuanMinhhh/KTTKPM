@@ -1,0 +1,31 @@
+flowchart TB
+    classDef ui fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef infra fill:#fff3e0,stroke:#ef6c00,color:#e65100
+    classDef svc fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef ext fill:#eeeeee,stroke:#616161,color:#212121,stroke-dasharray: 4 3
+
+    UI["<b>Giao diện web</b> (trình duyệt – HTML/JS)<br/>Lễ tân · Xử lý · Giao nhận · Kho · Quản trị"]:::ui
+    GW["<b>API Gateway</b> :8080 – Spring Cloud Gateway<br/>điểm vào duy nhất · định tuyến /api/**"]:::infra
+    EU["<b>Service Discovery</b> :8761<br/>Eureka Server – danh bạ tên → địa chỉ"]:::infra
+
+    UI -->|"HTTP/JSON"| GW
+    GW -.->|"tra cứu địa chỉ"| EU
+
+    subgraph SERVICES["Các microservice nghiệp vụ – mỗi service một tiến trình và một kho dữ liệu riêng"]
+        ST["<b>staff-service</b> :8081<br/>M08 Nhân viên<br/><i>DL: nhân viên</i>"]:::svc
+        BR["<b>branch-service</b> :8082<br/>M09 Chi nhánh, kho<br/><i>DL: chi nhánh, tồn kho</i>"]:::svc
+        CA["<b>catalog-service</b> :8083<br/>M01 Dịch vụ, giá<br/><i>DL: dịch vụ, gói</i>"]:::svc
+        OR["<b>order-service</b> :8084<br/>M02 Khách, M03 Đơn, M10 Báo cáo<br/><i>DL: khách hàng, đơn</i>"]:::svc
+        PR["<b>processing-service</b> :8085<br/>M04 Xử lý, M05 Giao nhận<br/><i>DL: hồ sơ xử lý, giao nhận</i>"]:::svc
+        PA["<b>payment-service</b> :8086<br/>M06 Thanh toán<br/><i>DL: thanh toán</i>"]:::svc
+        NO["<b>notification-service</b> :8087<br/>M07 Thông báo<br/><i>DL: thông báo</i>"]:::svc
+        ST ~~~ PR
+        BR ~~~ PA
+        CA ~~~ NO
+    end
+
+    GW --> ST & BR & CA & OR & PR & PA & NO
+
+    PR -.-> GPS["Nguồn GPS (giả lập)"]:::ext
+    PA -.-> PAY["Cổng thanh toán (giả lập)"]:::ext
+    NO -.-> SMS["Nhà cung cấp SMS (giả lập)"]:::ext

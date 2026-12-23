@@ -1,0 +1,40 @@
+classDiagram
+    direction TB
+    class OrderController {
+        +create(actor, req) Order
+        +pay(actor, id, req) Payment
+        +summary(id) OrderSummary
+    }
+    class OrderProcessFacade {
+        +receiveOrder(actor, builder) Order
+        +pay(actor, orderId, method) Payment
+        +summary(orderId) OrderSummary
+        +customerHistory(customerId) List~Order~
+    }
+    class OrderService {
+        +create(actor, builder) Order
+        +discard(orderId)
+    }
+    class CustomerService {
+        +get(id) Customer
+    }
+    class ProcessingClient {
+        <<FeignClient – processing-service>>
+        +start(StartRequest)
+        +get(orderId)
+    }
+    class PaymentClient {
+        <<FeignClient – payment-service>>
+        +pay(PayRequest)
+        +statusOf(orderId)
+    }
+    class BranchClient {
+        <<FeignClient – branch-service>>
+        +get(id) Branch
+    }
+    OrderController --> OrderProcessFacade : chỉ gọi Facade
+    OrderProcessFacade --> OrderService
+    OrderProcessFacade --> CustomerService
+    OrderProcessFacade --> ProcessingClient : REST
+    OrderProcessFacade --> PaymentClient : REST
+    OrderProcessFacade --> BranchClient : REST

@@ -1,0 +1,57 @@
+classDiagram
+    direction TB
+    class BranchController {
+        +allBranches()
+        +setActive(actor, id, value)
+        +stock(actor, branchId)
+        +receive(actor, branchId, req)
+        +issue(actor, branchId, req)
+    }
+    class BranchService {
+        +add(actor, name, address, phone) Branch
+        +setActive(actor, id, active) Branch
+        +get(id) Branch
+    }
+    class InventoryService {
+        +addMaterial(actor, name, unit) Material
+        +receive(actor, branchId, materialId, qty) StockItem
+        +issue(actor, branchId, materialId, qty) StockItem
+        +stockOf(actor, branchId) List~StockView~
+        +lowStock(branchId) List~StockItem~
+    }
+    class Branch {
+        <<record>>
+        id, name, address, phone, active
+    }
+    class StockItem {
+        -quantity int
+        -threshold int
+        +add(qty)
+        +remove(qty)
+    }
+    class StaffController {
+        +login(req) Employee
+        +get(id) Employee
+        +register(actor, req) Employee
+    }
+    class StaffService {
+        +register(actor, name, role, branchId, username, password) Employee
+        +login(username, password) Employee
+        +get(id) Employee
+    }
+    class Employee {
+        <<record>>
+        id, name, role, branchId, username
+    }
+    class SystemConfig {
+        <<Singleton – laundry-common>>
+        +getDefaultLowStockThreshold() int
+    }
+    BranchController --> BranchService
+    BranchController --> InventoryService
+    InventoryService --> BranchService : kiểm tra chi nhánh
+    InventoryService ..> SystemConfig : ngưỡng tồn mặc định
+    BranchService ..> Branch
+    InventoryService ..> StockItem
+    StaffController --> StaffService
+    StaffService ..> Employee

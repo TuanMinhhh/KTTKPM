@@ -1,0 +1,39 @@
+classDiagram
+    direction TB
+    class ProcessingService {
+        +start(actor, req)
+        +advance(actor, orderId)
+    }
+    class OrderStatusPublisher {
+        -listeners List~OrderStatusListener~
+        -failedDeliveries int
+        +subscribe(listener)
+        +unsubscribe(listener)
+        +publish(event)
+    }
+    class OrderStatusEvent {
+        <<record>>
+        orderId, customerId, customerPhone
+        from, to, time
+    }
+    class OrderStatusListener {
+        <<interface>>
+        +onStatusChanged(event)
+    }
+    class NotificationListener {
+        -client NotificationClient
+        +onStatusChanged(event)
+    }
+    class NotificationClient {
+        <<FeignClient – notification-service>>
+        +orderStatusChanged(notice)
+    }
+    class ObserverConfig {
+        +orderStatusPublisher(listener) OrderStatusPublisher
+    }
+    ProcessingService --> OrderStatusPublisher : publish(event)
+    OrderStatusPublisher ..> OrderStatusEvent : phát
+    OrderStatusPublisher o-- "0..*" OrderStatusListener : listeners
+    OrderStatusListener <|.. NotificationListener
+    NotificationListener --> NotificationClient : REST
+    ObserverConfig ..> OrderStatusPublisher : subscribe(NotificationListener)

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cao Đức Anh – đơn hàng, chi nhánh &amp; kho</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="on">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Cao Đức Anh – đơn hàng, chi nhánh &amp; kho</h1><p>Thứ tự đọc: OrderController → OrderBuilder → CatalogClient → OrderService → OrderProcessFacade → InventoryService.</p><div class="meta"><span class="tag">Builder</span><span class="tag">Facade</span><span class="tag">Bù trừ (Saga đơn giản)</span><span class="tag">~1 giờ</span></div></header>
+<div class="note"><b>Trước khi đọc:</b> nếu chưa đọc <a href="index.html">1. Bắt đầu ở đây</a> thì đọc trang đó trước (15 phút).
+Chưa nắm microservice, mẫu thiết kế, UML là gì thì đọc <a href="kien-thuc-nen.html">2. Kiến thức nền</a>. Gặp từ lạ thì tra <a href="tu-dien.html">3. Từ điển</a>. Mỗi bước dưới đây có: <b>ví dụ đời thường</b> → <b>file làm gì</b> → <b>code thật có chú thích</b> → <b>câu thầy hay hỏi</b>.</div>
+<h2>Phần của bạn trong 3 câu</h2>
+<div class="card"><p>Bạn phụ trách <b>phòng đơn hàng</b> (order-service: khách hàng, đơn hàng, báo cáo) và <b>phòng chi nhánh & kho</b> (branch-service).
+Lập đơn từng bước là mẫu <b>Builder</b>; một lớp đứng ra điều phối các service khác khi tạo đơn và thu tiền là mẫu <b>Facade</b>.
+Bạn cũng giải thích <b>bù trừ</b>: bước sau lỗi thì hủy bước trước.</p></div>
+<h2>Đọc theo thứ tự</h2>
+<div class="card step"><div class="num">1</div><div>
+<h3>OrderController – nơi nhận yêu cầu “Tạo đơn”</h3><div class="path">order-service/src/main/java/com/laundry/order/controller/OrderController.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Nhân viên đứng quầy: nhận tờ phiếu khách điền, chép từng ô vào mẫu đơn, rồi đưa cho người lo thủ tục.</div><div class="label">File này làm gì</div><p style="margin:0">Khi màn hình gửi <code>POST /api/orders</code>, hàm <code>create</code> chạy. Nó lấy dữ liệu khách gửi (<code>req</code>), chuyển thành các bước lập đơn của Builder, rồi đưa cho Facade xử lý tiếp. Bản thân controller không tự quyết định gì.</p><div class="label">Code thật (có chú thích)</div><pre><code>@PostMapping(&quot;/api/orders&quot;)                      <span class="c">// chạy khi có yêu cầu POST /api/orders</span>
+public Order create(CurrentUser actor, @RequestBody CreateOrderRequest req) {
+    OrderBuilder b = orders.newOrder(actor)       <span class="c">// bắt đầu lập đơn (kiểm tra quyền trước)</span>
+        .customer(req.customerId())               <span class="c">// ô 1: khách nào</span>
+        .branch(req.branchId())                   <span class="c">// ô 2: chi nhánh nào</span>
+        .method(req.method())                     <span class="c">// ô 3: tại quầy hay lấy tận nơi</span>
+        ...;                                      <span class="c">// (còn vài ô: địa chỉ, lịch hẹn, ghi chú)</span>
+    for (LineRequest l : req.lines()) {           <span class="c">// với mỗi dòng dịch vụ khách chọn</span>
+        b.addLine(l.serviceId(), l.quantity());   <span class="c">//   thêm vào đơn</span>
+    }
+    return facade.receiveOrder(actor, b);         <span class="c">// giao cho Facade lo phần còn lại</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Ai là Director (người chỉ đạo) của Builder?</dt><dd>Đáp: <code>OrderController</code> – nó quyết định gọi những bước lập đơn nào, theo dữ liệu người dùng gửi lên.</dd></dl></div></div></div>
+<div class="card step"><div class="num">2</div><div>
+<h3>OrderBuilder – lập đơn từng bước (Builder)</h3><div class="path">order-service/src/main/java/com/laundry/order/domain/OrderBuilder.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Điền phiếu gửi đồ từng ô. Lúc nộp, nhân viên mới kiểm tra cả phiếu: thiếu dịch vụ? lấy tận nơi mà không ghi địa chỉ? Hợp lệ mới đóng dấu.</div><div class="label">File này làm gì</div><p style="margin:0">Mỗi hàm điền một phần của đơn và trả lại chính builder, nên có thể gọi nối tiếp <code>.customer(…).branch(…)</code>. <code>addLine()</code> gọi sang catalog-service hỏi giá hiện tại và <b>chép giá vào dòng đơn</b>. <code>build()</code> kiểm tra các quy định rồi mới tạo ra đơn hoàn chỉnh, không sửa được nữa.</p><div class="label">Code thật (có chú thích)</div><pre><code>public OrderBuilder addLine(String serviceId, double quantity) {
+    CatalogClient.Quote q = catalog.quote(serviceId, quantity);   <span class="c">// gọi catalog-service: báo giá</span>
+    lines.add(new OrderLine(q.serviceId(), q.serviceName(), q.unit(), quantity,
+                            q.unitPrice(), q.amount(), q.types()));  <span class="c">// chép giá vào dòng đơn</span>
+    return this;                                                  <span class="c">// trả lại builder để gọi nối tiếp</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Builder giải quyết vấn đề gì?</dt><dd>Đáp: Đơn có nhiều thông tin, nhiều thông tin không bắt buộc. Lập từng bước, kiểm tra tập trung một chỗ, nên đơn tạo ra luôn hợp lệ.</dd><dt>Hỏi: Vai trò?</dt><dd>Đáp: Builder = <code>OrderBuilder</code>; Product (sản phẩm) = <code>Order</code>; Director = <code>OrderController</code>.</dd><dt>Hỏi: Sao không có Builder trừu tượng như sơ đồ GoF?</dt><dd>Đáp: Đây là dạng Builder gọi nối chuỗi (fluent builder) hay dùng trong Java; chỉ có một loại sản phẩm nên không cần Builder trừu tượng.</dd></dl></div></div></div>
+<div class="card step"><div class="num">3</div><div>
+<h3>CatalogClient – “số điện thoại” gọi sang bảng giá</h3><div class="path">order-service/src/main/java/com/laundry/order/client/CatalogClient.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Số máy lẻ của phòng bảng giá ghi sẵn trên bàn. Nhấc máy, nói “báo giá dịch vụ X, số lượng Y” là có câu trả lời.</div><div class="label">File này làm gì</div><p style="margin:0">Chỉ là một interface có nhãn <code>@FeignClient</code>. Thư viện OpenFeign tự viết phần gửi yêu cầu HTTP tới service tên <code>catalog-service</code> (tra địa chỉ qua Eureka). Ba “số điện thoại” còn lại (chi nhánh, xử lý, thanh toán) viết y hệt.</p><div class="label">Code thật (có chú thích)</div><pre><code>@FeignClient(name = &quot;catalog-service&quot;)                 <span class="c">// gọi tới service tên catalog-service</span>
+public interface CatalogClient {
+    @GetMapping(&quot;/api/catalog/services/{id}/quote&quot;)      <span class="c">// = gửi GET tới đường dẫn này</span>
+    Quote quote(@PathVariable(&quot;id&quot;) String serviceId, @RequestParam(&quot;quantity&quot;) double quantity);
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: catalog-service tắt thì sao?</dt><dd>Đáp: Tạo đơn báo lỗi 503 “Service catalog-service hiện không khả dụng.”; các chức năng khác như xem khách hàng vẫn chạy (TC33).</dd></dl></div></div></div>
+<div class="card step"><div class="num">4</div><div>
+<h3>OrderService – kiểm tra đủ rồi mới cấp mã</h3><div class="path">order-service/src/main/java/com/laundry/order/service/OrderService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Trưởng phòng đơn hàng: xem khách có trong sổ không, gọi hỏi chi nhánh còn mở không; mọi thứ ổn mới ghi số thứ tự đơn.</div><div class="label">File này làm gì</div><p style="margin:0">Kiểm tra quyền, kiểm tra khách hàng, hỏi branch-service chi nhánh còn hoạt động (quy định QĐ04). <b>Chỉ khi qua hết</b> mới cấp mã <code>DHxxx</code> và lưu, nên đơn bị từ chối không làm nhảy số thứ tự.</p><div class="label">Code thật (có chú thích)</div><pre><code>Order draft = builder.receivedBy(actor.id()).build();   <span class="c">// hoàn tất phiếu (build kiểm tra quy định)</span>
+customers.get(draft.customerId());                      <span class="c">// khách phải có trong sổ</span>
+BranchClient.Branch branch = branches.get(draft.branchId());   <span class="c">// gọi branch-service</span>
+if (!branch.active()) {                                 <span class="c">// chi nhánh đang đóng cửa?</span>
+    throw new BusinessException(&quot;Chi nhánh &quot; + branch.name() + &quot; đang ngừng hoạt động (QĐ04).&quot;);
+}
+return repo.save(draft.withId(IdGenerator.next(&quot;DH&quot;)));  <span class="c">// qua hết mới cấp mã DH... và lưu</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Quy định chi nhánh phải đang hoạt động kiểm tra ở đâu?</dt><dd>Đáp: Ở <code>OrderService</code>, bằng cách gọi branch-service qua <code>BranchClient</code>.</dd></dl></div></div></div>
+<div class="card step"><div class="num">5</div><div>
+<h3>OrderProcessFacade – một người lo hết thủ tục (Facade)</h3><div class="path">order-service/src/main/java/com/laundry/order/facade/OrderProcessFacade.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Khách chỉ nói chuyện với một nhân viên; nhân viên đó tự gọi phòng đơn hàng, xưởng giặt, thu ngân. Nếu xưởng từ chối nhận thì nhân viên xé luôn phiếu vừa lập, để sổ sách không lệch.</div><div class="label">File này làm gì</div><p style="margin:0">Ba việc lớn – tạo đơn, thu tiền, xem chi tiết đơn – đều cần nhiều service. Facade gom lại thành ba hàm đơn giản. Khi tạo đơn: lưu đơn ở order-service, rồi nhờ processing-service mở hồ sơ giặt; nếu bước sau lỗi thì <b>hủy đơn vừa lưu</b>. Đó là <b>giao dịch bù trừ</b> – dạng đơn giản của mẫu Saga.</p><div class="label">Code thật (có chú thích)</div><pre><code>Order order = orders.create(actor, builder);       <span class="c">// bước 1: lưu đơn ở order-service</span>
+Customer c = customers.get(order.customerId());
+try {
+    processing.start(new ProcessingClient.StartRequest(order.id(), c.id(), c.phone(), ...));
+    <span class="c">// bước 2: nhờ processing-service mở hồ sơ giặt</span>
+} catch (RuntimeException e) {                      <span class="c">// nếu bước 2 lỗi</span>
+    orders.discard(order.id());                     <span class="c">//   bù trừ: hủy đơn vừa lưu</span>
+    throw e;                                        <span class="c">//   rồi báo lỗi cho người dùng</span>
+}
+return order;</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Facade khác Controller và khác Gateway chỗ nào?</dt><dd>Đáp: Controller chỉ nhận yêu cầu HTTP. Facade điều phối nhiều phần bên trong code. Gateway là cổng vào của cả hệ thống. Facade gần như không chứa quy định nghiệp vụ (chỉ kiểm tra đầu vào đơn giản như hình thức thanh toán hợp lệ), chủ yếu gọi đúng thứ tự.</dd><dt>Hỏi: Vì sao cần bù trừ?</dt><dd>Đáp: Mỗi service có dữ liệu riêng nên không có một “nút hoàn tác chung”. Lỗi giữa chừng thì phải tự làm ngược bước đã xong (TC36).</dd></dl></div></div></div>
+<div class="card step"><div class="num">6</div><div>
+<h3>InventoryService – kho vật tư (branch-service)</h3><div class="path">branch-service/src/main/java/com/laundry/branch/service/InventoryService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Thủ kho từng chi nhánh: nhập xà phòng, xuất nước xả; không cho xuất quá số đang có; sắp hết thì báo.</div><div class="label">File này làm gì</div><p style="margin:0">Nhập/xuất kho theo từng chi nhánh (QĐ05). Xuất nhiều hơn số tồn thì từ chối. Tồn dưới mức tối thiểu thì cảnh báo; mức mặc định lấy từ cấu hình chung <code>SystemConfig</code>.</p><div class="label">Code thật (có chú thích)</div><pre><code>if (type == StockMovement.Type.OUT &amp;&amp; s.getQuantity() &lt; qty) {   <span class="c">// xuất mà tồn ít hơn số cần xuất</span>
+    throw new BusinessException(&quot;Không đủ vật tư trong kho (tồn &quot; + s.getQuantity() + &quot;, cần xuất &quot; + qty + &quot;).&quot;);
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Vì sao khách hàng nằm chung trong order-service?</dt><dd>Đáp: Khách hàng chủ yếu dùng khi lập đơn; tách riêng thì lần tạo đơn nào cũng phải gọi thêm một service – phức tạp hơn mà không được lợi gì.</dd></dl></div></div></div><h2>Bảng vai trò mẫu (nên thuộc)</h2><div class="card table-wrap"><table><tr><th>Mẫu</th><th>Hiểu nôm na</th><th>Vai trò → lớp</th></tr><tr><td>Builder</td><td>Điền phiếu từng ô, nộp mới kiểm tra</td><td>Builder = <code>OrderBuilder</code> · Product = <code>Order</code> · Director = <code>OrderController</code></td></tr><tr><td>Facade</td><td>Một người lo hết thủ tục</td><td>Facade = <code>OrderProcessFacade</code> · Hệ thống con = <code>OrderService</code>, <code>ProcessingClient</code>, <code>PaymentClient</code>, <code>BranchClient</code> · Client = <code>OrderController</code></td></tr></table></div><h2>Test của bạn</h2><p class="muted">Test (kiểm thử tự động) là một đoạn code chạy thử chức năng với dữ liệu mẫu rồi so kết quả với đáp án đúng.
+Chạy <code>build.bat</code> là toàn bộ 40 test chạy; nếu có test sai thì báo lỗi ngay. Mã TCxx khớp với bảng kiểm thử trong Chương 5 của báo cáo.</p><div class="card table-wrap"><table><tr><th>Mã</th><th>Thử gì</th><th>Kết quả đúng</th></tr><tr><td>TC07</td><td>Giặt 5 kg + ủi 3 món</td><td>Đơn DH001, 2 dòng, <b>161.000 đ</b></td></tr><tr><td>TC08, TC09</td><td>Đơn không có dịch vụ; đơn lấy tận nơi thiếu địa chỉ</td><td>Bị từ chối (QĐ02)</td></tr><tr><td>TC10</td><td>Bảng giá tăng sau khi lập đơn</td><td>Đơn cũ vẫn 161.000 đ</td></tr><tr><td>TC11</td><td>Chi nhánh đang ngừng hoạt động</td><td>Không lập được đơn (QĐ04)</td></tr><tr><td>TC27, TC30</td><td>Thêm khách trùng số điện thoại; xem lịch sử đơn</td><td>Bị từ chối; chị An có 2 đơn</td></tr><tr><td>TC29</td><td>Báo cáo chi nhánh</td><td>Chi nhánh 1: 2 đơn, đã thu 161.000 đ</td></tr><tr><td>TC40</td><td>Lọc đơn theo khách hàng và theo trạng thái “Đang giặt”</td><td>Khách An ra 2 đơn; Đang giặt ra đúng 1 đơn (Facade hỏi processing-service); trạng thái gõ sai bị từ chối</td></tr><tr><td>TC36</td><td>processing-service lỗi khi tạo đơn; đơn sai quy định</td><td>Không còn đơn dở dang; đơn bị từ chối vì sai quy định không tốn mã đơn</td></tr><tr><td>TC28</td><td>Nhập 20, xuất 15, rồi xuất 100</td><td>Còn 5, có cảnh báo; xuất 100 bị từ chối</td></tr></table></div><p class="muted">File: <code>order-service/src/test/…/OrderServiceTest.java</code>, <code>FakeClients.java</code> (bản giả của các service khác, để test không cần chạy chúng), <code>branch-service/src/test/…/BranchServiceTest.java</code></p><h2>Tự kiểm tra trước buổi bảo vệ</h2><div class="card"><ul class="check"><li>Đăng nhập Nhân viên tiếp nhận: tạo đơn 161.000 đ, mở chi tiết đơn, thử đơn lấy tận nơi mà bỏ trống địa chỉ.</li><li>Giải thích được <code>FakeClients</code> là gì và vì sao cần.</li><li>Kể lại luồng tạo đơn trên Hình 3.4 (biểu đồ tuần tự), chỉ ra bước hủy đơn khi lỗi.</li><li>Trình bày biểu đồ use case (Hình 3.1, 3.2), đặc tả UC03 (Bảng 3.1) và activity (Hình 3.3).</li></ul></div>
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>

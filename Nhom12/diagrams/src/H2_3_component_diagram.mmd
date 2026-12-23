@@ -1,0 +1,60 @@
+flowchart TB
+    classDef actor fill:#ffffff,stroke:#424242,color:#212121
+    classDef ui fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef infra fill:#fff3e0,stroke:#ef6c00,color:#e65100
+    classDef comp fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef itf fill:#ffffff,stroke:#2e7d32,color:#1b5e20
+    classDef ext fill:#eeeeee,stroke:#616161,color:#212121
+
+    USER["👤 Người dùng<br/>NV tiếp nhận · NV xử lý · NV giao nhận · NV kho · Quản trị viên"]:::actor
+    UI["«component» Web UI<br/>Đơn hàng · Xử lý · Giao nhận · Khách hàng · Dịch vụ · Kho · Thông báo · Báo cáo"]:::ui
+    IHTTP(("HTTP<br/>/api/**")):::itf
+    GW["«component» API Gateway<br/>định tuyến · chặn API nội bộ · trả 503"]:::infra
+    EU["«component» Eureka<br/>Service Discovery"]:::infra
+
+    USER --> UI
+    UI -- "«use»" --> IHTTP
+    IHTTP --- GW
+    GW -. "tra cứu" .-> EU
+
+    subgraph SV["Các microservice (mỗi service cung cấp một interface REST – vòng tròn)"]
+        direction TB
+        IORD(("IOrderAPI")):::itf
+        IPRO(("IProcessingAPI")):::itf
+        ICAT(("ICatalogAPI")):::itf
+        IBR(("IBranchAPI")):::itf
+        IPAY(("IPaymentAPI")):::itf
+        INOT(("INotificationAPI")):::itf
+        ISTF(("IStaffAPI")):::itf
+        ORD["«component» order-service<br/>OrderController → OrderProcessFacade<br/>→ OrderService, OrderBuilder → Repository"]:::comp
+        PRO["«component» processing-service<br/>ProcessingController, DeliveryController<br/>→ ProcessingService (State, Observer)"]:::comp
+        CAT["«component» catalog-service<br/>CatalogController → CatalogService<br/>(Composite, Strategy, Prototype)"]:::comp
+        BRA["«component» branch-service<br/>BranchController → BranchService, InventoryService"]:::comp
+        PAY["«component» payment-service<br/>PaymentController → PaymentService<br/>(Factory Method, Adapter)"]:::comp
+        NOT["«component» notification-service<br/>NotificationController → NotificationService (Adapter)"]:::comp
+        STF["«component» staff-service<br/>StaffController → StaffService"]:::comp
+        IORD --- ORD
+        IPRO --- PRO
+        ICAT --- CAT
+        IBR --- BRA
+        IPAY --- PAY
+        INOT --- NOT
+        ISTF --- STF
+    end
+
+    GW -- "«use»" --> IORD & IPRO & ICAT & IBR & IPAY & INOT & ISTF
+
+    ORD -. "«use» CatalogClient" .-> ICAT
+    ORD -. "«use» BranchClient" .-> IBR
+    ORD -. "«use» ProcessingClient" .-> IPRO
+    ORD -. "«use» PaymentClient" .-> IPAY
+    PRO -. "«use» StaffClient" .-> ISTF
+    PRO -. "«use» NotificationClient" .-> INOT
+    SV -. "đăng ký, nhịp tim" .-> EU
+
+    XPAY["«external»<br/>Cổng thanh toán (giả lập)"]:::ext
+    XSMS["«external»<br/>Nhà cung cấp SMS (giả lập)"]:::ext
+    XGPS["«external»<br/>Nguồn GPS (giả lập)"]:::ext
+    PAY -. "PaymentGatewayAdapter" .-> XPAY
+    NOT -. "SmsSenderAdapter" .-> XSMS
+    PRO -. "GpsProvider" .-> XGPS

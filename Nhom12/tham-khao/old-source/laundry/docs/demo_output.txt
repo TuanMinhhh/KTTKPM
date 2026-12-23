@@ -1,0 +1,141 @@
+
+==============================================================================
+DEMO: HỆ THỐNG QUẢN LÝ DỊCH VỤ GIẶT ỦI
+==============================================================================
+
+==============================================================================
+1. Dịch vụ, gói dịch vụ và tính giá (Composite, Strategy, Prototype)
+==============================================================================
+   DV001 | Giặt thường          | 25.000 đ/kg | dịch vụ đơn
+   DV002 | Sấy khô              | 10.000 đ/kg | dịch vụ đơn
+   DV003 | Là ủi theo kg        | 18.000 đ/kg | dịch vụ đơn
+   DV004 | Là ủi theo món       | 12.000 đ/món | dịch vụ đơn
+   DV005 | Giặt khô             | 60.000 đ/món | dịch vụ đơn
+   GD001 | Combo Giặt-Sấy-Là    | 47.700 đ/kg | gói gồm 3 dịch vụ, giảm 10%
+
+>> Nhân bản gói mẫu (Prototype): Combo Mùa hè
+   GD002 | 45.050 đ/kg | giảm 15% (gói gốc vẫn giảm 10%)
+
+>> Strategy: 2,5 kg giặt thường = 62.500 đ; 3 món là ủi = 36.000 đ
+
+==============================================================================
+2. Tạo đơn khách mang đến cửa hàng (Builder, Facade)
+==============================================================================
+   [OK] Tạo đơn DH001 (Khách mang đồ đến cửa hàng)
+   - Giặt thường: 5 kg x 25.000 đ = 125.000 đ
+   - Là ủi theo món: 3 món x 12.000 đ = 36.000 đ
+   Tổng tiền: 161.000 đ
+   Đơn DH001 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 161.000 đ | Xử lý: Đã tiếp nhận | Thanh toán: Chưa thanh toán
+
+==============================================================================
+3. QĐ06: giá được lưu tại thời điểm tạo đơn
+==============================================================================
+
+>> Quản trị viên tăng giá giặt thường từ 25.000 đ lên 28.000 đ/kg
+   Đơn DH001 (tạo trước khi đổi giá) vẫn có tổng tiền 161.000 đ
+   1 kg giặt thường theo giá mới: 28.000 đ
+
+==============================================================================
+4. Xử lý đơn qua các trạng thái và thông báo tự động (State, Observer, Adapter)
+==============================================================================
+   [OK] Đơn DH001: Đã tiếp nhận -> Đang giặt
+   [OK] Đơn DH001: Đang giặt -> Đang ủi/hoàn thiện
+   [OK] Đơn DH001: Đang ủi/hoàn thiện -> Sẵn sàng giao
+
+>> Tin nhắn đã gửi tới khách (qua Adapter SMS):
+   +84901234567 | [Hệ thống giặt ủi Sạch Sẽ] Đơn DH001 của quý khách: Đã tiếp nhận.
+   +84901234567 | [Hệ thống giặt ủi Sạch Sẽ] Đơn DH001 của quý khách: Đang giặt.
+   +84901234567 | [Hệ thống giặt ủi Sạch Sẽ] Đơn DH001 của quý khách: Đang ủi/hoàn thiện.
+   +84901234567 | [Hệ thống giặt ủi Sạch Sẽ] Đơn DH001 của quý khách: Sẵn sàng giao.
+
+==============================================================================
+5. Thanh toán độc lập với xử lý (QĐ07, Factory Method, Adapter)
+==============================================================================
+
+>> Đơn DH001 đã Sẵn sàng giao nhưng chưa thanh toán:
+   Đơn DH001 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 161.000 đ | Xử lý: Sẵn sàng giao | Thanh toán: Chưa thanh toán
+
+>> Thanh toán trực tuyến: lần 1 bị cổng từ chối, lần 2 thành công:
+   Thanh toán DH001 bằng Cổng thanh toán trực tuyến: Thanh toán thất bại (Số dư không đủ)
+   Đơn DH001 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 161.000 đ | Xử lý: Sẵn sàng giao | Thanh toán: Chưa thanh toán
+   Thanh toán DH001 bằng Cổng thanh toán trực tuyến: Đã thanh toán (Giao dịch thành công)
+   Đơn DH001 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 161.000 đ | Xử lý: Sẵn sàng giao | Thanh toán: Đã thanh toán
+
+>> Thanh toán không làm đổi trạng thái xử lý; nhân viên xử lý hoàn tất đơn:
+   [OK] Đơn DH001: Sẵn sàng giao -> Hoàn tất
+   Đơn DH001 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 161.000 đ | Xử lý: Hoàn tất | Thanh toán: Đã thanh toán
+
+>> Thanh toán lại đơn đã thanh toán
+   [TỪ CHỐI] Đơn hàng DH001 đã được thanh toán.
+
+>> Đơn DH002 tại chi nhánh Thanh Xuân (giặt khô và combo), thanh toán tiền mặt:
+   [OK] Tạo đơn DH002 (Khách mang đồ đến cửa hàng)
+   - Giặt khô: 2 món x 60.000 đ = 120.000 đ
+   - Combo Giặt-Sấy-Là: 3 kg x 50.400 đ = 151.200 đ
+   Tổng tiền: 271.200 đ
+   Thanh toán DH002 bằng Tiền mặt: Đã thanh toán (Đã thu tiền mặt tại quầy)
+   Đơn DH002 | Trần Thị Bình | Chi nhánh Thanh Xuân | 271.200 đ | Xử lý: Đã tiếp nhận | Thanh toán: Đã thanh toán
+
+==============================================================================
+6. Đơn lấy đồ tận nơi, phân công giao nhận và GPS mô phỏng (QĐ01-QĐ03)
+==============================================================================
+
+>> Đơn lấy tận nơi nhưng thiếu địa chỉ (QĐ02)
+   [TỪ CHỐI] Đơn lấy đồ tận nơi phải có địa chỉ lấy đồ và địa chỉ trả đồ (QĐ02).
+   [OK] Tạo đơn DH003 (Nhân viên đến lấy đồ tận nơi)
+   - Giặt thường: 4 kg x 28.000 đ = 112.000 đ
+   - Sấy khô: 4 kg x 10.000 đ = 40.000 đ
+   Tổng tiền: 152.000 đ
+   [OK] Đơn DH003 được phân công cho NV004 (Đã phân công)
+   [OK] Đơn DH003: Đã lấy đồ tại 12 Cầu Giấy, Hà Nội
+   GPS #1: (21.02330, 105.80916)
+   GPS #2: (21.03148, 105.80527)
+   GPS #3: (21.03966, 105.80138)
+   GPS #4: (21.04784, 105.79750)
+   GPS #5: (21.05602, 105.79361)
+   GPS #6: (21.06420, 105.78972)
+   [OK] Đơn DH003: Đã tiếp nhận -> Đang giặt
+   [OK] Đơn DH003: Đang giặt -> Sẵn sàng giao
+   [OK] Đơn DH003: Đã trả đồ tại 12 Cầu Giấy, Hà Nội
+   [OK] Đơn DH003: Sẵn sàng giao -> Hoàn tất
+   Thanh toán DH003 bằng Chuyển khoản: Đã thanh toán (Đã xác nhận chuyển khoản)
+   Đơn DH003 | Nguyễn Văn An | Chi nhánh Cầu Giấy | 152.000 đ | Xử lý: Hoàn tất | Thanh toán: Đã thanh toán
+
+==============================================================================
+7. Phân quyền theo vai trò (NFR02, Bảng 2.5)
+==============================================================================
+
+>> Nhân viên xử lý thử tạo đơn hàng
+   [TỪ CHỐI] Nhân viên xử lý không có quyền thao tác trên module M03 (Đơn hàng).
+
+>> Nhân viên tiếp nhận thử đổi giá dịch vụ
+   [TỪ CHỐI] Nhân viên tiếp nhận không có quyền thao tác trên module M01 (Dịch vụ & Bảng giá).
+
+>> Nhân viên giao nhận thử xem báo cáo
+   [TỪ CHỐI] Nhân viên giao nhận không có quyền xem trên module M10 (Báo cáo thống kê).
+
+==============================================================================
+8. Kho vật tư theo chi nhánh (QĐ05)
+==============================================================================
+   [OK] Nhập 20 lít nước giặt vào Chi nhánh Cầu Giấy
+   [OK] Xuất 15 lít, tồn còn 5 lít
+   CẢNH BÁO tồn thấp: Nước giặt còn 5
+
+>> Xuất 100 lít khi chỉ còn 5 lít
+   [TỪ CHỐI] Không đủ vật tư trong kho (tồn 5, cần xuất 100).
+
+==============================================================================
+9. Báo cáo thống kê theo chi nhánh (QĐ04)
+==============================================================================
+   Chi nhánh Cầu Giấy (CN001): 2 đơn, doanh thu đã thu 313.000 đ
+   Chi nhánh Thanh Xuân (CN002): 1 đơn, doanh thu đã thu 271.200 đ
+   Tổng doanh thu đã thu: 584.200 đ
+   Dịch vụ "Giặt thường": 2 lượt
+   Dịch vụ "Là ủi theo món": 1 lượt
+   Dịch vụ "Giặt khô": 1 lượt
+   Dịch vụ "Combo Giặt-Sấy-Là": 1 lượt
+   Dịch vụ "Sấy khô": 1 lượt
+
+==============================================================================
+KẾT THÚC DEMO
+==============================================================================

@@ -1,0 +1,68 @@
+classDiagram
+    direction LR
+    class ProcessingService {
+        +start(actor, StartRequest) OrderProcessing
+        +advance(actor, orderId) StatusChange
+        +statusOf(orderId) StatusCode
+    }
+    class OrderProcessing {
+        -state OrderState
+        -history List~StatusChange~
+        +advance(byEmployee) StatusChange
+        +requiresIroning() boolean
+    }
+    class OrderState {
+        <<interface>>
+        +code() StatusCode
+        +next(OrderProcessing) OrderState
+    }
+    class Received
+    class Washing
+    class Ironing
+    class Ready
+    class Completed
+    class OrderStatusPublisher {
+        -listeners List~OrderStatusListener~
+        +subscribe(l)
+        +publish(OrderStatusEvent)
+    }
+    class OrderStatusListener {
+        <<interface>>
+        +onStatusChanged(OrderStatusEvent)
+    }
+    class NotificationListener {
+        +onStatusChanged(e)
+    }
+    class NotificationClient {
+        <<FeignClient>>
+        +orderStatusChanged(notice)
+    }
+    class DeliveryService {
+        +assign(actor, orderId, courierId)
+        +markPickedUp(courier, orderId)
+        +markDelivered(courier, orderId)
+    }
+    class GpsProvider {
+        <<interface>>
+        +simulateRoute(from, to, steps)
+    }
+    class SimulatedGpsProvider
+    class StaffClient {
+        <<FeignClient>>
+        +get(id) Employee
+    }
+    ProcessingService --> OrderProcessing
+    ProcessingService --> OrderStatusPublisher
+    ProcessingService --> DeliveryService
+    OrderProcessing --> OrderState : trạng thái hiện tại
+    OrderState <|.. Received
+    OrderState <|.. Washing
+    OrderState <|.. Ironing
+    OrderState <|.. Ready
+    OrderState <|.. Completed
+    OrderStatusPublisher o-- OrderStatusListener : Subject → Observer
+    OrderStatusListener <|.. NotificationListener
+    NotificationListener --> NotificationClient
+    DeliveryService --> GpsProvider
+    GpsProvider <|.. SimulatedGpsProvider
+    DeliveryService --> StaffClient

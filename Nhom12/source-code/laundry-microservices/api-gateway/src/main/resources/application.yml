@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+    gateway:
+      # Bảng định tuyến: đường dẫn API  →  service xử lý (tra cứu qua Eureka)
+      routes:
+        - id: staff-service
+          uri: lb://staff-service
+          predicates:
+            - Path=/api/auth/**,/api/staff/**
+        - id: branch-service
+          uri: lb://branch-service
+          predicates:
+            - Path=/api/branches/**,/api/inventory/**
+        - id: catalog-service
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/catalog/**
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/customers/**,/api/orders/**,/api/reports/**
+        - id: processing-service
+          uri: lb://processing-service
+          predicates:
+            - Path=/api/processing/**,/api/deliveries/**
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10

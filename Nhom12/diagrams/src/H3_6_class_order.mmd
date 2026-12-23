@@ -1,0 +1,81 @@
+classDiagram
+    direction LR
+    class OrderController {
+        +create(actor, CreateOrderRequest) Order
+        +summary(id) OrderSummary
+        +pay(actor, id, PayRequest)
+        +branchReport(actor)
+    }
+    class OrderProcessFacade {
+        +receiveOrder(actor, OrderBuilder) Order
+        +pay(actor, orderId, method) Payment
+        +summary(orderId) OrderSummary
+        +customerHistory(customerId) List~Order~
+    }
+    class OrderService {
+        +newOrder() OrderBuilder
+        +create(actor, OrderBuilder) Order
+        +discard(orderId)
+        +get(id) Order
+    }
+    class CustomerService {
+        +create(actor, name, phone, address)
+        +search(keyword)
+        +get(id) Customer
+    }
+    class ReportService {
+        +byBranch(actor) List~BranchReport~
+        +serviceUsage(actor)
+    }
+    class OrderBuilder {
+        -lines List~OrderLine~
+        +forCatalog(CatalogClient)$ OrderBuilder
+        +customer(id) OrderBuilder
+        +branch(id) OrderBuilder
+        +method(ReceiveMethod) OrderBuilder
+        +pickupAddress(a) OrderBuilder
+        +addLine(serviceId, qty) OrderBuilder
+        +build() Order
+    }
+    class Order {
+        <<record>>
+        id, customerId, branchId
+        method, lines, total
+        +requiresIroning() boolean
+    }
+    class OrderLine {
+        <<record>>
+        serviceId, unitPrice, amount
+    }
+    class CatalogClient {
+        <<FeignClient>>
+        +quote(id, qty) Quote
+    }
+    class BranchClient {
+        <<FeignClient>>
+        +get(id) Branch
+    }
+    class ProcessingClient {
+        <<FeignClient>>
+        +start(StartRequest)
+    }
+    class PaymentClient {
+        <<FeignClient>>
+        +pay(PayRequest)
+        +statusOf(orderId)
+    }
+    OrderController --> OrderProcessFacade
+    OrderController --> OrderService : newOrder(actor)
+    OrderProcessFacade --> OrderService
+    OrderProcessFacade --> CustomerService
+    OrderProcessFacade --> ProcessingClient
+    OrderProcessFacade --> PaymentClient
+    OrderService ..> OrderBuilder : tạo
+    OrderService --> BranchClient : kiểm tra chi nhánh (QĐ04)
+    OrderProcessFacade --> BranchClient : tên chi nhánh (summary)
+    ReportService --> BranchClient
+    OrderBuilder --> CatalogClient
+    OrderBuilder ..> Order : build()
+    Order *-- "1..*" OrderLine
+    ReportService --> OrderService
+    ReportService --> PaymentClient

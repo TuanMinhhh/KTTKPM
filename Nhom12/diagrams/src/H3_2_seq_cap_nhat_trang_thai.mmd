@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor XL as Nhân viên xử lý
+    participant UI as Web UI
+    participant GW as API Gateway
+    participant PS as processing-service<br/>ProcessingService
+    participant OP as OrderProcessing<br/>(Context)
+    participant ST as OrderState<br/>(trạng thái hiện tại)
+    participant PUB as OrderStatusPublisher<br/>(Subject)
+    participant NL as NotificationListener<br/>(Observer)
+    participant NO as notification-service
+    participant SMS as SmsSenderAdapter
+
+    XL->>UI: Bấm "Chuyển trạng thái"
+    UI->>GW: PUT /api/processing/{orderId}/next
+    GW->>PS: định tuyến lb://processing-service
+    PS->>PS: kiểm tra quyền M04 (MANAGE)
+    PS->>OP: advance(nhân viên)
+    OP->>ST: next(context)
+    ST-->>OP: trạng thái kế tiếp (Washing → Ironing hoặc Ready)
+    OP-->>PS: StatusChange
+    PS->>PUB: publish(OrderStatusEvent)
+    PUB->>NL: onStatusChanged(event)
+    NL->>NO: POST /api/notifications/order-status
+    NO->>SMS: send("0901...", nội dung)
+    SMS-->>NO: true (đã đổi số thành +84901...)
+    NO-->>NL: Notification
+    alt notification-service tắt / lỗi
+        NL--xPUB: exception
+        PUB->>PUB: failedDeliveries++ (không ném lỗi ra ngoài)
+    end
+    PS-->>GW: 200 OK (trạng thái mới)
+    GW-->>UI: 200 OK

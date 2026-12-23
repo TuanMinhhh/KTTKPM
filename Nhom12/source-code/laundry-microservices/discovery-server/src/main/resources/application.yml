@@ -1,0 +1,18 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: discovery-server
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # Bản thân Eureka Server không cần đăng ký với chính nó
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    # Tắt chế độ tự bảo vệ để service bị tắt được gỡ khỏi danh bạ nhanh (phục vụ demo)
+    enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000

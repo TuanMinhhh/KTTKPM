@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dương Tất Trường – thu ngân, nhân sự, phần dùng chung</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="on">Tất Trường</a></nav>
+<header><h1>Dương Tất Trường – thu ngân, nhân sự, phần dùng chung</h1><p>Thứ tự đọc: PaymentCreator → các lớp con → hai Adapter → SystemConfig → phân quyền → InternalApiFilter.</p><div class="meta"><span class="tag">Factory Method</span><span class="tag">Adapter</span><span class="tag">Singleton</span><span class="tag">Kiểm thử – Chương 5</span><span class="tag">~1 giờ</span></div></header>
+<div class="note"><b>Trước khi đọc:</b> nếu chưa đọc <a href="index.html">1. Bắt đầu ở đây</a> thì đọc trang đó trước (15 phút).
+Chưa nắm microservice, mẫu thiết kế, UML là gì thì đọc <a href="kien-thuc-nen.html">2. Kiến thức nền</a>. Gặp từ lạ thì tra <a href="tu-dien.html">3. Từ điển</a>. Mỗi bước dưới đây có: <b>ví dụ đời thường</b> → <b>file làm gì</b> → <b>code thật có chú thích</b> → <b>câu thầy hay hỏi</b>.</div>
+<h2>Phần của bạn trong 3 câu</h2>
+<div class="card"><p>Bạn phụ trách <b>phòng thu ngân</b> (payment-service), <b>phòng nhân sự</b> (staff-service: đăng nhập) và <b>phần dùng chung</b> (laundry-common: phân quyền, cấu hình).
+Ba mẫu của bạn: chọn “người xử lý” theo hình thức trả tiền (<b>Factory Method</b>), bộ chuyển đổi để nói chuyện với hệ thống bên ngoài (<b>Adapter</b>),
+và cấu hình chỉ có một bản (<b>Singleton</b>). Bạn cũng phụ trách Chương 5 – chạy và kiểm thử.</p></div>
+<h2>Đọc theo thứ tự</h2>
+<div class="card step"><div class="num">1</div><div>
+<h3>PaymentCreator – quy trình thu tiền chung (Factory Method)</h3><div class="path">payment-service/src/main/java/com/laundry/payment/domain/PaymentCreator.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Quầy thu ngân có quy trình cố định: gọi người phụ trách → người đó thu → in biên lai. Chỉ khâu “gọi ai” là thay đổi: tiền mặt gọi thủ quỹ, online gọi người lo cổng thanh toán.</div><div class="label">File này làm gì</div><p style="margin:0">Hàm <code>pay()</code> là quy trình chung, có <code>final</code> nên lớp con không sửa được. Khâu tạo người xử lý là hàm bỏ trống <code>createProcessor()</code> (abstract) – để <b>lớp con quyết định</b>. Đó chính là “Factory Method” (hàm tạo đối tượng).</p><div class="label">Code thật (có chú thích)</div><pre><code>protected abstract PaymentProcessor createProcessor();   <span class="c">// để trống: lớp con tự quyết định tạo ai</span>
+
+public final Payment pay(String orderId, long amount) {  <span class="c">// quy trình chung, không được sửa</span>
+    PaymentProcessor processor = createProcessor();      <span class="c">// 1. tạo người xử lý (lớp con quyết định)</span>
+    PaymentResult result = processor.process(orderId, amount);   <span class="c">// 2. người đó thu tiền</span>
+    return new Payment(IdGenerator.next(&quot;TT&quot;), orderId, processor.method(), amount,
+        result.success() ? PaymentStatus.PAID : PaymentStatus.FAILED, ...);
+    <span class="c">// 3. lập biên lai: thành công → Đã thanh toán, ngược lại → Thất bại</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Factory Method khác Simple Factory và Abstract Factory?</dt><dd>Đáp: Simple Factory là một hàm có if/switch chọn loại. Factory Method để lớp con quyết định tạo đối tượng nào. Abstract Factory tạo cả một bộ nhiều loại đối tượng đi cùng nhau – ở đây chỉ cần một loại nên không dùng.</dd></dl></div></div></div>
+<div class="card step"><div class="num">2</div><div>
+<h3>Các lớp con và nơi đăng ký</h3><div class="path">payment-service/src/main/java/com/laundry/payment/domain/PaymentCreators.java, service/PaymentService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Bảng phân công ở quầy: “Tiền mặt → chị A, Chuyển khoản → anh B, Online → chị C”.</div><div class="label">File này làm gì</div><p style="margin:0">Mỗi hình thức trả tiền có một lớp con chỉ làm đúng một việc: tạo người xử lý tương ứng. <code>PaymentService</code> giữ bảng tra “hình thức → lớp con”. Thêm ví điện tử: 1 lớp xử lý + 1 lớp con + 1 giá trị <code>PaymentMethod</code> + 1 dòng đăng ký (và thêm vào danh sách cho phép ở Facade, nhãn trên giao diện). Quy trình <code>pay()</code> không phải sửa.</p><div class="label">Code thật (có chú thích)</div><pre><code>public static final class Online extends PaymentCreator {     <span class="c">// lớp con cho thanh toán online</span>
+    private final PaymentGateway gateway;
+    public Online(PaymentGateway gateway) { this.gateway = gateway; }
+    @Override protected PaymentProcessor createProcessor() { return new OnlinePaymentProcessor(gateway); }
+    <span class="c">// điền vào chỗ trống: tạo người xử lý online</span>
+}
+
+<span class="c">// PaymentService: bảng tra hình thức → lớp con</span>
+creators.put(PaymentMethod.CASH, new PaymentCreators.Cash());
+creators.put(PaymentMethod.ONLINE, new PaymentCreators.Online(gateway));</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Vai trò trong Factory Method?</dt><dd>Đáp: Creator = <code>PaymentCreator</code>; ConcreteCreator = <code>PaymentCreators.Cash</code>, <code>BankTransfer</code>, <code>Online</code>; Product = <code>PaymentProcessor</code>; ConcreteProduct = 3 lớp xử lý tương ứng.</dd></dl></div></div></div>
+<div class="card step"><div class="num">3</div><div>
+<h3>PaymentGatewayAdapter – đầu chuyển sang cổng thanh toán (Adapter)</h3><div class="path">payment-service/src/main/java/com/laundry/payment/integration/PaymentGatewayAdapter.java (+ ExternalPayApi)</div>
+<div class="life"><b>Ví dụ đời thường:</b> Đầu chuyển phích cắm: thiết bị có phích 3 chân, ổ điện chỉ có 2 lỗ. Đầu chuyển giúp hai bên khớp nhau mà không phải sửa thiết bị hay ổ điện.</div><div class="label">File này làm gì</div><p style="margin:0">Cổng thanh toán bên ngoài (giả lập trong <code>ExternalPayApi</code>) trả về mã kiểu ngân hàng: <code>"00"</code> là thành công, <code>"51"</code> là bị từ chối. Phần mềm của mình lại muốn câu trả lời dạng có/không. Adapter dịch giữa hai bên.</p><div class="label">Code thật (có chú thích)</div><pre><code>public GatewayResponse charge(String orderId, long amount) {
+    ExternalPayApi.ChargeResult r = api.makeCharge(orderId, amount);   <span class="c">// gọi cổng bên ngoài theo kiểu của họ</span>
+    return new GatewayResponse(&quot;00&quot;.equals(r.code()), r.txnId(), r.message());
+    <span class="c">// dịch: mã &quot;00&quot; → thành công (true), mã khác → thất bại (false)</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Target, Adaptee, Adapter là gì?</dt><dd>Đáp: Target (thứ mình cần) = <code>PaymentGateway</code>; Adaptee (thứ có sẵn nhưng không khớp) = <code>ExternalPayApi</code>; Adapter (đầu chuyển) = <code>PaymentGatewayAdapter</code>.</dd><dt>Hỏi: Đổi nhà cung cấp cổng thanh toán thì sao?</dt><dd>Đáp: Chỉ viết một Adapter mới, phần còn lại không phải sửa.</dd></dl></div></div></div>
+<div class="card step"><div class="num">4</div><div>
+<h3>SmsSenderAdapter – đầu chuyển sang nhà mạng</h3><div class="path">notification-service/src/main/java/com/laundry/notification/integration/SmsSenderAdapter.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Nhà mạng chỉ nhận số dạng quốc tế +84…; nhân viên lại lưu số dạng 090…. Adapter đổi giúp.</div><div class="label">File này làm gì</div><p style="margin:0">Đổi số <code>0901…</code> thành <code>+84901…</code>, rồi dịch mã trả về của nhà mạng (200 là gửi được) thành có/không.</p><div class="label">Code thật (có chú thích)</div><pre><code>String msisdn = phone.startsWith(&quot;0&quot;) ? &quot;+84&quot; + phone.substring(1) : phone;   <span class="c">// 0901... → +84901...</span>
+return api.sendText(msisdn, text) == 200;      <span class="c">// nhà mạng trả 200 → gửi được</span></code></pre></div></div>
+<div class="card step"><div class="num">5</div><div>
+<h3>SystemConfig – cấu hình chỉ có một bản (Singleton)</h3><div class="path">laundry-common/src/main/java/com/laundry/common/SystemConfig.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Mỗi phòng chỉ có một tấm bảng thông báo chung (tên cửa hàng, có bật SMS không, mức tồn kho tối thiểu). Ai cần thì đến xem đúng tấm bảng đó, không ai tự làm bảng thứ hai.</div><div class="label">File này làm gì</div><p style="margin:0">Hàm khởi tạo để <code>private</code> nên không ai <code>new</code> được từ bên ngoài. Muốn dùng phải gọi <code>SystemConfig.getInstance()</code>: lần đầu thì tạo, các lần sau trả lại đúng đối tượng cũ. Phần kiểm tra hai lần và <code>synchronized</code> để hai yêu cầu đến cùng lúc không tạo ra hai bản.</p><div class="label">Code thật (có chú thích)</div><pre><code>public static SystemConfig getInstance() {
+    SystemConfig local = instance;
+    if (local == null) {                          <span class="c">// chưa có bản nào?</span>
+        synchronized (SystemConfig.class) {       <span class="c">// khóa lại: mỗi lúc chỉ một luồng vào</span>
+            local = instance;
+            if (local == null) {                  <span class="c">// kiểm tra lại lần nữa cho chắc</span>
+                instance = local = new SystemConfig();   <span class="c">// tạo bản duy nhất</span>
+            }
+        }
+    }
+    return local;                                 <span class="c">// lần sau luôn trả lại bản đã có</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Trong microservice, Singleton có duy nhất toàn hệ thống không?</dt><dd>Đáp: Không. Duy nhất <b>trong một chương trình</b>: mỗi service có một bản của riêng nó.</dd><dt>Hỏi: Spring đã tạo bean một bản rồi, cần gì Singleton?</dt><dd>Đáp: Bean do Spring quản lý; Singleton GoF là lớp tự bảo đảm chỉ có một bản. Nhóm viết theo GoF để minh họa mẫu.</dd></dl></div></div></div>
+<div class="card step"><div class="num">6</div><div>
+<h3>Phân quyền – AccessPolicy + AuthorizationService</h3><div class="path">laundry-common/src/main/java/com/laundry/common/security/AccessPolicy.java, AuthorizationService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Bảng ở cửa mỗi phòng ghi: “Lễ tân được vào làm, bên xử lý chỉ được xem, thủ kho không được vào”. Bảo vệ xem thẻ rồi so với bảng.</div><div class="label">File này làm gì</div><p style="margin:0">Bảng 10 chức năng × 5 vai trò, mỗi ô là một chữ: <b>M</b> = được thao tác, <b>V</b> = chỉ xem, <b>N</b> = không được. Mọi service gọi <code>auth.require(người dùng, chức năng, mức)</code> trước khi làm; không đủ quyền thì trả lỗi 403, chưa đăng nhập thì 401.</p><div class="label">Code thật (có chú thích)</div><pre><code>&quot;MVVNV&quot;, <span class="c">// M03 Đơn hàng: tiếp nhận M, xử lý V, giao nhận V, kho N, quản trị V</span>
+...
+auth.require(actor, ModuleId.M06, AccessLevel.MANAGE);   <span class="c">// trong PaymentService.pay(): phải được thao tác thanh toán</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Gọi thẳng vào cổng 8086 kèm header X-User-Role: RECEPTION thì sao?</dt><dd>Đáp: Đây là hạn chế đã ghi trong báo cáo: dùng header chỉ để minh họa cho đơn giản. Thực tế sẽ dùng mã đăng nhập có chữ ký (JWT) kiểm tra ở Gateway và để service trong mạng nội bộ.</dd></dl></div></div></div>
+<div class="card step"><div class="num">7</div><div>
+<h3>InternalApiFilter – Gateway chặn chức năng nội bộ</h3><div class="path">api-gateway/src/main/java/com/laundry/gateway/InternalApiFilter.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Cửa “Chỉ dành cho nhân viên nội bộ”: khách đi qua quầy lễ tân mà muốn vào thì bị chặn.</div><div class="label">File này làm gì</div><p style="margin:0">Ba chức năng chỉ dành cho service gọi service (mở hồ sơ giặt, ghi thanh toán, gửi thông báo). Nếu gọi từ bên ngoài qua Gateway thì trả lỗi 403. Nhờ vậy người dùng không tự ghi được số tiền đã trả.</p><div class="label">Code thật (có chú thích)</div><pre><code>new Rule(HttpMethod.POST, &quot;/api/processing&quot;),                  <span class="c">// mở hồ sơ giặt</span>
+new Rule(HttpMethod.POST, &quot;/api/payments&quot;),                    <span class="c">// ghi thanh toán</span>
+new Rule(HttpMethod.POST, &quot;/api/notifications/order-status&quot;)   <span class="c">// gửi thông báo</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Vì sao payment-service không tự hỏi order-service số tiền?</dt><dd>Đáp: Facade ở order-service gửi sẵn số tiền đã chép trong đơn, nên payment-service không cần gọi ngược lại (tránh gọi vòng tròn). Chức năng ghi thanh toán lại bị Gateway chặn từ bên ngoài (TC38).</dd></dl></div></div></div><h2>Bảng vai trò mẫu (nên thuộc)</h2><div class="card table-wrap"><table><tr><th>Mẫu</th><th>Hiểu nôm na</th><th>Vai trò → lớp</th></tr><tr><td>Factory Method</td><td>Quy trình chung, khâu “ai xử lý” do lớp con chọn</td><td>Creator = <code>PaymentCreator</code> · ConcreteCreator = <code>PaymentCreators.*</code> · Product = <code>PaymentProcessor</code> · ConcreteProduct = <code>CashPaymentProcessor</code>, <code>BankTransferPaymentProcessor</code>, <code>OnlinePaymentProcessor</code></td></tr><tr><td>Adapter</td><td>Đầu chuyển phích cắm</td><td>Target = <code>PaymentGateway</code>, <code>SmsSender</code> · Adapter = <code>PaymentGatewayAdapter</code>, <code>SmsSenderAdapter</code> · Adaptee = <code>ExternalPayApi</code>, <code>ExternalSmsApi</code> · Client = <code>OnlinePaymentProcessor</code>, <code>NotificationService</code></td></tr><tr><td>Singleton</td><td>Một tấm bảng thông báo duy nhất</td><td>Singleton = <code>SystemConfig</code> · Client = <code>InventoryService</code>, <code>DeliveryService</code>, <code>NotificationService</code></td></tr></table></div><h2>Test của bạn</h2><p class="muted">Test (kiểm thử tự động) là một đoạn code chạy thử chức năng với dữ liệu mẫu rồi so kết quả với đáp án đúng.
+Chạy <code>build.bat</code> là toàn bộ 40 test chạy; nếu có test sai thì báo lỗi ngay. Mã TCxx khớp với bảng kiểm thử trong Chương 5 của báo cáo.</p><div class="card table-wrap"><table><tr><th>Mã</th><th>Thử gì</th><th>Kết quả đúng</th></tr><tr><td>TC01</td><td>Gọi <code>getInstance()</code> hai lần</td><td>Ra cùng một đối tượng</td></tr><tr><td>TC18</td><td>Trả tiền mặt, chuyển khoản</td><td>Đã thanh toán, mã giao dịch TM- / CK-</td></tr><tr><td>TC19, TC20</td><td>Trả online thành công; bị từ chối rồi thử lại</td><td>Mã TXN…; lần đầu thất bại, lần sau thành công</td></tr><tr><td>TC22</td><td>Trả tiền lần nữa cho đơn đã trả</td><td>Bị từ chối (QĐ07)</td></tr><tr><td>TC25</td><td>Bảng phân quyền</td><td>11 ô thao tác, 13 ô xem, 26 ô không</td></tr><tr><td>TC35, TC38, TC39 (chạy cả hệ thống)</td><td>NV xử lý tạo đơn; gọi chức năng nội bộ; chưa đăng nhập</td><td>403; 403; 401</td></tr></table></div><p class="muted">File: <code>payment-service/src/test/…/PaymentServiceTest.java</code>, <code>laundry-common/src/test/…/CommonPatternTest.java</code>, <code>e2e/e2e_test.py</code> (test chạy trên hệ thống thật, gọi qua Gateway)</p><h2>Tự kiểm tra trước buổi bảo vệ</h2><div class="card"><ul class="check"><li>Demo: Quản trị bật “Cổng thanh toán từ chối giao dịch online kế tiếp” → Lễ tân thu online thất bại → thu lại thành công → nút Thu tiền biến mất (thu lần hai bị từ chối được chứng minh bằng TC22).</li><li>Tự chạy được <code>build.bat</code>, <code>start-all.bat</code>, <code>run-e2e.bat</code>, <code>stop-all.bat</code> (Chương 5).</li><li>Giải thích kết quả: 40/40 test đơn vị đạt (gồm cả <code>StaffServiceTest</code>), 11/11 test cả hệ thống đạt, thêm TC32/TC33 khi chạy <code>--failover</code>. <code>run-e2e.bat</code> tự tạo đơn và tạm đổi giá, nên chạy sau khi demo giao diện.</li><li>Chỉ trên code: Creator, Product, Target, Adaptee, Singleton.</li><li>Kể lại biểu đồ tuần tự thanh toán trực tuyến (Hình 3.6): Creator tạo bộ xử lý (Factory Method), bộ xử lý gọi cổng ngoài qua PaymentGatewayAdapter (Adapter).</li></ul></div>
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>

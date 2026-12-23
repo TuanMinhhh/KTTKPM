@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phạm Anh Tú – xưởng giặt, giao nhận, tin nhắn</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="on">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Phạm Anh Tú – xưởng giặt, giao nhận, tin nhắn</h1><p>Thứ tự đọc: OrderStates → OrderProcessing → ProcessingService → OrderStatusPublisher → NotificationListener → DeliveryService → NotificationService.</p><div class="meta"><span class="tag">State</span><span class="tag">Observer</span><span class="tag">~1 giờ</span></div></header>
+<div class="note"><b>Trước khi đọc:</b> nếu chưa đọc <a href="index.html">1. Bắt đầu ở đây</a> thì đọc trang đó trước (15 phút).
+Chưa nắm microservice, mẫu thiết kế, UML là gì thì đọc <a href="kien-thuc-nen.html">2. Kiến thức nền</a>. Gặp từ lạ thì tra <a href="tu-dien.html">3. Từ điển</a>. Mỗi bước dưới đây có: <b>ví dụ đời thường</b> → <b>file làm gì</b> → <b>code thật có chú thích</b> → <b>câu thầy hay hỏi</b>.</div>
+<h2>Phần của bạn trong 3 câu</h2>
+<div class="card"><p>Bạn phụ trách <b>xưởng giặt & giao nhận</b> (processing-service) và <b>phòng tin nhắn</b> (notification-service).
+Mỗi trạng thái của đơn tự biết bước tiếp theo – mẫu <b>State</b>. Mỗi khi đơn đổi trạng thái, ai đăng ký thì được báo (ở đây là gửi SMS) – mẫu <b>Observer</b>.
+Bạn cũng giải thích vì sao tắt phòng tin nhắn mà xưởng giặt vẫn chạy.</p></div>
+<h2>Đọc theo thứ tự</h2>
+<div class="card step"><div class="num">1</div><div>
+<h3>Các trạng thái của đơn (State)</h3><div class="path">processing-service/src/main/java/com/laundry/processing/domain/OrderStates.java (+ OrderState)</div>
+<div class="life"><b>Ví dụ đời thường:</b> Tấm thẻ treo trên túi đồ. Thẻ “Đang giặt” ghi sẵn: “xong thì chuyển sang Đang ủi; nếu khách không ủi thì chuyển thẳng Sẵn sàng giao”. Thẻ “Hoàn tất” ghi: “không còn bước nào”.</div><div class="label">File này làm gì</div><p style="margin:0">Có 5 trạng thái: Đã tiếp nhận → Đang giặt → Đang ủi → Sẵn sàng giao → Hoàn tất. Mỗi trạng thái là <b>một lớp riêng</b> có hàm <code>next()</code> trả về trạng thái kế tiếp. Trạng thái Hoàn tất mà gọi <code>next()</code> thì báo lỗi.</p><div class="label">Code thật (có chú thích)</div><pre><code>public static final class Washing implements OrderState {   <span class="c">// trạng thái &quot;Đang giặt&quot;</span>
+    @Override public StatusCode code() { return StatusCode.WASHING; }
+    @Override public OrderState next(OrderProcessing ctx) {
+        return ctx.requiresIroning() ? new Ironing() : new Ready();
+        <span class="c">// đơn có ủi → &quot;Đang ủi&quot;; không có → &quot;Sẵn sàng giao&quot;</span>
+    }
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: State khác viết switch-case chỗ nào?</dt><dd>Đáp: Quy tắc chuyển bước nằm trong từng trạng thái, không dồn vào một khối switch dài. Thêm bước “Đang sấy” giữa Đang giặt và Đang ủi: thêm 1 lớp + 1 giá trị <code>StatusCode</code>, sửa đúng <code>Washing.next()</code>; các trạng thái khác giữ nguyên.</dd></dl></div></div></div>
+<div class="card step"><div class="num">2</div><div>
+<h3>OrderProcessing – hồ sơ giặt của một đơn (Context)</h3><div class="path">processing-service/src/main/java/com/laundry/processing/domain/OrderProcessing.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Cái túi đồ: mang tấm thẻ trạng thái hiện tại và cuốn sổ ghi lại mỗi lần đổi thẻ (ai đổi, lúc nào).</div><div class="label">File này làm gì</div><p style="margin:0">Giữ trạng thái hiện tại và lịch sử. Hàm <code>advance()</code> không tự biết bước tiếp theo mà <b>hỏi trạng thái hiện tại</b> (<code>state.next(this)</code>), rồi ghi vào lịch sử.</p><div class="label">Code thật (có chú thích)</div><pre><code>public synchronized StatusChange advance(String byEmployeeId) {
+    StatusCode from = state.code();       <span class="c">// trạng thái cũ</span>
+    state = state.next(this);             <span class="c">// hỏi trạng thái hiện tại: bước tiếp theo là gì?</span>
+    StatusChange change = new StatusChange(orderId, from, state.code(), byEmployeeId, LocalDateTime.now());
+    history.add(change);                  <span class="c">// ghi lịch sử: từ đâu, sang đâu, ai, lúc nào</span>
+    return change;
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Đâu là Context, State?</dt><dd>Đáp: Context = <code>OrderProcessing</code>; State = <code>OrderState</code>; ConcreteState = các lớp trong <code>OrderStates</code> (Received, Washing, Ironing, Ready, Completed).</dd></dl></div></div></div>
+<div class="card step"><div class="num">3</div><div>
+<h3>ProcessingService – chuyển bước rồi “hô” lên</h3><div class="path">processing-service/src/main/java/com/laundry/processing/service/ProcessingService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Trưởng xưởng: xem thẻ nhân viên, kiểm tra đồ đã được lấy về chưa, đổi thẻ trạng thái, rồi hô to “DH001 đổi trạng thái!”. Trưởng xưởng không cần biết ai đang nghe.</div><div class="label">File này làm gì</div><p style="margin:0">Hàm <code>advance()</code>: kiểm tra quyền → kiểm tra ràng buộc giao nhận → chuyển trạng thái → lưu → <code>publisher.publish(…)</code> phát thông báo. Nó <b>không hề biết</b> có notification-service.</p><div class="label">Code thật (có chú thích)</div><pre><code>auth.require(actor, ModuleId.M04, AccessLevel.MANAGE);   <span class="c">// phải có quyền thao tác xử lý đơn</span>
+OrderProcessing p = find(orderId);
+checkDelivery(p);   <span class="c">// đơn lấy tận nơi: chưa lấy đồ thì chưa giặt, chưa trả đồ thì chưa hoàn tất</span>
+StatusChange change = p.advance(actor.id());              <span class="c">// chuyển trạng thái</span>
+repo.save(p);
+publisher.publish(new OrderStatusEvent(orderId, ...));    <span class="c">// &quot;hô&quot; lên cho ai đăng ký nghe</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Có trả đồ được khi đồ đang giặt không?</dt><dd>Đáp: Không. Giặt và giao nhận cùng nằm trong processing-service nên kiểm tra được thứ tự (TC37).</dd></dl></div></div></div>
+<div class="card step"><div class="num">4</div><div>
+<h3>OrderStatusPublisher – người “hô” (Subject của Observer)</h3><div class="path">processing-service/src/main/java/com/laundry/processing/domain/OrderStatusPublisher.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Kênh YouTube: giữ danh sách người đăng ký; có video mới thì báo từng người. Một người tắt máy không làm kênh ngừng hoạt động.</div><div class="label">File này làm gì</div><p style="margin:0">Giữ danh sách người nghe. <code>publish()</code> lần lượt báo cho từng người và <b>bắt lỗi riêng từng người</b>: một bên nhận bị lỗi thì chỉ tăng bộ đếm lỗi, việc giặt vẫn tiếp tục.</p><div class="label">Code thật (có chú thích)</div><pre><code>public void publish(OrderStatusEvent event) {
+    for (OrderStatusListener l : listeners) {   <span class="c">// với mỗi người đã đăng ký</span>
+        try {
+            l.onStatusChanged(event);           <span class="c">//   báo cho họ</span>
+        } catch (RuntimeException ex) {         <span class="c">//   họ bị lỗi (ví dụ notification-service tắt)</span>
+            failedDeliveries.incrementAndGet(); <span class="c">//   chỉ đếm số lần lỗi, không dừng</span>
+        }
+    }
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: notification-service tắt thì sao?</dt><dd>Đáp: Lỗi bị bắt ở đây nên đơn vẫn đổi trạng thái (TC16, TC32). Cô lập lỗi là nhờ try/catch này; còn Observer giúp xưởng giặt không phụ thuộc phòng tin nhắn.</dd></dl></div></div></div>
+<div class="card step"><div class="num">5</div><div>
+<h3>NotificationListener + ObserverConfig – người nghe</h3><div class="path">processing-service/src/main/java/com/laundry/processing/observer/NotificationListener.java, config/ObserverConfig.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Người đăng ký kênh: nghe thấy “DH001 đổi trạng thái” thì nhấc máy gọi sang phòng tin nhắn. ObserverConfig là lúc bấm nút “đăng ký kênh”.</div><div class="label">File này làm gì</div><p style="margin:0"><code>NotificationListener</code> nhận sự kiện và chuyển thành lời gọi sang notification-service. <code>ObserverConfig</code> đăng ký người nghe này với publisher khi service khởi động.</p><div class="label">Code thật (có chú thích)</div><pre><code><span class="c">// ObserverConfig: lúc khởi động, đăng ký người nghe</span>
+publisher.subscribe(notificationListener);
+
+<span class="c">// NotificationListener: nghe thấy thì gọi sang notification-service</span>
+public void onStatusChanged(OrderStatusEvent e) {
+    client.orderStatusChanged(new NotificationClient.OrderStatusNotice(
+        e.orderId(), e.customerId(), e.customerPhone(), e.to().name(), e.to().label()));
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Muốn thêm gửi email thì sửa ở đâu?</dt><dd>Đáp: Viết thêm một người nghe (ví dụ EmailListener) và đăng ký nó. ProcessingService không phải sửa dòng nào.</dd><dt>Hỏi: Sao không dùng hàng đợi tin nhắn như RabbitMQ, Kafka?</dt><dd>Đáp: Giữ đơn giản theo bài giảng; muốn đổi thì chỉ thay người nghe bằng loại gửi vào hàng đợi.</dd></dl></div></div></div>
+<div class="card step"><div class="num">6</div><div>
+<h3>DeliveryService – giao nhận tận nơi</h3><div class="path">processing-service/src/main/java/com/laundry/processing/service/DeliveryService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Điều phối viên: cử người đi lấy đồ (phải đúng là nhân viên giao nhận), ghi nhận đã lấy, đã trả. Chưa giặt xong thì không cho mang đi trả.</div><div class="label">File này làm gì</div><p style="margin:0">Phân công (hỏi staff-service xem người được chọn có phải nhân viên giao nhận không), ghi nhận lấy đồ, trả đồ (chỉ khi đơn “Sẵn sàng giao”). Hành trình GPS được giả lập.</p><div class="label">Code thật (có chú thích)</div><pre><code>StaffClient.Employee courier = staff.get(courierId);   <span class="c">// gọi staff-service lấy thông tin nhân viên</span>
+if (!&quot;COURIER&quot;.equals(courier.role())) {               <span class="c">// không phải nhân viên giao nhận?</span>
+    throw new BusinessException(&quot;Nhân viên &quot; + courierId + &quot; không phải nhân viên giao nhận.&quot;);
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Số điện thoại khách ở đâu ra để gửi SMS?</dt><dd>Đáp: order-service gửi kèm khi mở hồ sơ giặt, nên processing-service không phải gọi ngược lại order-service (tránh hai bên gọi vòng tròn).</dd></dl></div></div></div>
+<div class="card step"><div class="num">7</div><div>
+<h3>NotificationService – soạn và gửi tin</h3><div class="path">notification-service/src/main/java/com/laundry/notification/service/NotificationService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Phòng tin nhắn: soạn câu “[Tên cửa hàng] Đơn DH001 của quý khách: Đang giặt.”, gửi qua nhà mạng, ghi vào sổ – kể cả khi gửi không được.</div><div class="label">File này làm gì</div><p style="margin:0">Ghép nội dung (tên cửa hàng lấy từ cấu hình chung <code>SystemConfig</code>), gửi qua <code>SmsSender</code> (bộ chuyển đổi Adapter do Tất Trường phụ trách), rồi lưu lịch sử.</p><div class="label">Code thật (có chú thích)</div><pre><code>String content = String.format(&quot;[%s] Đơn %s của quý khách: %s.&quot;, config.getStoreName(), n.orderId(), n.statusLabel());
+<span class="c">// ghép câu: [tên cửa hàng] Đơn DH001 của quý khách: Đang giặt.</span>
+boolean sent = config.isSmsEnabled() &amp;&amp; sms.send(n.customerPhone(), content);
+<span class="c">// nếu đang bật SMS thì gửi; sent = gửi được hay không</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Subject trong Observer là lớp nào?</dt><dd>Đáp: <code>OrderStatusPublisher</code> – một bộ phát thông báo riêng, thay vì để chính hồ sơ <code>OrderProcessing</code> làm việc này như ví dụ gốc của GoF.</dd></dl></div></div></div><h2>Bảng vai trò mẫu (nên thuộc)</h2><div class="card table-wrap"><table><tr><th>Mẫu</th><th>Hiểu nôm na</th><th>Vai trò → lớp</th></tr><tr><td>State</td><td>Thẻ trạng thái biết bước tiếp theo</td><td>Context = <code>OrderProcessing</code> · State = <code>OrderState</code> · ConcreteState = <code>OrderStates.*</code></td></tr><tr><td>Observer</td><td>Đăng ký kênh, có tin thì được báo</td><td>Subject = <code>OrderStatusPublisher</code> · Observer = <code>OrderStatusListener</code> · ConcreteObserver = <code>NotificationListener</code></td></tr></table></div><h2>Test của bạn</h2><p class="muted">Test (kiểm thử tự động) là một đoạn code chạy thử chức năng với dữ liệu mẫu rồi so kết quả với đáp án đúng.
+Chạy <code>build.bat</code> là toàn bộ 40 test chạy; nếu có test sai thì báo lỗi ngay. Mã TCxx khớp với bảng kiểm thử trong Chương 5 của báo cáo.</p><div class="card table-wrap"><table><tr><th>Mã</th><th>Thử gì</th><th>Kết quả đúng</th></tr><tr><td>TC12</td><td>Đơn có ủi đi hết các bước</td><td>Qua 5 trạng thái, lịch sử ghi đủ</td></tr><tr><td>TC13</td><td>Đơn chỉ giặt</td><td>Bỏ qua bước Đang ủi</td></tr><tr><td>TC14</td><td>Chuyển bước khi đã Hoàn tất</td><td>Bị từ chối</td></tr><tr><td>TC15</td><td>Tạo đơn + 3 lần chuyển trạng thái</td><td>4 sự kiện, 4 SMS tới +84901234567</td></tr><tr><td>TC16</td><td>Một người nghe bị lỗi</td><td>Đơn vẫn đổi trạng thái</td></tr><tr><td>TC23, TC24</td><td>Giao nhận đầy đủ; cử sai người</td><td>Mỗi chặng 6 điểm GPS; cử sai bị từ chối</td></tr><tr><td>TC37</td><td>Đơn lấy tận nơi</td><td>Chưa lấy đồ thì chưa giặt; chưa trả đồ thì chưa hoàn tất</td></tr></table></div><p class="muted">File: <code>processing-service/src/test/…/ProcessingServiceTest.java</code>, <code>notification-service/src/test/…/NotificationServiceTest.java</code></p><h2>Tự kiểm tra trước buổi bảo vệ</h2><div class="card"><ul class="check"><li>Cần đơn tạo sẵn (một đơn chỉ giặt, một đơn lấy tận nơi). Đăng nhập Xử lý: chuyển trạng thái, chỉ ra đơn chỉ giặt bỏ qua bước ủi. Đăng nhập Lễ tân xem tab Thông báo.</li><li>Đơn lấy tận nơi: Xử lý thử giặt khi chưa lấy đồ (bị chặn) → Lễ tân phân công ở tab Giao nhận → Giao nhận bấm “Đã lấy đồ” → Xử lý chuyển tới Sẵn sàng giao → Giao nhận bấm “Đã trả đồ” và xem “Bản đồ”.</li><li>Demo tắt notification-service, chờ 45 giây, vẫn chuyển trạng thái được.</li><li>Chỉ trên biểu đồ state (Hình 3.11) và biểu đồ lớp (Hình 3.9) đâu là Context, State, Subject, Observer.</li><li>Kể lại biểu đồ tuần tự cập nhật trạng thái (Hình 3.5): State chọn trạng thái kế tiếp, OrderStatusPublisher phát sự kiện, notification-service gửi SMS; notification-service lỗi thì đơn vẫn chuyển trạng thái.</li></ul></div>
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>

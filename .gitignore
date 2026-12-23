@@ -1,0 +1,24 @@
+# File build và log (tạo lại được bằng build.bat / start-all.bat)
+target/
+logs/
+*.log
+
+# Thư viện Node của phần dựng slide (cài lại bằng npm install)
+node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# File khóa tạm của Word/PowerPoint khi đang mở
+~$*
+
+# Gói zip tạo từ tài liệu trong repo (tạo lại được, tránh lặp dữ liệu)
+*.zip
+
+# Cấu hình IDE, hệ điều hành
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+stateDiagram-v2
+    direction LR
+    [*] --> RECEIVED : order-service tạo đơn
+    RECEIVED --> WASHING : next() [tại quầy, hoặc đã lấy đồ]
+    WASHING --> IRONING : next() [đơn có là/ủi]
+    WASHING --> READY : next() [đơn không có là/ủi]
+    IRONING --> READY : next()
+    READY --> COMPLETED : next() [tại quầy, hoặc đã trả đồ]
+    COMPLETED --> [*]
+    note right of COMPLETED : next() → BusinessException<br/>"Đơn hàng đã hoàn tất"
+
+    RECEIVED : Đã tiếp nhận
+    WASHING : Đang giặt
+    IRONING : Đang ủi/hoàn thiện
+    READY : Sẵn sàng giao
+    COMPLETED : Hoàn tất

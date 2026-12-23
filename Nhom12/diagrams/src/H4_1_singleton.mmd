@@ -1,0 +1,29 @@
+classDiagram
+    direction TB
+    class SystemConfig {
+        <<Singleton – laundry-common>>
+        -instance$ SystemConfig
+        -storeName String
+        -defaultLowStockThreshold int
+        -smsEnabled boolean
+        -gpsSteps int
+        -SystemConfig()
+        +getInstance()$ SystemConfig
+        +resetDefaults()
+    }
+    class InventoryService {
+        <<branch-service>>
+        đọc ngưỡng tồn kho mặc định
+    }
+    class DeliveryService {
+        <<processing-service>>
+        đọc số điểm GPS
+    }
+    class NotificationService {
+        <<notification-service>>
+        đọc tên cửa hàng, cờ bật/tắt SMS
+    }
+    InventoryService ..> SystemConfig : getInstance()
+    DeliveryService ..> SystemConfig : getInstance()
+    NotificationService ..> SystemConfig : getInstance()
+    note for SystemConfig "Duy nhất trong MỘT tiến trình (JVM).\nMỗi service chạy JVM riêng nên có một thể hiện riêng;\ncấu hình chung toàn hệ thống cần Config Server."

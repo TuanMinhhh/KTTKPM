@@ -1,0 +1,32 @@
+TC01 | Singleton | Gọi getInstance() nhiều lần và đổi cấu hình qua một tham chiếu | Luôn là cùng một đối tượng, thay đổi thấy được ở mọi tham chiếu | PASS
+TC02 | Composite | Giá gói Combo = (25.000 + 10.000 + 18.000) giảm 10% | 47.700 đ/kg | PASS
+TC03 | Composite | Thêm dịch vụ tính theo món vào gói tính theo kg | BusinessException (khác đơn vị tính) | PASS
+TC04 | Strategy | Tính giá 2,5 kg giặt thường theo kg | 62.500 đ | PASS
+TC05 | Strategy | Tính giá theo món: 3 món hợp lệ, 2,5 món không hợp lệ | 36.000 đ; số lượng lẻ bị từ chối | PASS
+TC06 | Prototype | Nhân bản gói Combo rồi đổi mức giảm của bản sao lên 15% | Bản sao có 3 dịch vụ, giá 45.050 đ; gói gốc vẫn 47.700 đ | PASS
+TC07 | Builder | Dựng đơn: giặt 5 kg + là ủi 3 món | Mã DH001, 2 dòng, tổng 161.000 đ | PASS
+TC08 | Builder | Dựng đơn không có dịch vụ nào | BusinessException | PASS
+TC09 | QĐ02 | Đơn lấy tận nơi thiếu địa chỉ; sau đó có đủ hai địa chỉ | Thiếu địa chỉ bị từ chối; đủ địa chỉ tạo được đơn | PASS
+TC10 | QĐ06 | Tăng giá giặt thường sau khi đã tạo đơn, rồi tạo đơn mới | Đơn cũ giữ 161.000 đ; đơn mới tính theo 28.000 đ/kg | PASS
+TC11 | QĐ04 | Tạo đơn tại chi nhánh đã ngừng hoạt động | BusinessException | PASS
+TC12 | State | Đơn có là ủi đi qua các trạng thái xử lý | Đã tiếp nhận → Đang giặt → Đang ủi → Sẵn sàng giao → Hoàn tất; lịch sử lưu đủ 5 lần | PASS
+TC13 | State | Đơn chỉ giặt (không là ủi) chuyển trạng thái | Bỏ qua bước Đang ủi: Đang giặt → Sẵn sàng giao | PASS
+TC14 | State | Chuyển trạng thái khi đơn đã hoàn tất | BusinessException | PASS
+TC15 | Observer | Tạo đơn rồi chuyển trạng thái 3 lần | 4 thông báo được lưu; 4 tin nhắn gửi tới số +84901234567 | PASS
+TC16 | Observer | Một bên nhận sự kiện bị lỗi khi đơn đổi trạng thái | Đơn vẫn chuyển trạng thái; lỗi được ghi nhận, không lan ra ngoài | PASS
+TC17 | Adapter | Dịch vụ SMS bên ngoài bị lỗi (mã 500) khi gửi thông báo | Thông báo ghi nhận chưa gửi được; xử lý đơn vẫn tiếp tục | PASS
+TC18 | Factory Method | Thanh toán tiền mặt và chuyển khoản | Trạng thái Đã thanh toán, số tiền bằng tổng đơn; mã tham chiếu TM-/CK- | PASS
+TC19 | Adapter | Thanh toán trực tuyến qua cổng bên ngoài thành công | Đã thanh toán, mã giao dịch bắt đầu bằng TXN | PASS
+TC20 | Adapter | Cổng thanh toán từ chối lần đầu, thử lại lần hai | Lần 1 thất bại và đơn vẫn Chưa thanh toán; lần 2 Đã thanh toán | PASS
+TC21 | QĐ07 | Thanh toán khi đơn đang xử lý; xử lý tiếp khi đã thanh toán | Hai trạng thái thay đổi độc lập với nhau | PASS
+TC22 | QĐ07 | Thanh toán lại một đơn đã thanh toán | BusinessException | PASS
+TC23 | Facade, GPS | Đơn lấy tận nơi: phân công, lấy đồ, trả đồ | Trạng thái giao nhận Chờ phân công → Đã phân công → Đã lấy đồ → Đã trả đồ; đường đi GPS 6 + 6 điểm | PASS
+TC24 | Giao nhận | Phân công đơn cho nhân viên không phải giao nhận; nhân viên giao nhận khác lấy đồ | Phân công sai vai trò: BusinessException; không đúng người được phân công: AccessDeniedException | PASS
+TC25 | Phân quyền | Đối chiếu ma trận AccessPolicy với Bảng 2.5 | 11 ô thao tác, 13 ô chỉ xem, 26 ô không truy cập; các ô mẫu đúng | PASS
+TC26 | Phân quyền | Nhân viên xử lý tạo đơn; nhân viên tiếp nhận đổi giá; nhân viên giao nhận xem báo cáo | Cả ba thao tác đều bị AccessDeniedException | PASS
+TC27 | Khách hàng | Thêm khách hàng trùng số điện thoại; tìm theo một phần tên | Trùng số bị từ chối; tìm "Văn" ra Nguyễn Văn An | PASS
+TC28 | QĐ05 | Nhập 20, xuất 15 lít nước giặt rồi xuất 100 lít | Tồn còn 5 và có cảnh báo (dưới ngưỡng 10); xuất 100 bị từ chối | PASS
+TC29 | QĐ04 | Báo cáo theo chi nhánh với 2 đơn ở chi nhánh 1 (1 đã thanh toán) và 1 đơn đã thanh toán ở chi nhánh 2 | Chi nhánh 1: 2 đơn, doanh thu 161.000 đ; chi nhánh 2: 1 đơn, doanh thu 28.000 đ | PASS
+TC30 | FR03 | Xem lịch sử đơn hàng của từng khách hàng | Khách An có 2 đơn, khách Bình chưa có đơn nào | PASS
+
+TỔNG KẾT: 30/30 ca kiểm thử đạt.

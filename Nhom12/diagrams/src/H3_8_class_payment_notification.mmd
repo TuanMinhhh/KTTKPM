@@ -1,0 +1,69 @@
+classDiagram
+    direction LR
+    namespace payment_service {
+        class PaymentService {
+            -creators Map~PaymentMethod, PaymentCreator~
+            +pay(actor, orderId, amount, method) Payment
+            +statusOf(orderId) PaymentStatus
+        }
+        class PaymentCreator {
+            <<abstract>>
+            #createProcessor()* PaymentProcessor
+            +pay(orderId, amount) Payment
+        }
+        class Cash
+        class BankTransfer
+        class Online
+        class PaymentProcessor {
+            <<interface>>
+            +process(orderId, amount) PaymentResult
+        }
+        class CashPaymentProcessor
+        class BankTransferPaymentProcessor
+        class OnlinePaymentProcessor
+        class PaymentGateway {
+            <<interface>>
+            +charge(orderId, amount) GatewayResponse
+        }
+        class PaymentGatewayAdapter
+        class ExternalPayApi {
+            +makeCharge(ref, amountVnd) ChargeResult
+        }
+    }
+    namespace notification_service {
+        class NotificationService {
+            +orderStatusChanged(notice) Notification
+        }
+        class SmsSender {
+            <<interface>>
+            +send(phone, text) boolean
+        }
+        class SmsSenderAdapter
+        class ExternalSmsApi {
+            +sendText(msisdn, body) int
+        }
+    }
+    namespace laundry_common {
+        class SystemConfig {
+            <<Singleton>>
+            -instance$ SystemConfig
+            +getInstance()$ SystemConfig
+            +getStoreName()
+            +isSmsEnabled()
+        }
+    }
+    PaymentService --> PaymentCreator
+    PaymentCreator <|-- Cash
+    PaymentCreator <|-- BankTransfer
+    PaymentCreator <|-- Online
+    PaymentCreator ..> PaymentProcessor : createProcessor()
+    PaymentProcessor <|.. CashPaymentProcessor
+    PaymentProcessor <|.. BankTransferPaymentProcessor
+    PaymentProcessor <|.. OnlinePaymentProcessor
+    OnlinePaymentProcessor --> PaymentGateway
+    PaymentGateway <|.. PaymentGatewayAdapter
+    PaymentGatewayAdapter --> ExternalPayApi : Adaptee
+    NotificationService --> SmsSender
+    NotificationService ..> SystemConfig
+    SmsSender <|.. SmsSenderAdapter
+    SmsSenderAdapter --> ExternalSmsApi : Adaptee

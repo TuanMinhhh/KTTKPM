@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phạm Tuấn Minh – Gateway, Eureka, bảng giá</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="tu-dien.html" class="">3. Từ điển</a><a href="1-minh.html" class="on">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Phạm Tuấn Minh – Gateway, Eureka, bảng giá</h1><p>Thứ tự đọc: Gateway → Eureka → ServiceComponent → ServicePackage → Strategy → CatalogService.</p><div class="meta"><span class="tag">Composite</span><span class="tag">Strategy</span><span class="tag">Prototype</span><span class="tag">API Gateway</span><span class="tag">Service Discovery</span><span class="tag">~1 giờ</span></div></header>
+<div class="note"><b>Trước khi đọc:</b> nếu chưa đọc <a href="index.html">1. Bắt đầu ở đây</a> thì đọc trang đó trước (15 phút).
+Chưa nắm microservice, mẫu thiết kế, UML là gì thì đọc <a href="kien-thuc-nen.html">2. Kiến thức nền</a>. Gặp từ lạ thì tra <a href="tu-dien.html">3. Từ điển</a>. Mỗi bước dưới đây có: <b>ví dụ đời thường</b> → <b>file làm gì</b> → <b>code thật có chú thích</b> → <b>câu thầy hay hỏi</b>.</div>
+<h2>Phần của bạn trong 3 câu</h2>
+<div class="card"><p>Bạn phụ trách <b>“cửa vào” và “danh bạ”</b> của hệ thống (API Gateway, Eureka) và <b>phòng bảng giá</b> (catalog-service).
+Trong bảng giá có 3 mẫu thiết kế: gói combo chứa dịch vụ (<b>Composite</b>), hai cách tính tiền theo kg / theo món (<b>Strategy</b>),
+và nhân bản gói (<b>Prototype</b>). Bạn cũng là người giải thích <b>vì sao chọn microservice</b>.</p></div>
+<h2>Đọc theo thứ tự</h2>
+<div class="card step"><div class="num">1</div><div>
+<h3>Bảng chỉ đường của API Gateway</h3><div class="path">api-gateway/src/main/resources/application.yml</div>
+<div class="life"><b>Ví dụ đời thường:</b> Tấm bảng ở quầy lễ tân: “hỏi về giá → phòng bảng giá; hỏi về đơn → phòng đơn hàng”.</div><div class="label">File này làm gì</div><p style="margin:0">Mỗi mục (gọi là <i>route</i>) nói: đường dẫn nào thì chuyển cho service nào. Chữ <code>lb://catalog-service</code> nghĩa là: “tra danh bạ Eureka xem catalog-service đang ở địa chỉ nào rồi chuyển tới đó”.</p><div class="label">Code thật (có chú thích)</div><pre><code>- id: catalog-service
+  uri: lb://catalog-service<span class="c">  # chuyển tới service tên catalog-service (tra Eureka)</span>
+  predicates:
+    - Path=/api/catalog/**<span class="c">  # áp dụng cho mọi đường dẫn bắt đầu bằng /api/catalog/</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: API Gateway để làm gì?</dt><dd>Đáp: Là cổng vào duy nhất: màn hình chỉ cần biết một địa chỉ thay vì 7; Gateway chuyển yêu cầu đúng service, chặn chức năng nội bộ, và báo lỗi dễ hiểu khi service tắt.</dd><dt>Hỏi: Không có Gateway thì sao?</dt><dd>Đáp: Màn hình phải nhớ địa chỉ của 7 service; đổi địa chỉ một service là phải sửa màn hình.</dd></dl></div></div></div>
+<div class="card step"><div class="num">2</div><div>
+<h3>Eureka – danh bạ</h3><div class="path">discovery-server/src/main/java/com/laundry/discovery/DiscoveryServerApplication.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Danh bạ nội bộ: phòng nào mở cửa thì tự ghi tên; cứ vài giây báo “còn đây”; im lặng lâu thì bị gạch tên.</div><div class="label">File này làm gì</div><p style="margin:0">Cả file gần như chỉ có nhãn <code>@EnableEurekaServer</code> – thế là thành danh bạ. Các service khác có phần <code>eureka:</code> trong file <code>application.yml</code> của mình nên khởi động là tự đăng ký. Xem danh bạ tại <code>http://localhost:8761</code>.</p><div class="label">Code thật (có chú thích)</div><pre><code>@SpringBootApplication     <span class="c">// đây là một chương trình Spring Boot</span>
+@EnableEurekaServer        <span class="c">// bật chức năng danh bạ Eureka</span>
+public class DiscoveryServerApplication { ... }</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Service tắt thì Eureka biết sau bao lâu?</dt><dd>Đáp: Đo thực tế khoảng 40–44 giây (không nhận được tín hiệu “còn chạy” một lúc thì gạch tên). Vì vậy khi demo tắt service nên chờ khoảng 45 giây.</dd><dt>Hỏi: Eureka tắt thì sao?</dt><dd>Đáp: Các service vẫn nhớ danh bạ đã tải trước đó nên gọi nhau được thêm một thời gian; service mới bật thì không đăng ký được.</dd></dl></div></div></div>
+<div class="card step"><div class="num">3</div><div>
+<h3>Hợp đồng chung: ServiceComponent</h3><div class="path">catalog-service/src/main/java/com/laundry/catalog/domain/ServiceComponent.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Dù là “Giặt thường” hay “Combo giặt + sấy + ủi”, khách đều hỏi cùng câu: “tên gì, tính theo gì, giá bao nhiêu?”.</div><div class="label">File này làm gì</div><p style="margin:0">Đây là <b>interface</b> (hợp đồng) mà cả dịch vụ đơn lẻ lẫn gói đều thực hiện. Nhờ vậy nơi dùng (báo giá <code>CatalogService.quote()</code>, tính tiền <code>priceFor()</code>) không cần phân biệt đơn hay gói – đó là ý chính của <b>Composite</b>. Hàm <code>priceFor()</code> tính tiền bằng cách nhờ <b>Strategy</b>.</p><div class="label">Code thật (có chú thích)</div><pre><code>public interface ServiceComponent {      <span class="c">// hợp đồng chung cho dịch vụ đơn và gói</span>
+    String name();
+    PricingUnit unit();                  <span class="c">// tính theo KG hay theo món</span>
+    long unitPrice();                    <span class="c">// đơn giá</span>
+
+    default long priceFor(double quantity) {   <span class="c">// tính tiền cho một số lượng</span>
+        return PricingStrategies.forUnit(unit()).calculate(unitPrice(), quantity);
+        <span class="c">// = chọn cách tính theo đơn vị, rồi nhờ cách đó tính</span>
+    }
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Composite gồm những vai trò nào?</dt><dd>Đáp: Component (hợp đồng chung) = <code>ServiceComponent</code>; Leaf (phần tử lá, không chứa gì) = <code>BasicService</code>; Composite (phần tử chứa) = <code>ServicePackage</code>.</dd></dl></div></div></div>
+<div class="card step"><div class="num">4</div><div>
+<h3>Gói dịch vụ: ServicePackage (Composite + Prototype)</h3><div class="path">catalog-service/src/main/java/com/laundry/catalog/domain/ServicePackage.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Combo “Giặt + Sấy + Ủi” giảm 10%: giá combo = cộng giá từng món rồi trừ 10%. Muốn làm combo mới giảm 15% thì photo combo cũ rồi sửa, khỏi chọn lại từng món.</div><div class="label">File này làm gì</div><p style="margin:0">Gói giữ một danh sách thành phần (<code>children</code>), mỗi thành phần có thể là dịch vụ đơn hoặc gói con. Giá gói = tổng giá thành phần, trừ % giảm. Hàm <code>copy()</code> tạo bản sao (mẫu <b>Prototype</b>): gói con thì sao chép tiếp, dịch vụ đơn thì dùng chung. Hàm thêm thành phần còn chặn việc trộn dịch vụ tính theo kg với dịch vụ tính theo món.</p><div class="label">Code thật (có chú thích)</div><pre><code>public long unitPrice() {
+    long sum = 0;
+    for (ServiceComponent c : children) {     <span class="c">// với mỗi thành phần trong gói</span>
+        sum += c.unitPrice();                 <span class="c">// cộng giá (thành phần là gói con thì nó tự cộng tiếp)</span>
+    }
+    return Math.round(sum * (100 - discountPercent) / 100.0);   <span class="c">// trừ % giảm giá, làm tròn</span>
+}
+
+public ServicePackage copy() {
+    ServicePackage clone = new ServicePackage(id + &quot;-copy&quot;, &quot;Bản sao của &quot; + name, discountPercent);
+    for (ServiceComponent c : children) {
+        clone.children.add(c instanceof ServicePackage p ? p.copy() : c);
+        <span class="c">// thành phần là gói con → sao chép tiếp; là dịch vụ đơn → dùng chung</span>
+    }
+    return clone;
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Vì sao dịch vụ đơn dùng chung mà không sao chép?</dt><dd>Đáp: Để giá gói luôn tính từ giá dịch vụ hiện tại: đổi giá “Giặt thường” thì cả gói gốc lẫn bản sao cùng cập nhật.</dd><dt>Hỏi: Prototype giải quyết vấn đề gì?</dt><dd>Đáp: Tạo đối tượng mới bằng cách sao chép một đối tượng có sẵn rồi sửa vài chỗ, thay vì dựng lại từ đầu.</dd><dt>Hỏi: Chú thích trong code ghi “nhân bản sâu”, sao lại nói kết hợp?</dt><dd>Đáp: “Sâu” theo cấu trúc gói: gói con được nhân bản. Dịch vụ đơn cố ý dùng chung để giá gói luôn theo giá dịch vụ hiện tại.</dd></dl></div></div></div>
+<div class="card step"><div class="num">5</div><div>
+<h3>Hai cách tính tiền (Strategy)</h3><div class="path">catalog-service/src/main/java/com/laundry/catalog/domain/PricingStrategies.java (+ PerKgPricing, PerItemPricing)</div>
+<div class="life"><b>Ví dụ đời thường:</b> Giặt thì cân ký, ủi áo thì đếm cái. Cùng là “tính tiền” nhưng hai cách khác nhau; nhân viên nhìn loại dịch vụ mà chọn cách.</div><div class="label">File này làm gì</div><p style="margin:0">Mỗi cách tính là một lớp riêng: <code>PerKgPricing</code> (nhân theo kg, cho phép số lẻ như 2,5 kg) và <code>PerItemPricing</code> (phải là số nguyên, 2,5 món bị từ chối). <code>forUnit()</code> chọn cách tính theo đơn vị của dịch vụ.</p><div class="label">Code thật (có chú thích)</div><pre><code>public static PricingStrategy forUnit(PricingUnit unit) {
+    return unit == PricingUnit.KG ? PER_KG : PER_ITEM;
+    <span class="c">// tính theo KG thì dùng cách tính theo kg, ngược lại dùng cách tính theo món</span>
+}</code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Strategy khác viết if/else chỗ nào?</dt><dd>Đáp: Mỗi cách tính nằm gọn trong một lớp và tự kiểm tra điều kiện của mình; chỗ tính tiền không phải viết if/else. Thêm cách tính mới (ví dụ theo m² cho chăn) cần 1 lớp mới + 1 giá trị trong <code>PricingUnit</code> + 1 dòng trong <code>forUnit()</code>; phần tính tiền <code>priceFor()</code> không phải sửa.</dd><dt>Hỏi: Vai trò trong Strategy?</dt><dd>Đáp: Strategy = <code>PricingStrategy</code>; ConcreteStrategy = <code>PerKgPricing</code>, <code>PerItemPricing</code>; Context (nơi dùng) = <code>ServiceComponent</code>.</dd></dl></div></div></div>
+<div class="card step"><div class="num">6</div><div>
+<h3>CatalogService – nơi dùng các mẫu</h3><div class="path">catalog-service/src/main/java/com/laundry/catalog/service/CatalogService.java</div>
+<div class="life"><b>Ví dụ đời thường:</b> Trưởng phòng bảng giá: nhận yêu cầu “nhân bản combo”, “báo giá 5 kg giặt”.</div><div class="label">File này làm gì</div><p style="margin:0"><code>copyPackage()</code> gọi <code>copy()</code> rồi đặt mã, tên, % giảm mới và lưu lại. <code>quote()</code> là chức năng báo giá mà order-service gọi khi lập đơn; order-service chép giá này vào đơn (quy định QĐ06).</p><div class="label">Code thật (có chú thích)</div><pre><code>ServicePackage clone = original.copy();              <span class="c">// nhân bản gói gốc</span>
+clone.setIdentity(IdGenerator.next(&quot;GD&quot;), newName);  <span class="c">// đặt mã mới (GDxxx) và tên mới</span>
+clone.setDiscountPercent(newDiscountPercent);        <span class="c">// đặt % giảm mới</span>
+repo.save(clone);                                   <span class="c">// lưu lại</span></code></pre><div class="ask"><b>Khi thầy hỏi</b><dl><dt>Hỏi: Đổi giá có làm đổi đơn cũ không?</dt><dd>Đáp: Không. Lúc lập đơn, order-service đã chép đơn giá vào đơn và lưu trong dữ liệu của nó (QĐ06, test TC10, TC34).</dd></dl></div></div></div><h2>Bảng vai trò mẫu (nên thuộc)</h2><div class="card table-wrap"><table><tr><th>Mẫu</th><th>Hiểu nôm na</th><th>Vai trò → lớp</th></tr><tr><td>Composite</td><td>Thư mục chứa file và thư mục con</td><td>Component = <code>ServiceComponent</code> · Leaf = <code>BasicService</code> · Composite = <code>ServicePackage</code></td></tr><tr><td>Strategy</td><td>Nhiều cách làm, chọn cách phù hợp</td><td>Strategy = <code>PricingStrategy</code> · ConcreteStrategy = <code>PerKgPricing</code>, <code>PerItemPricing</code> · Context = <code>ServiceComponent</code></td></tr><tr><td>Prototype</td><td>Photo bản mẫu rồi sửa</td><td>Prototype = <code>Prototype&lt;T&gt;</code> · ConcretePrototype = <code>ServicePackage</code> · Client = <code>CatalogService.copyPackage()</code></td></tr></table></div><h2>Test của bạn</h2><p class="muted">Test (kiểm thử tự động) là một đoạn code chạy thử chức năng với dữ liệu mẫu rồi so kết quả với đáp án đúng.
+Chạy <code>build.bat</code> là toàn bộ 40 test chạy; nếu có test sai thì báo lỗi ngay. Mã TCxx khớp với bảng kiểm thử trong Chương 5 của báo cáo.</p><div class="card table-wrap"><table><tr><th>Mã</th><th>Thử gì</th><th>Kết quả đúng</th></tr><tr><td>TC02</td><td>Giá combo</td><td>(25.000 + 10.000 + 18.000) − 10% = <b>47.700 đ/kg</b></td></tr><tr><td>TC03</td><td>Cho dịch vụ tính theo món vào gói tính theo kg</td><td>Bị từ chối</td></tr><tr><td>TC04, TC05</td><td>Tính tiền theo kg / theo món</td><td>2,5 kg = 62.500 đ; 3 món = 36.000 đ; 2,5 món bị từ chối</td></tr><tr><td>TC06</td><td>Nhân bản combo, đổi giảm thành 15%</td><td>Bản sao <b>45.050 đ</b>, gói gốc vẫn 47.700 đ</td></tr></table></div><p class="muted">File: <code>catalog-service/src/test/java/com/laundry/catalog/CatalogServiceTest.java</code></p><h2>Tự kiểm tra trước buổi bảo vệ</h2><div class="card"><ul class="check"><li>Mở <code>http://localhost:8761</code> và chỉ ra 8 ứng dụng đã đăng ký.</li><li>Đăng nhập Lễ tân tạo một đơn trước. Sau đó đăng nhập Quản trị → mục Dịch vụ & giá: nhân bản một gói, đổi giá một dịch vụ, giải thích vì sao đơn vừa tạo không đổi giá.</li><li>Nếu bị hỏi “chạy 2 bản catalog-service thì sao”: Gateway chia đều yêu cầu, <b>nhưng</b> dữ liệu đang lưu trong bộ nhớ từng bản nên sẽ lệch nhau – muốn chạy nhiều bản phải dùng chung cơ sở dữ liệu thật.</li><li>Nói được 3 lý do chọn microservice và 2 cái giá phải trả (mục 2 trang Bắt đầu).</li><li>Chỉ trên code: đâu là Component, Leaf, Composite; Strategy, Context; Prototype.</li><li>Trình bày các sơ đồ kiến trúc trong báo cáo: Hình 2.1 (tổng thể), Hình 2.2 (quan hệ gọi), Hình 2.3 (thành phần), Hình 2.4 (triển khai), Bảng 2.3 (mẫu kiến trúc) và biểu đồ lớp catalog (Hình 3.7).</li></ul></div>
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>.
+Đoạn code trong tài liệu được trích từ code thật, có lược bớt (chỗ <code>...</code>) và thêm chú thích tiếng Việt màu xanh lá để dễ hiểu.</footer>
+</div></body></html>
