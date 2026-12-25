@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: api-gateway
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # Giao diện (index.html, app.js, style.css): trình duyệt luôn hỏi lại server trước khi dùng bản đã lưu,
+          # nên vừa build lại là thấy ngay bản mới (file không đổi thì server chỉ trả 304, rất nhẹ).
+          no-cache: true
   cloud:
     loadbalancer:
       cache:

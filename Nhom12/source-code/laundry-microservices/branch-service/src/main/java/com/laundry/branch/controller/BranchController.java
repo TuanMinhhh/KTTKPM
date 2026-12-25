@@ -2,8 +2,7 @@ package com.laundry.branch.controller;
 
 import com.laundry.branch.domain.Branch;
 import com.laundry.branch.domain.Material;
-import com.laundry.branch.domain.StockItem;
-import com.laundry.branch.domain.StockMovement;
+import com.laundry.branch.domain.StockVoucher;
 import com.laundry.branch.service.BranchService;
 import com.laundry.branch.service.InventoryService;
 import com.laundry.common.security.CurrentUser;
@@ -18,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** REST API của branch-service: chi nhánh (/api/branches) và kho vật tư (/api/inventory). */
+/** REST API của branch-service: chi nhánh (/api/branches) và kho vật tư và phiếu nhập/xuất kho (/api/inventory). */
 @RestController
 public class BranchController {
     private final BranchService branches;
@@ -33,7 +32,7 @@ public class BranchController {
 
     public record MaterialRequest(String name, String unit) {}
 
-    public record StockRequest(String materialId, int quantity) {}
+    public record VoucherRequest(StockVoucher.Type type, String note, List<InventoryService.LineInput> lines) {}
 
     // ----- Chi nhánh -----
     @GetMapping("/api/branches")
@@ -74,18 +73,23 @@ public class BranchController {
         return inventory.stockOf(actor, branchId);
     }
 
-    @PostMapping("/api/inventory/{branchId}/receive")
-    public StockItem receive(CurrentUser actor, @PathVariable String branchId, @RequestBody StockRequest req) {
-        return inventory.receive(actor, branchId, req.materialId(), req.quantity());
+    // ----- Phiếu nhập/xuất kho: cách duy nhất để thay đổi số tồn -----
+    @PostMapping("/api/inventory/{branchId}/vouchers")
+    @ResponseStatus(HttpStatus.CREATED)
+    public StockVoucher createVoucher(CurrentUser actor, @PathVariable String branchId, @RequestBody VoucherRequest req) {
+        return inventory.createVoucher(actor, branchId, req.type(), req.note(), req.lines());
     }
 
-    @PostMapping("/api/inventory/{branchId}/issue")
-    public StockItem issue(CurrentUser actor, @PathVariable String branchId, @RequestBody StockRequest req) {
-        return inventory.issue(actor, branchId, req.materialId(), req.quantity());
+    /** Lịch sử phiếu, mới nhất trước. Lọc tùy chọn: ?type=IN|OUT&materialId=VT001 */
+    @GetMapping("/api/inventory/{branchId}/vouchers")
+    public List<StockVoucher> vouchers(CurrentUser actor, @PathVariable String branchId,
+                                       @RequestParam(required = false) StockVoucher.Type type,
+                                       @RequestParam(required = false) String materialId) {
+        return inventory.vouchers(actor, branchId, type, materialId);
     }
 
-    @GetMapping("/api/inventory/{branchId}/movements")
-    public List<StockMovement> movements(CurrentUser actor, @PathVariable String branchId) {
-        return inventory.movements(actor, branchId);
+    @GetMapping("/api/inventory/{branchId}/vouchers/{voucherId}")
+    public StockVoucher voucher(CurrentUser actor, @PathVariable String branchId, @PathVariable String voucherId) {
+        return inventory.voucher(actor, branchId, voucherId);
     }
 }

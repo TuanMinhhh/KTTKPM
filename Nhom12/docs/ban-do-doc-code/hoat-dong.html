@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoạt động theo thao tác – Nhóm 13</title><style>
+:root{--bg:#f5f7f9;--card:#fff;--text:#1d2730;--muted:#5d6b78;--line:#dde3e8;--accent:#1b7f74;--accent-soft:#e3f2ef;
+--warn:#a5590f;--warn-soft:#fdf1e3;--life:#3b5ba9;--life-soft:#eaf0fb;--code-bg:#f2f4f6;--code-text:#1d2730;--cmt:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--text:#e4e9ee;--muted:#9aa7b3;
+--line:#2c353e;--accent:#4fc1b2;--accent-soft:#16312e;--warn:#f0a868;--warn-soft:#33261a;--life:#9db7f0;--life-soft:#1c2740;
+--code-bg:#0f1418;--code-text:#d8e0e7;--cmt:#7fd19b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+nav.top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav.top a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+nav.top a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+a{color:var(--accent)}
+header h1{margin:0 0 6px;font-size:28px;line-height:1.25}
+header p{margin:0;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+h2{font-size:21px;margin:40px 0 12px}
+h3{font-size:17px;margin:4px 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.card>p:first-child{margin-top:0}.card>p:last-child{margin-bottom:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.step>div{min-width:0}
+.num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.path{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:14px 0 4px;color:var(--muted)}
+.life{background:var(--life-soft);border-radius:8px;padding:10px 14px;margin:10px 0}
+.life b:first-child{color:var(--life)}
+pre{background:var(--code-bg);color:var(--code-text);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace;margin:8px 0}
+pre .c{color:var(--cmt);font-style:italic}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:1em}
+.ask{background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin-top:12px}
+.ask>b{color:var(--warn)}
+.ask dl{margin:6px 0 0}.ask dt{font-style:italic;margin-top:6px}.ask dd{margin:2px 0 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td code,p code{overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line)}
+ul.check li:last-child{border:0}
+ul.check li::before{content:"";position:absolute;left:2px;top:12px;width:14px;height:14px;border:2px solid var(--accent);border-radius:4px}
+ol.story{margin:0;padding-left:22px}ol.story li{margin:8px 0}
+.flow{font-family:Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;background:var(--code-bg);padding:12px 14px;border-radius:8px}
+.muted{color:var(--muted)}
+.note{border-left:4px solid var(--accent);padding:6px 14px;margin:12px 0;background:var(--accent-soft);border-radius:0 8px 8px 0}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--accent);font-weight:600}details>div{padding:6px 0 0 18px}
+@media (max-width:720px){.step{grid-template-columns:1fr}.num{margin-bottom:-6px}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a href="index.html" class="">1. Bắt đầu ở đây</a><a href="kien-thuc-nen.html" class="">2. Kiến thức nền</a><a href="kien-truc.html" class="">3. Kiến trúc hệ thống</a><a href="hoat-dong.html" class="on">4. Hoạt động theo thao tác</a><a href="tu-dien.html" class="">5. Từ điển</a><a href="1-minh.html" class="">Minh</a><a href="2-anh.html" class="">Đức Anh</a><a href="3-tu.html" class="">Anh Tú</a><a href="4-truong.html" class="">Tất Trường</a></nav>
+<header><h1>Hoạt động theo thao tác – mỗi nút bấm chạy qua đâu</h1><p>Đi theo từng việc người dùng làm trên giao diện: ai làm, bấm ở đâu, yêu cầu đi qua những service nào, quy định nào được kiểm tra, dữ liệu được ghi ở đâu, và đoạn code nào làm việc đó.</p><div class="meta"><span class="tag">Đọc thứ tư</span><span class="tag">35 phút</span><span class="tag">Theo vai trò</span></div></header>
+
+<div class="note"><b>Trang này dành cho ai?</b> Cho người đã biết hệ thống gồm những phần nào (tab <a href="kien-truc.html">3. Kiến trúc hệ thống</a>) và muốn hiểu <b>logic chạy thật</b> khi bấm từng nút.
+Cách đọc hiệu quả nhất: mở giao diện <code>http://localhost:8080</code> bên cạnh, làm theo từng mục và mở file code được nhắc tới.</div>
+
+<h2>0. Bảng tra nhanh</h2>
+<div class="card"><div class="table-wrap"><table>
+<tr><th>Thao tác</th><th>Ai làm</th><th>Ở tab</th><th>Service tham gia</th><th>Mẫu thiết kế</th><th>Ca kiểm thử</th></tr>
+<tr><td><a href="#dang-nhap">Đăng nhập</a></td><td>Mọi nhân viên</td><td>Màn hình đăng nhập</td><td>staff (+ mọi service kiểm tra quyền)</td><td>–</td><td>TC25, TC26, TC35, TC39</td></tr>
+<tr><td><a href="#khach-hang">Thêm khách hàng</a></td><td>Lễ tân</td><td>Khách hàng</td><td>order</td><td>–</td><td>TC27</td></tr>
+<tr><td><a href="#tao-don">Tạo đơn</a></td><td>Lễ tân</td><td>Đơn hàng</td><td>order → catalog, branch, processing → notification</td><td>Builder, Facade</td><td>TC07–TC11, TC36</td></tr>
+<tr><td><a href="#xu-ly">Chuyển trạng thái đơn</a></td><td>Theo từng bước</td><td>Xử lý đơn</td><td>processing → notification</td><td>State, Observer</td><td>TC12–TC16, TC37</td></tr>
+<tr><td><a href="#giao-hang">Phân công &amp; giao tận nhà</a></td><td>Lễ tân, NV giao nhận</td><td>Giao nhận</td><td>processing (→ staff)</td><td>State, Adapter (GPS)</td><td>TC23, TC24</td></tr>
+<tr><td><a href="#thu-tien">Thu tiền</a></td><td>Lễ tân</td><td>Đơn hàng</td><td>order → payment</td><td>Facade, Factory Method, Adapter</td><td>TC18–TC22, TC38</td></tr>
+<tr><td><a href="#bang-gia">Dịch vụ, gói, đổi giá</a></td><td>Admin</td><td>Dịch vụ &amp; giá</td><td>catalog</td><td>Composite, Strategy, Prototype</td><td>TC02–TC06, TC10</td></tr>
+<tr><td><a href="#kho">Phiếu nhập/xuất kho</a></td><td>NV kho, Admin</td><td>Kho</td><td>branch</td><td>Singleton (ngưỡng)</td><td>TC28, TC43, TC44</td></tr>
+<tr><td><a href="#xem">Xem thông báo, báo cáo</a></td><td>Lễ tân, Admin</td><td>Thông báo, Báo cáo</td><td>notification; order → branch, payment</td><td>–</td><td>TC15, TC29, TC30</td></tr>
+<tr><td><a href="#su-co">Mô phỏng sự cố</a></td><td>Admin</td><td>Hệ thống</td><td>payment, notification</td><td>Adapter, Observer, Facade</td><td>TC16, TC17, TC20, TC32, TC33, TC36</td></tr>
+</table></div></div>
+
+<div class="card"><h3>Vai trò nào thấy tab nào</h3>
+<p class="muted">Giao diện chỉ hiện tab mà vai trò có quyền xem (○) hoặc thao tác (●) theo ma trận phân quyền. Ẩn tab chỉ để gọn; <b>service vẫn tự kiểm tra quyền</b> nên gọi API trực tiếp cũng bị chặn.</p>
+<div class="table-wrap"><table>
+<tr><th>Tab</th><th>Lễ tân</th><th>NV xử lý</th><th>NV giao nhận</th><th>NV kho</th><th>Admin</th></tr>
+<tr><td>Đơn hàng</td><td>● (tạo đơn, thu tiền)</td><td>○</td><td>○</td><td>–</td><td>○</td></tr>
+<tr><td>Xử lý đơn</td><td>● bước "Hoàn tất" khi khách tự lấy</td><td>● giặt, ủi, sẵn sàng giao</td><td>● đang giao, hoàn tất (đơn được phân công)</td><td>–</td><td>○</td></tr>
+<tr><td>Giao nhận</td><td>● phân công</td><td>–</td><td>● bắt đầu giao, đã giao</td><td>–</td><td>● phân công</td></tr>
+<tr><td>Khách hàng</td><td>●</td><td>–</td><td>○</td><td>–</td><td>○</td></tr>
+<tr><td>Dịch vụ &amp; giá</td><td>○</td><td>–</td><td>–</td><td>–</td><td>●</td></tr>
+<tr><td>Kho</td><td>–</td><td>–</td><td>–</td><td>●</td><td>●</td></tr>
+<tr><td>Thông báo</td><td>○</td><td>–</td><td>–</td><td>–</td><td>○</td></tr>
+<tr><td>Báo cáo</td><td>–</td><td>–</td><td>–</td><td>–</td><td>○</td></tr>
+<tr><td>Hệ thống</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○ + nút mô phỏng sự cố</td></tr>
+</table></div></div>
+
+<h2 id="dang-nhap">1. Đăng nhập</h2>
+<div class="card">
+<div class="life"><b>Đời thường:</b> nhân viên đưa thẻ cho bảo vệ ở cổng; bảo vệ tra danh sách rồi phát thẻ đeo ghi rõ chức vụ. Đi tới phòng nào, phòng đó nhìn thẻ để quyết định cho làm gì.</div>
+<ol class="story">
+<li>Gõ tên đăng nhập + mật khẩu (hoặc bấm nút đăng nhập nhanh) → giao diện gọi <code>POST /api/auth/login</code>.</li>
+<li>Gateway chuyển sang <b>staff-service</b>; <code>StaffService.login()</code> tìm nhân viên theo tên đăng nhập và so mật khẩu.</li>
+<li>Đúng thì trả về <code>{id, name, role, branchId}</code>. Giao diện lưu vào <code>localStorage</code> (tải lại trang vẫn còn đăng nhập) và dựng các tab theo <code>role</code>.</li>
+<li>Từ đó <b>mọi yêu cầu</b> gửi kèm 3 header <code>X-User-Id</code>, <code>X-User-Role</code>, <code>X-User-Branch</code>. Mỗi service đọc header thành đối tượng <code>CurrentUser</code> rồi gọi <code>AuthorizationService.require(user, module, mức)</code> – tra ma trận trong <code>AccessPolicy</code>.</li>
+</ol>
+<div class="label">Code</div>
+<p class="path">staff-service/.../service/StaffService.java · laundry-common/.../security/AccessPolicy.java, CurrentUserArgumentResolver.java · api-gateway/.../static/app.js (hàm <code>login</code>, <code>api</code>) · TC25 (ma trận), TC26 (sai vai trò bị chặn), TC35, TC39 (chưa đăng nhập → 401)</p>
+<div class="ask"><b>Thầy hay hỏi</b><dl><dt>Header có giả mạo được không?</dt><dd>Có – đây là hạn chế đã ghi trong báo cáo. Thực tế dùng JWT do Gateway kiểm tra, mật khẩu băm (BCrypt), và để các service trong mạng nội bộ.</dd></dl></div>
+</div>
+
+<h2 id="khach-hang">2. Lễ tân thêm khách hàng</h2>
+<div class="card">
+<ol class="story">
+<li>Tab <b>Khách hàng</b> → điền tên, số điện thoại → <code>POST /api/customers</code> → <b>order-service</b> (khách hàng nằm chung service với đơn vì chỉ dùng khi lập đơn).</li>
+<li>Kiểm tra quyền M02 (chỉ lễ tân được thêm), số điện thoại không được trùng với khách đã có.</li>
+<li>Lưu vào bảng <code>customers</code> trong <code>data/order-service.db</code>, cấp mã <code>KH…</code>.</li>
+</ol>
+<p class="path">order-service/.../service/CustomerService.java · TC27</p>
+</div>
+
+<h2 id="tao-don">3. Lễ tân tạo đơn</h2>
+<div class="card">
+<div class="life"><b>Đời thường:</b> khách mang túi đồ đến quầy. Lễ tân cân, ghi phiếu theo bảng giá hôm nay, hỏi khách "lát anh/chị tự qua lấy hay để bên em giao về nhà?", rồi chuyển túi đồ vào xưởng.</div>
+<p>Khách <b>luôn mang đồ đến cửa hàng</b>. Lễ tân chỉ chọn <b>hình thức nhận lại đồ</b>: <b>Khách tự đến cửa hàng lấy</b> hoặc <b>Giao tận nhà</b> (phải nhập địa chỉ giao).</p>
+<div class="flow">Giao diện ──POST /api/orders──► Gateway ──► order-service
+                                              │ 1. kiểm tra quyền M03 (chỉ lễ tân)
+                                              │ 2. OrderBuilder.addLine() ──► catalog-service: báo giá từng dịch vụ (chụp giá – QĐ06)
+                                              │ 3. build(): có khách, chi nhánh, ≥1 dịch vụ; giao tận nhà phải có địa chỉ (QĐ02)
+                                              │ 4. khách có tồn tại; ──► branch-service: chi nhánh còn hoạt động? (QĐ04)
+                                              │ 5. cấp mã DH…, lưu đơn + các dòng đơn (1 giao dịch)
+                                              │ 6. Facade ──► processing-service (API nội bộ): tạo hồ sơ xử lý "Đã tiếp nhận"
+                                              │                 └─ giao tận nhà: tạo thêm hồ sơ giao "Chờ phân công"
+                                              │                 └─ Observer ──► notification-service: SMS "Đã tiếp nhận"
+                                              │ 7. bước 6 lỗi? ──► XÓA đơn vừa lưu rồi báo 503 (bù trừ kiểu Saga)
+                                              ▼
+                                   201 + đơn hàng (giao diện mở luôn chi tiết đơn)</div>
+<div class="label">Vì sao làm theo thứ tự này</div>
+<ul class="check">
+<li><b>Builder</b> gom từng dòng dịch vụ rồi mới tạo đối tượng <code>Order</code> bất biến – không thể có đơn "nửa chừng".</li>
+<li><b>Chụp giá</b> ngay lúc thêm dòng: đơn lưu đơn giá của hôm đó, sau này catalog đổi giá cũng không ảnh hưởng (QĐ06, TC10, TC34).</li>
+<li>Mã đơn chỉ cấp <b>sau khi mọi kiểm tra đã qua</b>, nên đơn bị từ chối vì sai quy định không làm nhảy số.</li>
+<li><b>Facade</b> (<code>OrderProcessFacade</code>) che việc phải gọi nhiều service: controller chỉ gọi một hàm <code>receiveOrder()</code>.</li>
+<li>Đơn nằm ở hai service (order + processing) nên cần <b>bù trừ</b>: processing-service lỗi thì xóa đơn bên order-service để không có đơn mồ côi (TC36).</li>
+</ul>
+<div class="label">Code</div>
+<p class="path">order-service/.../controller/OrderController.java (create) · domain/OrderBuilder.java · service/OrderService.java (create) · facade/OrderProcessFacade.java (receiveOrder) · processing-service/.../service/ProcessingService.java (start)</p>
+<div class="label">Thử</div>
+<p>Đăng nhập <b>Lễ tân</b> → tab Đơn hàng → chọn "Giao tận nhà" để thấy ô địa chỉ hiện ra; bỏ trống địa chỉ rồi bấm Tạo đơn → báo lỗi QĐ02. Vai trò khác không thấy khung tạo đơn.</p>
+</div>
+
+<h2 id="xu-ly">4. Chuyển trạng thái đơn – mỗi bước một vai trò</h2>
+<div class="card">
+<div class="life"><b>Đời thường:</b> túi đồ đi qua từng khâu. Thợ giặt chỉ được đánh dấu "đã giặt", "đã ủi"; người giao hàng chỉ được đánh dấu "đang giao", "đã giao"; lễ tân là người trao đồ cho khách tới lấy tại quầy.</div>
+<div class="table-wrap"><table>
+<tr><th>Từ</th><th>Sang</th><th>Ai được chuyển</th><th>Khi nào có bước này</th></tr>
+<tr><td>Đã tiếp nhận</td><td>Đang giặt</td><td>NV xử lý</td><td>luôn có</td></tr>
+<tr><td>Đang giặt</td><td>Đang ủi/hoàn thiện</td><td>NV xử lý</td><td>đơn có dịch vụ là/ủi</td></tr>
+<tr><td>Đang giặt hoặc Đang ủi</td><td>Sẵn sàng giao</td><td>NV xử lý</td><td>luôn có</td></tr>
+<tr><td>Sẵn sàng giao</td><td>Đang giao</td><td>NV giao nhận <b>được phân công</b></td><td>giao tận nhà</td></tr>
+<tr><td>Đang giao</td><td>Hoàn tất</td><td>NV giao nhận <b>được phân công</b></td><td>giao tận nhà</td></tr>
+<tr><td>Sẵn sàng giao</td><td>Hoàn tất</td><td>Lễ tân (trao đồ tại quầy)</td><td>khách tự đến lấy</td></tr>
+</table></div>
+<div class="flow">Giao diện ──PUT /api/processing/DH005/next──► Gateway ──► processing-service: ProcessingService.advance()
+   1. đọc hồ sơ → hỏi TRẠNG THÁI HIỆN TẠI: "bước tiếp theo là gì, vai trò nào được làm?"   (mẫu State)
+   2. sai vai trò ──► 403 "Bước … do Nhân viên … thực hiện"
+   3. bước giao hàng: người bấm phải là NV được phân công; chưa phân công ──► 400
+   4. đổi trạng thái, thêm 1 dòng lịch sử (ai, lúc nào); bắt đầu giao thì ghi hành trình GPS
+   5. lưu hồ sơ + lịch sử (1 giao dịch)
+   6. phát sự kiện cho các Observer ──► notification-service gửi SMS "Đơn … : Đang giặt."
+      (notification lỗi/tắt: lỗi bị bắt lại, đếm vào failedDeliveries, đơn VẪN đổi trạng thái)</div>
+<div class="label">Mẫu State nằm ở đâu</div>
+<p>Mỗi trạng thái là một lớp trong <code>OrderStates</code> (<code>Received</code>, <code>Washing</code>, <code>Ironing</code>, <code>Ready</code>, <code>Delivering</code>, <code>Completed</code>) và trả lời hai câu: <code>next(ctx)</code> – trạng thái kế tiếp, <code>performer(ctx)</code> – vai trò được chuyển. Ví dụ <code>Ready</code>: đơn giao tận nhà thì sang <code>Delivering</code> và do NV giao nhận làm; khách tự lấy thì sang <code>Completed</code> và do lễ tân làm. Muốn thêm một bước mới chỉ cần thêm một lớp trạng thái – không phải sửa chuỗi if/else ở nhiều nơi.</p>
+<pre><code><span class="c">// processing-service/.../domain/OrderStates.java (rút gọn)</span>
+public static final class Ready implements OrderState {
+    public OrderState next(OrderProcessing ctx) {
+        return ctx.homeDelivery() ? new Delivering() : new Completed();   <span class="c">// giao tận nhà hay khách tự lấy</span>
+    }
+    public Role performer(OrderProcessing ctx) {
+        return ctx.homeDelivery() ? Role.COURIER : Role.RECEPTION;       <span class="c">// ai được bấm bước tiếp theo</span>
+    }
+}</code></pre>
+<div class="label">Giao diện biết hiện nút cho ai bằng cách nào</div>
+<p>API <code>GET /api/processing/{mã đơn}</code> trả sẵn <code>steps</code> (các bước của riêng đơn đó), <code>nextStatus</code>, <code>nextRole</code>, <code>courierId</code>. Giao diện chỉ hiện nút <b>"Chuyển sang: …"</b> khi <code>nextRole</code> trùng vai trò đang đăng nhập (bước giao hàng thì phải đúng người được phân công); người khác thấy dòng "Bước tiếp theo (…) do … thực hiện". Quy tắc chỉ viết <b>một lần ở server</b>. Bộ lọc <b>"Đến lượt tôi"</b> lọc đúng các đơn đó.</p>
+<div class="label">Code</div>
+<p class="path">processing-service/.../domain/OrderState.java, OrderStates.java, OrderProcessing.java · service/ProcessingService.java (advance) · domain/OrderStatusPublisher.java · observer/NotificationListener.java · notification-service/.../service/NotificationService.java</p>
+<div class="ask"><b>Thầy hay hỏi</b><dl>
+<dt>Sao không để mọi nhân viên bấm chuyển trạng thái cho nhanh?</dt><dd>Mỗi khâu có người chịu trách nhiệm; lịch sử ghi rõ ai làm bước nào. Đặt quy tắc trong lớp trạng thái giúp không ai "nhảy cóc" được, kể cả gọi API trực tiếp (TC37).</dd>
+<dt>Trạng thái xử lý và trạng thái thanh toán có dính nhau không?</dt><dd>Không (QĐ07): xử lý nằm ở processing-service, thanh toán ở payment-service. Đơn có thể đã thu tiền khi đang giặt, hoặc hoàn tất rồi mới thu (TC21).</dd></dl></div>
+</div>
+
+<h2 id="giao-hang">5. Giao tận nhà: phân công → bắt đầu giao → đã giao</h2>
+<div class="card">
+<ol class="story">
+<li><b>Lễ tân phân công</b> (tab <b>Giao nhận</b>, ô "Phân công…" ở cuối dòng đơn) → <code>PUT /api/deliveries/{mã}/assign</code>. processing-service hỏi <b>staff-service</b> để chắc người được chọn đúng là nhân viên giao nhận. Có thể phân công ngay sau khi tạo đơn và <b>đổi người</b> cho tới khi bắt đầu giao. Trạng thái giao: <i>Chờ phân công → Đã phân công</i>.</li>
+<li>NV xử lý làm các bước giặt/ủi tới <b>Sẵn sàng giao</b> (mục 4).</li>
+<li><b>NV giao nhận được phân công</b> bấm <b>"Bắt đầu giao"</b> (tab Giao nhận) hoặc "Chuyển sang: Đang giao" (tab Xử lý đơn) – cả hai cùng gọi <code>PUT /api/processing/{mã}/next</code>. Đơn sang <i>Đang giao</i>; hệ thống ghi <b>hành trình GPS mô phỏng</b> từ chi nhánh tới địa chỉ khách (6 điểm), bấm "Bản đồ" để xem.</li>
+<li>Giao xong bấm <b>"Đã giao xong"</b> → đơn <i>Hoàn tất</i>, hồ sơ giao <i>Đã giao</i>. Khách nhận SMS ở mỗi bước.</li>
+</ol>
+<div class="label">Các trường hợp bị chặn</div>
+<ul class="check">
+<li>Chọn người không phải NV giao nhận để phân công → 400 (TC24).</li>
+<li>NV giao bấm khi đơn chưa phân công → 400; NV giao <b>khác</b> bấm → 403 (TC24).</li>
+<li>Đã bắt đầu giao thì không đổi người được nữa (TC24).</li>
+<li>NV xử lý hoặc lễ tân bấm "Đang giao" → 403 (TC37).</li>
+</ul>
+<p class="path">processing-service/.../service/DeliveryService.java (assign, startDelivering) · domain/Delivery.java · integration/SimulatedGpsProvider.java (Adapter cho thiết bị GPS) · TC23, TC24, E2E-04</p>
+</div>
+
+<h2 id="tu-lay">6. Khách tự đến lấy</h2>
+<div class="card"><p>Khi đơn ở <b>Sẵn sàng giao</b>, khách tới quầy: lễ tân mở tab <b>Xử lý đơn</b>, chọn đơn, bấm <b>"Chuyển sang: Hoàn tất"</b>. Đơn loại này không có hồ sơ giao nhận và không qua bước "Đang giao". Nếu khách chưa trả tiền, lễ tân thu ở tab Đơn hàng (mục 7) – trước hay sau khi hoàn tất đều được (QĐ07).</p></div>
+
+<h2 id="thu-tien">7. Thu tiền</h2>
+<div class="card">
+<div class="life"><b>Đời thường:</b> thu ngân không tự nghĩ ra số tiền mà đọc tổng tiền trên phiếu; trả tiền mặt, chuyển khoản hay quẹt thẻ thì mỗi cách có quy trình riêng.</div>
+<div class="flow">Tab Đơn hàng → chọn đơn → bấm "Tiền mặt" / "Chuyển khoản" / "Trực tuyến"
+Giao diện ──POST /api/orders/DH001/payments {method}──► order-service (Facade.pay)
+   1. lấy TỔNG TIỀN ĐÃ CHỤP của đơn (người dùng không tự khai số tiền)
+   2. ──► payment-service (API nội bộ POST /api/payments): kiểm tra quyền M06, đơn chưa thanh toán
+   3. Factory Method: PaymentCreators chọn bộ xử lý theo phương thức
+        CASH → CashPaymentProcessor · BANK_TRANSFER → BankTransferPaymentProcessor (mã CK-…)
+        ONLINE → OnlinePaymentProcessor ──► Adapter ──► cổng thanh toán bên ngoài (giả lập)
+   4. lưu giao dịch (PAID / FAILED) → giao diện báo thành công hoặc thất bại</div>
+<p>Gateway <b>chặn</b> gọi thẳng <code>POST /api/payments</code> từ bên ngoài (TC38) – nhờ vậy không ai tự khai số tiền. Thu tiền không làm thay đổi trạng thái xử lý (QĐ07, TC21). Đơn đã thanh toán mà thu lại → bị từ chối (TC22).</p>
+<p class="path">order-service/.../facade/OrderProcessFacade.java (pay) · payment-service/.../service/PaymentService.java · domain/PaymentCreator.java, PaymentCreators.java · integration/PaymentGatewayAdapter.java, ExternalPayApi.java · api-gateway/.../InternalApiFilter.java · TC18–TC22, TC38</p>
+</div>
+
+<h2 id="bang-gia">8. Admin quản lý dịch vụ, gói và giá</h2>
+<div class="card">
+<div class="table-wrap"><table>
+<tr><th>Thao tác (tab Dịch vụ &amp; giá)</th><th>Chuyện gì xảy ra</th><th>Mẫu / quy định</th></tr>
+<tr><td>Thêm dịch vụ (giặt, sấy, ủi, giặt khô; tính theo kg hoặc theo món)</td><td>Mỗi dịch vụ gắn một cách tính tiền: theo kg hay theo món</td><td><b>Strategy</b> (<code>PerKgPricing</code>, <code>PerItemPricing</code>) – TC04, TC05</td></tr>
+<tr><td>Tạo gói (chọn nhiều dịch vụ + % giảm 0–90)</td><td>Gói được tính giá như một dịch vụ: tổng các thành phần trừ % giảm</td><td><b>Composite</b> (<code>ServiceComponent</code>, <code>BasicService</code>, <code>ServicePackage</code>) – TC02, TC03</td></tr>
+<tr><td>Nhân bản gói</td><td>Tạo gói mới từ gói mẫu, đổi tên và % giảm, gói gốc giữ nguyên</td><td><b>Prototype</b> (<code>ServicePackage.copy()</code>) – TC06</td></tr>
+<tr><td>Đổi đơn giá</td><td>Đơn mới dùng giá mới; đơn cũ vẫn giữ giá đã chụp</td><td><b>QĐ06</b> – TC10, TC34</td></tr>
+</table></div>
+<p class="path">catalog-service/.../service/CatalogService.java · domain/*.java</p>
+</div>
+
+<h2 id="kho">9. Kho: phiếu nhập / phiếu xuất</h2>
+<div class="card">
+<div class="life"><b>Đời thường:</b> thủ kho không được tự sửa con số trên sổ. Mỗi lần nhập hay xuất đều phải có phiếu ghi lý do, người lập, từng mặt hàng; cuối tháng đọc lại các phiếu là biết vì sao tồn kho ra con số đó.</div>
+<ol class="story">
+<li>Đăng nhập <b>Kho</b> → tab <b>Kho</b> → chọn chi nhánh. Bảng tồn kho: Mã, Vật tư, Số lượng, Đơn vị, Ngưỡng, Cảnh báo ("Sắp hết" khi tồn &lt; ngưỡng; ngưỡng mặc định lấy từ <code>SystemConfig</code> – <b>Singleton</b>).</li>
+<li>Khung <b>Lập phiếu kho</b>: chọn Phiếu nhập/Phiếu xuất, ghi lý do, thêm nhiều dòng vật tư → <code>POST /api/inventory/{chi nhánh}/vouchers</code> → <b>branch-service</b>.</li>
+<li>Service kiểm tra <b>hết các dòng trước</b> (số lượng &gt; 0, vật tư tồn tại, không trùng dòng, phiếu xuất không vượt tồn), rồi ghi phiếu + các dòng + số tồn mới <b>trong một giao dịch</b>. Một dòng xuất vượt tồn → <b>cả phiếu bị từ chối</b>, không dòng nào bị trừ (TC43).</li>
+<li>Phiếu được cấp mã <code>PN…</code> (nhập) hoặc <code>PX…</code> (xuất); mỗi dòng lưu <b>tồn sau phiếu</b>. Phiếu đã lập <b>không sửa, không xóa</b> – lập nhầm thì lập phiếu ngược chiều để điều chỉnh.</li>
+<li><b>Lịch sử phiếu</b>: mới nhất trước, lọc theo loại và theo vật tư; nút "Lịch sử" ở mỗi dòng tồn kho lọc nhanh theo vật tư đó; bấm "Xem" để mở chi tiết phiếu (TC44).</li>
+</ol>
+<p class="path">branch-service/.../service/InventoryService.java (createVoucher) · domain/StockVoucher.java · repository/InventoryRepository.java (saveVoucher) · TC28, TC43, TC44, E2E-06</p>
+</div>
+
+<h2 id="xem">10. Xem thông báo và báo cáo</h2>
+<div class="card">
+<ul class="check">
+<li><b>Thông báo</b> (lễ tân, admin): danh sách SMS notification-service đã gửi, kèm kết quả "Đã gửi"/"Chưa gửi được". Nội dung dạng <i>"[Giặt ủi Sạch Sẽ] Đơn DH001 của quý khách: Đang giặt."</i> – tên cửa hàng lấy từ <code>SystemConfig</code>.</li>
+<li><b>Báo cáo</b> (admin): order-service đếm đơn theo chi nhánh, hỏi <b>branch-service</b> lấy tên chi nhánh và hỏi <b>payment-service</b> các khoản đã thu để tính doanh thu; kèm thống kê số lần dùng từng dịch vụ (TC29). Lịch sử đơn của từng khách xem ở tab Khách hàng (TC30).</li>
+</ul>
+<p class="path">notification-service/.../service/NotificationService.java · order-service/.../service/ReportService.java</p>
+</div>
+
+<h2 id="su-co">11. Mô phỏng sự cố – hỏng một phần, phần còn lại vẫn chạy</h2>
+<div class="card">
+<div class="table-wrap"><table>
+<tr><th>Sự cố</th><th>Cách tạo</th><th>Thử gì</th><th>Kết quả đúng</th><th>Nhờ đâu</th></tr>
+<tr><td>Cổng thanh toán từ chối</td><td>Admin → Hệ thống → "Cổng thanh toán từ chối giao dịch online kế tiếp"</td><td>Lễ tân thu tiền một đơn bằng <b>Trực tuyến</b></td><td>Báo thất bại, đơn vẫn chưa thanh toán; bấm lại thì thành công (lỗi chỉ cài 1 lần)</td><td>Adapter cổng thanh toán</td></tr>
+<tr><td>Nhà mạng SMS lỗi</td><td>Admin → "Nhà cung cấp SMS bị lỗi" (tắt bằng "SMS hoạt động lại")</td><td>NV xử lý chuyển trạng thái một đơn</td><td>Đơn vẫn chuyển; tab Thông báo có tin "Chưa gửi được"</td><td>Adapter SMS</td></tr>
+<tr><td>notification-service tắt hẳn</td><td>Đóng cửa sổ service, chờ ~45 giây</td><td>NV xử lý chuyển trạng thái</td><td>Vẫn chuyển được, mất tin nhắn lần đó (TC32)</td><td>Observer bắt lỗi trong <code>publish()</code></td></tr>
+<tr><td>catalog-service tắt</td><td>Đóng cửa sổ, chờ ~45 giây</td><td>Lễ tân tạo đơn</td><td>Báo 503 nêu tên catalog-service; xem đơn, thu tiền vẫn được (TC33)</td><td>Gateway/Feign báo lỗi rõ ràng</td></tr>
+<tr><td>processing-service tắt</td><td>Đóng cửa sổ, chờ ~45 giây</td><td>Lễ tân tạo đơn</td><td>Báo 503, không còn đơn dở dang (TC36)</td><td>Facade bù trừ – xóa đơn vừa lưu</td></tr>
+</table></div>
+<p class="muted">Chờ ~45 giây vì Eureka cần khoảng thời gian đó mới gạch tên service đã tắt khỏi danh bạ. Tab <b>Hệ thống</b> cho thấy service nào đang "Không phản hồi".</p>
+</div>
+
+<div class="card"><p style="margin:0"><b>Đọc tiếp:</b> muốn xem các thành phần và cách chúng nối với nhau, mở <a href="kien-truc.html">3. Kiến trúc hệ thống</a>; muốn đọc code từng phần có chú thích, mở trang của
+<a href="1-minh.html">Minh</a>, <a href="2-anh.html">Đức Anh</a>, <a href="3-tu.html">Anh Tú</a>, <a href="4-truong.html">Tất Trường</a>.</p></div>
+<footer>Nhóm 13 · Kiến trúc và Thiết kế phần mềm · Đường dẫn file tính từ thư mục <code>source-code/laundry-microservices</code>; dấu <code>...</code> thay cho <code>src/main/java/com/laundry/&lt;tên service&gt;</code>.</footer>
+
+</div></body></html>

@@ -40,7 +40,7 @@ public class OrderController {
     public record LineRequest(String serviceId, double quantity) {}
 
     public record CreateOrderRequest(String customerId, String branchId, ReceiveMethod method,
-                                     String pickupAddress, String returnAddress, LocalDateTime appointment,
+                                     String deliveryAddress, LocalDateTime appointment,
                                      String note, List<LineRequest> lines) {}
 
     public record PayRequest(String method) {}
@@ -52,8 +52,7 @@ public class OrderController {
             .customer(req.customerId())
             .branch(req.branchId())
             .method(req.method())
-            .pickupAddress(req.pickupAddress())
-            .returnAddress(req.returnAddress())
+            .deliveryAddress(req.deliveryAddress())
             .appointment(req.appointment())
             .note(req.note());
         if (req.lines() != null) {

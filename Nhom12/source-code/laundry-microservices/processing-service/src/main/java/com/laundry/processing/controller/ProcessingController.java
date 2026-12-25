@@ -1,8 +1,10 @@
 package com.laundry.processing.controller;
 
 import com.laundry.common.security.CurrentUser;
+import com.laundry.common.security.Role;
 import com.laundry.processing.domain.OrderProcessing;
 import com.laundry.processing.domain.StatusChange;
+import com.laundry.processing.domain.StatusCode;
 import com.laundry.processing.service.ProcessingService;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,13 +31,26 @@ public class ProcessingController {
 
     public record HistoryView(String from, String to, String toLabel, String by, LocalDateTime time) {}
 
-    public record ProcessingView(String orderId, String customerId, String branchId, boolean requiresIroning,
-                                 String status, String statusLabel, List<HistoryView> history) {
+    public record StepView(String code, String label) {}
 
-        static ProcessingView of(OrderProcessing p) {
+    /**
+     * Hồ sơ xử lý kèm những gì giao diện cần để hiển thị tiến trình: các bước của đơn (theo State),
+     * bước kế tiếp và vai trò được chuyển sang bước đó, nhân viên giao nhận được phân công (nếu giao tận nhà).
+     */
+    public record ProcessingView(String orderId, String customerId, String branchId, boolean requiresIroning,
+                                 boolean homeDelivery, String status, String statusLabel, List<StepView> steps,
+                                 String nextStatus, String nextStatusLabel, String nextRole, String nextRoleLabel,
+                                 String courierId, List<HistoryView> history) {
+
+        static ProcessingView of(OrderProcessing p, String courierId) {
             List<HistoryView> h = p.history().stream().map(ProcessingView::history).toList();
-            return new ProcessingView(p.orderId(), p.customerId(), p.branchId(), p.requiresIroning(),
-                p.status().name(), p.status().label(), h);
+            List<StepView> steps = p.plannedSteps().stream().map(c -> new StepView(c.name(), c.label())).toList();
+            StatusCode next = p.nextStatus().orElse(null);
+            Role role = p.nextPerformer();
+            return new ProcessingView(p.orderId(), p.customerId(), p.branchId(), p.requiresIroning(), p.homeDelivery(),
+                p.status().name(), p.status().label(), steps,
+                next == null ? null : next.name(), next == null ? null : next.label(),
+                role == null ? null : role.name(), role == null ? null : role.label(), courierId, h);
         }
 
         private static HistoryView history(StatusChange c) {
@@ -44,27 +59,31 @@ public class ProcessingController {
         }
     }
 
+    private ProcessingView view(OrderProcessing p) {
+        return ProcessingView.of(p, processing.courierOf(p.orderId()));
+    }
+
     /** API nội bộ: order-service gọi ngay sau khi tạo đơn (Gateway chặn khi gọi từ bên ngoài). */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProcessingView start(CurrentUser actor, @RequestBody ProcessingService.StartRequest req) {
-        return ProcessingView.of(processing.start(actor, req));
+        return view(processing.start(actor, req));
     }
 
     @GetMapping
     public List<ProcessingView> all(CurrentUser actor) {
-        return processing.all(actor).stream().map(ProcessingView::of).toList();
+        return processing.all(actor).stream().map(this::view).toList();
     }
 
     @GetMapping("/{orderId}")
     public ProcessingView get(CurrentUser actor, @PathVariable String orderId) {
-        return ProcessingView.of(processing.find(actor, orderId));
+        return view(processing.find(actor, orderId));
     }
 
     @PutMapping("/{orderId}/next")
     public ProcessingView advance(CurrentUser actor, @PathVariable String orderId) {
         processing.advance(actor, orderId);
-        return ProcessingView.of(processing.find(orderId));
+        return view(processing.find(orderId));
     }
 
     /** Số lần gửi thông báo thất bại (ví dụ khi notification-service tắt) – dùng để minh họa cô lập lỗi. */

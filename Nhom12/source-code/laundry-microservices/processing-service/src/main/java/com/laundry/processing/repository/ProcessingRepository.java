@@ -28,7 +28,8 @@ public class ProcessingRepository {
                 customer_phone   TEXT NOT NULL,
                 branch_id        TEXT NOT NULL,
                 requires_ironing INTEGER NOT NULL,
-                status           TEXT NOT NULL       -- RECEIVED / WASHING / IRONING / READY / COMPLETED
+                home_delivery    INTEGER NOT NULL,   -- 1 = giao tận nhà, 0 = khách tự đến lấy
+                status           TEXT NOT NULL       -- RECEIVED / WASHING / IRONING / READY / DELIVERING / COMPLETED
             )""");
         db.jdbc().execute("""
             CREATE TABLE IF NOT EXISTS status_changes (
@@ -46,10 +47,11 @@ public class ProcessingRepository {
     public OrderProcessing save(OrderProcessing p) {
         db.inTransaction(() -> {
             db.jdbc().update("""
-                INSERT INTO processings (order_id, customer_id, customer_phone, branch_id, requires_ironing, status)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO processings (order_id, customer_id, customer_phone, branch_id, requires_ironing, home_delivery, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (order_id) DO UPDATE SET status = excluded.status""",
-                p.orderId(), p.customerId(), p.customerPhone(), p.branchId(), p.requiresIroning() ? 1 : 0, p.status().name());
+                p.orderId(), p.customerId(), p.customerPhone(), p.branchId(), p.requiresIroning() ? 1 : 0,
+                p.homeDelivery() ? 1 : 0, p.status().name());
             db.jdbc().update("DELETE FROM status_changes WHERE order_id = ?", p.orderId());
             int seq = 0;
             for (StatusChange c : p.history()) {
@@ -78,6 +80,7 @@ public class ProcessingRepository {
                 StatusCode.valueOf(h.getString("to_status")), h.getString("by_employee"), Db.time(h.getString("time"))),
             orderId);
         return OrderProcessing.restore(orderId, rs.getString("customer_id"), rs.getString("customer_phone"),
-            rs.getString("branch_id"), rs.getInt("requires_ironing") == 1, StatusCode.valueOf(rs.getString("status")), history);
+            rs.getString("branch_id"), rs.getInt("requires_ironing") == 1, rs.getInt("home_delivery") == 1,
+            StatusCode.valueOf(rs.getString("status")), history);
     }
 }

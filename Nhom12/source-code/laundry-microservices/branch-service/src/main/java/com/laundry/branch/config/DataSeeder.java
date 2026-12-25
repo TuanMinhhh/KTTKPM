@@ -1,14 +1,17 @@
 package com.laundry.branch.config;
 
 import com.laundry.branch.domain.Material;
+import com.laundry.branch.domain.StockVoucher;
 import com.laundry.branch.repository.BranchRepository;
 import com.laundry.branch.service.BranchService;
 import com.laundry.branch.service.InventoryService;
+import com.laundry.branch.service.InventoryService.LineInput;
 import com.laundry.common.security.CurrentUser;
+import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-/** Dữ liệu mẫu: 2 chi nhánh (CN001, CN002) và 5 loại vật tư. */
+/** Dữ liệu mẫu: 2 chi nhánh (CN001, CN002), 5 loại vật tư và 3 phiếu nhập/xuất kho. */
 @Component
 public class DataSeeder implements CommandLineRunner {
     private final BranchService branches;
@@ -36,12 +39,14 @@ public class DataSeeder implements CommandLineRunner {
         Material bag = inventory.addMaterial(admin, "Túi đựng đồ", "cái");
         Material hanger = inventory.addMaterial(admin, "Móc treo", "cái");
 
-        inventory.receive(admin, b1, detergent.id(), 40);
-        inventory.receive(admin, b1, powder.id(), 25);
-        inventory.receive(admin, b1, softener.id(), 8);
-        inventory.receive(admin, b1, bag.id(), 200);
-        inventory.receive(admin, b1, hanger.id(), 150);
-        inventory.receive(admin, b2, detergent.id(), 15);
-        inventory.receive(admin, b2, powder.id(), 5);
+        // Tồn kho được tạo qua phiếu nhập/xuất như nghiệp vụ thật, để tab Kho có sẵn lịch sử phiếu.
+        // Tồn cuối: CN001 nước giặt 40, bột giặt 25, nước xả 8 (dưới ngưỡng), túi 200, móc 150; CN002 nước giặt 15, bột giặt 5 (dưới ngưỡng).
+        inventory.createVoucher(admin, b1, StockVoucher.Type.IN, "Tồn đầu kỳ", List.of(
+            new LineInput(detergent.id(), 50), new LineInput(powder.id(), 25), new LineInput(softener.id(), 8),
+            new LineInput(bag.id(), 200), new LineInput(hanger.id(), 150)));
+        inventory.createVoucher(admin, b1, StockVoucher.Type.OUT, "Xuất dùng cho ca sáng", List.of(
+            new LineInput(detergent.id(), 10)));
+        inventory.createVoucher(admin, b2, StockVoucher.Type.IN, "Tồn đầu kỳ", List.of(
+            new LineInput(detergent.id(), 15), new LineInput(powder.id(), 5)));
     }
 }

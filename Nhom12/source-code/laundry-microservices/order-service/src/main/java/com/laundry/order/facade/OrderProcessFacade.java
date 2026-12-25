@@ -30,7 +30,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderProcessFacade {
     private static final Set<String> METHODS = Set.of("CASH", "BANK_TRANSFER", "ONLINE");
-    private static final Set<String> STATUSES = Set.of("RECEIVED", "WASHING", "IRONING", "READY", "COMPLETED");
+    private static final Set<String> STATUSES = Set.of("RECEIVED", "WASHING", "IRONING", "READY", "DELIVERING", "COMPLETED");
 
     private final OrderService orders;
     private final CustomerService customers;
@@ -51,7 +51,7 @@ public class OrderProcessFacade {
 
     /**
      * Tiếp nhận đơn: tạo đơn rồi yêu cầu processing-service khởi tạo hồ sơ xử lý
-     * (kéo theo thông báo cho khách và hồ sơ giao nhận nếu lấy đồ tận nơi).
+     * (kéo theo thông báo cho khách và hồ sơ giao nhận nếu giao tận nhà).
      * Đơn được ghi ở hai service nên cần BÙ TRỪ: nếu processing-service lỗi thì hủy đơn vừa tạo
      * (dạng đơn giản của mẫu Saga điều phối tập trung).
      */
@@ -60,7 +60,7 @@ public class OrderProcessFacade {
         Customer c = customers.get(order.customerId());
         try {
             processing.start(new ProcessingClient.StartRequest(order.id(), c.id(), c.phone(), order.branchId(),
-                order.requiresIroning(), order.method().name(), order.pickupAddress(), order.returnAddress()));
+                order.requiresIroning(), order.homeDelivery(), order.deliveryAddress()));
         } catch (RuntimeException e) {
             orders.discard(order.id());
             throw e;
@@ -131,7 +131,7 @@ public class OrderProcessFacade {
         }
         if (status != null && !status.isBlank()) {
             if (!STATUSES.contains(status)) {
-                throw new BusinessException("Trạng thái không hợp lệ (RECEIVED, WASHING, IRONING, READY hoặc COMPLETED).");
+                throw new BusinessException("Trạng thái không hợp lệ (RECEIVED, WASHING, IRONING, READY, DELIVERING hoặc COMPLETED).");
             }
             Set<String> matched = processing.all().stream()
                 .filter(p -> status.equals(p.status()))

@@ -30,12 +30,11 @@ public class OrderRepository {
                 customer_id     TEXT NOT NULL REFERENCES customers(id),
                 branch_id       TEXT NOT NULL,      -- mã chi nhánh của branch-service (không có khóa ngoại sang CSDL khác)
                 receptionist_id TEXT,
-                method          TEXT NOT NULL,      -- AT_STORE / HOME_PICKUP (QĐ01)
+                method          TEXT NOT NULL,      -- AT_STORE (khách tự lấy) / HOME_DELIVERY (giao tận nhà) – QĐ01
                 total           INTEGER NOT NULL,
                 note            TEXT,
                 appointment     TEXT,
-                pickup_address  TEXT,
-                return_address  TEXT,
+                delivery_address TEXT,              -- chỉ có khi giao tận nhà (QĐ02)
                 created_at      TEXT NOT NULL
             )""");
         db.jdbc().execute("""
@@ -59,10 +58,10 @@ public class OrderRepository {
         db.inTransaction(() -> {
             db.jdbc().update("""
                 INSERT OR REPLACE INTO orders (id, customer_id, branch_id, receptionist_id, method, total, note,
-                    appointment, pickup_address, return_address, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    appointment, delivery_address, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 o.id(), o.customerId(), o.branchId(), o.receptionistId(), o.method().name(), o.total(), o.note(),
-                Db.time(o.appointment()), o.pickupAddress(), o.returnAddress(), Db.time(o.createdAt()));
+                Db.time(o.appointment()), o.deliveryAddress(), Db.time(o.createdAt()));
             db.jdbc().update("DELETE FROM order_lines WHERE order_id = ?", o.id());
             int no = 0;
             for (OrderLine l : o.lines()) {
@@ -98,7 +97,7 @@ public class OrderRepository {
             id);
         return new Order(id, rs.getString("customer_id"), rs.getString("branch_id"), rs.getString("receptionist_id"),
             ReceiveMethod.valueOf(rs.getString("method")), List.copyOf(lines), rs.getLong("total"), rs.getString("note"),
-            Db.time(rs.getString("appointment")), rs.getString("pickup_address"), rs.getString("return_address"),
+            Db.time(rs.getString("appointment")), rs.getString("delivery_address"),
             Db.time(rs.getString("created_at")));
     }
 }

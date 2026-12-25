@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @FeignClient(name = "processing-service")
 public interface ProcessingClient {
 
-    /** Khởi tạo hồ sơ xử lý (và hồ sơ giao nhận nếu lấy đồ tận nơi) ngay sau khi tạo đơn. */
+    /** Khởi tạo hồ sơ xử lý (và hồ sơ giao nhận nếu giao tận nhà) ngay sau khi tạo đơn. */
     @PostMapping("/api/processing")
     Processing start(@RequestBody StartRequest request);
 
@@ -23,7 +23,7 @@ public interface ProcessingClient {
     List<Processing> all();
 
     record StartRequest(String orderId, String customerId, String customerPhone, String branchId,
-                        boolean requiresIroning, String receiveMethod, String pickupAddress, String returnAddress) {}
+                        boolean requiresIroning, boolean homeDelivery, String deliveryAddress) {}
 
     record Processing(String orderId, String status, String statusLabel) {}
 }

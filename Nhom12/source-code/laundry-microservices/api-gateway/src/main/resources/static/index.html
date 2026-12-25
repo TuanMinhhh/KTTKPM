@@ -44,32 +44,31 @@
     <main>
         <!-- Đơn hàng -->
         <div class="page" data-page="orders">
-            <div class="grid-2">
-                <div class="card">
+            <div class="grid-2" id="orders-top">
+                <div class="card" id="order-create-card">
                     <h2>Tạo đơn hàng</h2>
                     <form id="order-form">
                         <label>Khách hàng <select id="o-customer"></select></label>
                         <label>Chi nhánh <select id="o-branch"></select></label>
-                        <label>Hình thức nhận
+                        <label>Hình thức nhận đồ
                             <select id="o-method">
-                                <option value="AT_STORE">Khách mang đồ đến cửa hàng</option>
-                                <option value="HOME_PICKUP">Nhân viên đến lấy đồ tận nơi</option>
+                                <option value="AT_STORE">Khách tự đến cửa hàng lấy</option>
+                                <option value="HOME_DELIVERY">Giao tận nhà</option>
                             </select>
                         </label>
                         <div id="o-addresses" hidden>
-                            <label>Địa chỉ lấy đồ <input id="o-pickup"></label>
-                            <label>Địa chỉ trả đồ <input id="o-return"></label>
+                            <label>Địa chỉ giao đồ <input id="o-address"></label>
                         </div>
                         <label>Ghi chú <input id="o-note"></label>
                         <h3>Dịch vụ</h3>
                         <div id="o-lines"></div>
                         <button type="button" id="o-add-line">+ Thêm dịch vụ</button>
-                        <p>Tạm tính: <strong id="o-estimate">0 đ</strong> <span class="muted small">(giá chính thức do catalog-service báo khi tạo đơn)</span></p>
+                        <p>Tạm tính: <strong id="o-estimate">0 đ</strong></p>
                         <button type="submit" class="primary">Tạo đơn</button>
                     </form>
                 </div>
                 <div class="card">
-                    <h2>Chi tiết đơn <span class="muted small">(order-service gộp dữ liệu từ processing + payment – Facade)</span></h2>
+                    <h2>Chi tiết đơn</h2>
                     <div id="order-detail" class="muted">Chọn một đơn trong danh sách bên dưới.</div>
                 </div>
             </div>
@@ -84,6 +83,7 @@
                             <option value="WASHING">Đang giặt</option>
                             <option value="IRONING">Đang ủi/hoàn thiện</option>
                             <option value="READY">Sẵn sàng giao</option>
+                            <option value="DELIVERING">Đang giao</option>
                             <option value="COMPLETED">Hoàn tất</option>
                         </select>
                     </label>
@@ -94,9 +94,16 @@
 
         <!-- Xử lý đơn -->
         <div class="page" data-page="processing">
-            <div class="card">
-                <h2>Xử lý đơn <span class="muted small">(processing-service – mẫu State)</span> <button class="link" data-reload="processing">Tải lại</button></h2>
-                <table id="processing-table"></table>
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Đơn cần xử lý <button class="link" data-reload="processing">Tải lại</button></h2>
+                    <label class="inline">Trạng thái <select id="pf-status"></select></label>
+                    <table id="processing-table"></table>
+                </div>
+                <div class="card">
+                    <h2>Chi tiết xử lý</h2>
+                    <div id="processing-detail" class="muted">Chọn một đơn trong danh sách để xem thông tin và chuyển trạng thái.</div>
+                </div>
             </div>
         </div>
 
@@ -104,7 +111,7 @@
         <div class="page" data-page="deliveries">
             <div class="grid-2">
                 <div class="card">
-                    <h2>Giao nhận tận nơi <button class="link" data-reload="deliveries">Tải lại</button></h2>
+                    <h2>Giao tận nhà <button class="link" data-reload="deliveries">Tải lại</button></h2>
                     <table id="deliveries-table"></table>
                 </div>
                 <div class="card">
@@ -139,7 +146,7 @@
         <div class="page" data-page="catalog">
             <div class="grid-2">
                 <div class="card">
-                    <h2>Dịch vụ và gói <span class="muted small">(catalog-service – Composite, Strategy, Prototype)</span></h2>
+                    <h2>Dịch vụ và gói</h2>
                     <table id="catalog-table"></table>
                 </div>
                 <div class="card admin-only">
@@ -156,7 +163,7 @@
                         <label>Đơn giá (đ) <input id="s-price" type="number" min="1000" max="10000000" step="1000" required></label>
                         <button type="submit" class="primary">Thêm</button>
                     </form>
-                    <h2>Tạo gói dịch vụ (Composite)</h2>
+                    <h2>Tạo gói dịch vụ</h2>
                     <form id="package-form">
                         <label>Tên gói <input id="p-name" required></label>
                         <label>Giảm giá (%) <input id="p-discount" type="number" min="0" max="90" value="10"></label>
@@ -170,16 +177,53 @@
         <!-- Kho -->
         <div class="page" data-page="inventory">
             <div class="card">
-                <h2>Kho vật tư <span class="muted small">(branch-service)</span></h2>
+                <h2>Tồn kho <button class="link" data-reload="inventory">Tải lại</button></h2>
                 <label class="inline">Chi nhánh <select id="inv-branch"></select></label>
                 <table id="inventory-table"></table>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Lập phiếu kho</h2>
+                    <form id="voucher-form">
+                        <label>Loại phiếu
+                            <select id="v-type">
+                                <option value="IN">Phiếu nhập kho</option>
+                                <option value="OUT">Phiếu xuất kho</option>
+                            </select>
+                        </label>
+                        <label>Lý do <input id="v-note" maxlength="200" placeholder="Ví dụ: Nhập từ nhà cung cấp, Xuất dùng cho ca sáng"></label>
+                        <h3>Vật tư</h3>
+                        <div id="v-lines"></div>
+                        <button type="button" id="v-add-line">+ Thêm vật tư</button>
+                        <p class="muted small">Phiếu được ghi trọn vẹn: một dòng xuất vượt tồn thì cả phiếu bị từ chối. Phiếu đã lập không sửa, không xóa – lập nhầm thì lập phiếu ngược lại để điều chỉnh.</p>
+                        <button type="submit" class="primary">Lập phiếu</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>Chi tiết phiếu</h2>
+                    <div id="voucher-detail" class="muted">Chọn một phiếu trong lịch sử bên dưới.</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Lịch sử phiếu kho <button class="link" data-reload="inventory">Tải lại</button></h2>
+                <div class="actions">
+                    <label class="inline">Loại phiếu
+                        <select id="vf-type">
+                            <option value="">Tất cả</option>
+                            <option value="IN">Phiếu nhập</option>
+                            <option value="OUT">Phiếu xuất</option>
+                        </select>
+                    </label>
+                    <label class="inline">Vật tư <select id="vf-material"></select></label>
+                </div>
+                <table id="voucher-table"></table>
             </div>
         </div>
 
         <!-- Thông báo -->
         <div class="page" data-page="notifications">
             <div class="card">
-                <h2>Thông báo đã gửi cho khách <span class="muted small">(notification-service – Adapter SMS)</span> <button class="link" data-reload="notifications">Tải lại</button></h2>
+                <h2>Thông báo đã gửi cho khách <button class="link" data-reload="notifications">Tải lại</button></h2>
                 <table id="notifications-table"></table>
             </div>
         </div>

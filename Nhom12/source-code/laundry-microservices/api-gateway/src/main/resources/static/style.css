@@ -54,6 +54,7 @@ main { padding: 16px; max-width: 1400px; margin: 0 auto; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .grid-2 > .card { margin-bottom: 0; }
+.grid-2.single { grid-template-columns: 1fr; }
 .grid-2 + .card { margin-top: 16px; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -63,6 +64,11 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 td.num, th.num { text-align: right; }
 tr.clickable { cursor: pointer; }
 tr.clickable:hover { background: var(--bg); }
+tr.selected, tr.selected:hover { background: var(--bg); box-shadow: inset 3px 0 0 var(--primary); }
+.steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.steps li { flex: 1 1 0; min-width: 90px; padding: 6px 8px; font-size: 12px; text-align: center; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+.steps li.done { color: var(--ok); border-color: var(--ok); }
+.steps li.current { color: var(--primary-text); background: var(--primary); border-color: var(--primary); font-weight: 600; }
 
 .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); }
 .badge.ok { color: var(--ok); border-color: var(--ok); }

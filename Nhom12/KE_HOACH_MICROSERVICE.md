@@ -40,7 +40,7 @@
 báo cáo chỉ đọc đơn + thanh toán → đặt ở order-service. Phụ thuộc giữa các service **không có vòng**.
 
 **Luồng chính (Facade ở order-service điều phối):**
-- Tạo đơn: UI → Gateway → order-service → catalog (lấy giá, QĐ06) + branch (chi nhánh hoạt động, QĐ04) → lưu đơn → processing-service khởi tạo hồ sơ (+ giao nhận nếu lấy tận nơi) → Observer → notification-service gửi SMS.
+- Tạo đơn: UI → Gateway → order-service → catalog (lấy giá, QĐ06) + branch (chi nhánh hoạt động, QĐ04) → lưu đơn → processing-service khởi tạo hồ sơ (+ giao nhận nếu giao tận nhà) → Observer → notification-service gửi SMS.
 - Chuyển trạng thái: UI → Gateway → processing-service (State) → Observer → notification-service.
 - Thanh toán: UI → Gateway → order-service (Facade lấy tổng tiền) → payment-service (Factory Method + Adapter).
 - Chi tiết đơn / báo cáo: order-service gộp dữ liệu từ processing + payment.

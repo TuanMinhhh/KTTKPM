@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const state = { user: null, services: [], customers: [], branches: [], staff: [], map: null, mapLayer: null };
+const state = { user: null, services: [], customers: [], branches: [], staff: [], stock: [], processing: [], orderById: {}, selectedProcessing: null, map: null, mapLayer: null };
 
 const ROLE_LABEL = {
     RECEPTION: 'Nhân viên tiếp nhận', PROCESSOR: 'Nhân viên xử lý', COURIER: 'Nhân viên giao nhận',
@@ -90,7 +90,7 @@ function table(el, headers, rows) {
 }
 
 function statusBadge(status, label) {
-    const cls = { COMPLETED: 'ok', READY: 'ok', DELIVERED: 'ok', PAID: 'ok', FAILED: 'err', PENDING: 'warn', UNPAID: 'warn' }[status] || '';
+    const cls = { COMPLETED: 'ok', READY: 'ok', DELIVERED: 'ok', DELIVERING: 'warn', PAID: 'ok', FAILED: 'err', PENDING: 'warn', UNPAID: 'warn' }[status] || '';
     return `<span class="badge ${cls}">${esc(label || status)}</span>`;
 }
 
@@ -110,9 +110,12 @@ function logout() {
     state.staff = [];
     state.branches = [];
     state.customers = [];
+    state.stock = [];
+    resetProcessingDetail();
+    $('#order-detail').className = 'muted';
     $('#order-detail').innerHTML = 'Chọn một đơn trong danh sách bên dưới.';
     $('#customer-history').innerHTML = '';
-    $('#inv-branch').innerHTML = '';
+    resetInventoryPage();
     $('#o-lines').innerHTML = '';
     try { localStorage.removeItem('laundryUser'); } catch (e) { /* bỏ qua */ }
     $('#app').hidden = true;
@@ -125,6 +128,9 @@ function startApp() {
     $('#user-info').textContent = `${state.user.name} – ${ROLE_LABEL[state.user.role]}`;
     document.querySelectorAll('.admin-only').forEach((el) => { el.hidden = !can('ADMIN'); });
     $('#customer-form').querySelector('button[type=submit]').disabled = !can('RECEPTION');
+    // Chỉ NV tiếp nhận được tạo đơn (M03 ●); vai trò khác chỉ thấy danh sách và chi tiết đơn
+    $('#order-create-card').hidden = !can('RECEPTION');
+    $('#orders-top').classList.toggle('single', !can('RECEPTION'));
     const tabs = TABS.filter((t) => t.roles.includes(state.user.role));
     $('#tabs').innerHTML = tabs.map((t) => `<button data-tab="${t.id}">${t.label}</button>`).join('');
     showTab(tabs[0].id);
@@ -143,14 +149,16 @@ function showTab(id) {
 
 // ---------- Dữ liệu dùng chung ----------
 async function loadReference() {
-    const [services, customers, branches] = await Promise.all([
+    const [services, customers, branches, staff] = await Promise.all([
         api('GET', '/api/catalog/services').catch(() => []),
         canViewCustomers() ? api('GET', '/api/customers').catch(() => []) : Promise.resolve([]),
-        api('GET', '/api/branches').catch(() => [])
+        api('GET', '/api/branches').catch(() => []),
+        api('GET', '/api/staff').catch(() => [])
     ]);
     state.services = services;
     state.customers = customers;
     state.branches = branches;
+    state.staff = staff;
 }
 
 const customerName = (id) => (state.customers.find((c) => c.id === id) || {}).name || id;
@@ -208,7 +216,7 @@ async function submitOrder(ev) {
     }));
     const body = {
         customerId: $('#o-customer').value, branchId: $('#o-branch').value, method: $('#o-method').value,
-        pickupAddress: $('#o-pickup').value, returnAddress: $('#o-return').value, note: $('#o-note').value, lines
+        deliveryAddress: $('#o-address').value, note: $('#o-note').value, lines
     };
     const order = await run(() => api('POST', '/api/orders', body));
     if (order) {
@@ -227,7 +235,7 @@ async function loadOrders() {
     table($('#orders-table'), ['Mã đơn', 'Khách hàng', 'Chi nhánh', 'Hình thức', { label: 'Tổng tiền', num: true }, 'Tạo lúc'],
         orders.slice().reverse().map((o) => `<tr class="clickable" data-order="${esc(o.id)}">
             <td>${esc(o.id)}</td><td>${esc(customerName(o.customerId))}</td><td>${esc(o.branchId)}</td>
-            <td>${o.method === 'HOME_PICKUP' ? 'Lấy tận nơi' : 'Tại cửa hàng'}</td>
+            <td>${o.method === 'HOME_DELIVERY' ? 'Giao tận nhà' : 'Khách tự lấy'}</td>
             <td class="num">${money(o.total)}</td><td>${time(o.createdAt)}</td></tr>`));
     document.querySelectorAll('#orders-table tr[data-order]').forEach((tr) => { tr.onclick = () => showOrderDetail(tr.dataset.order); });
 }
@@ -236,6 +244,7 @@ async function showOrderDetail(orderId) {
     const s = await run(() => api('GET', `/api/orders/${orderId}/summary`));
     if (!s) return;
     const paid = s.paymentCode === 'PAID';
+    $('#order-detail').classList.remove('muted');
     $('#order-detail').innerHTML = `
         <div class="detail-grid">
             <span class="muted">Mã đơn</span><b>${esc(s.orderId)}</b>
@@ -261,41 +270,161 @@ async function showOrderDetail(orderId) {
 }
 
 // ---------- Xử lý đơn ----------
+const UNIT_LABEL = { KG: 'kg', ITEM: 'cái' };
+const TYPE_LABEL = { WASH: 'Giặt', DRY: 'Sấy', IRON: 'Ủi', DRY_CLEAN: 'Giặt khô' };
+// Các trạng thái xử lý (dùng cho bộ lọc). Các bước của từng đơn và ai được chuyển bước do processing-service (mẫu State) trả về.
+const STATUS_LIST = [['RECEIVED', 'Đã tiếp nhận'], ['WASHING', 'Đang giặt'], ['IRONING', 'Đang ủi/hoàn thiện'],
+    ['READY', 'Sẵn sàng giao'], ['DELIVERING', 'Đang giao'], ['COMPLETED', 'Hoàn tất']];
+/** Người đang đăng nhập có được chuyển đơn sang bước kế tiếp không (bước giao tận nhà: phải đúng NV được phân công). */
+const myTurn = (p) => !!p.nextRole && state.user.role === p.nextRole && (p.nextRole !== 'COURIER' || p.courierId === state.user.id);
+const PROCESSING_HINT = 'Chọn một đơn trong danh sách để xem thông tin và chuyển trạng thái.';
+const qtyText = (q, unit) => `${Number(q).toLocaleString('vi-VN')} ${UNIT_LABEL[unit] || esc(unit)}`;
+
+/** Tổng số lượng các dòng thuộc loại dịch vụ `types`, gộp theo đơn vị: "5 kg", "5 kg + 2 cái" hoặc "–". */
+function sumByType(order, types) {
+    if (!order) return '<span class="muted">?</span>';
+    const byUnit = {};
+    order.lines.filter((l) => (l.types || []).some((t) => types.includes(t)))
+        .forEach((l) => { byUnit[l.unit] = (byUnit[l.unit] || 0) + l.quantity; });
+    const parts = Object.entries(byUnit).map(([u, q]) => qtyText(q, u));
+    return parts.length ? parts.join(' + ') : '<span class="muted">–</span>';
+}
+
 async function loadProcessing() {
     await loadReference();
-    const list = await run(() => api('GET', '/api/processing')) || [];
-    table($('#processing-table'), ['Mã đơn', 'Khách hàng', 'Có ủi', 'Trạng thái', 'Lịch sử', ''],
-        list.slice().reverse().map((p) => `<tr>
-            <td>${esc(p.orderId)}</td><td>${esc(customerName(p.customerId))}</td><td>${p.requiresIroning ? 'Có' : 'Không'}</td>
-            <td>${statusBadge(p.status, p.statusLabel)}</td>
-            <td class="small muted">${p.history.map((h) => esc(h.toLabel)).join(' → ')}</td>
-            <td>${can('PROCESSOR') && p.status !== 'COMPLETED' ? `<button data-next="${esc(p.orderId)}">Chuyển trạng thái</button>` : ''}</td></tr>`));
-    document.querySelectorAll('[data-next]').forEach((b) => {
-        b.onclick = async () => {
-            const r = await run(() => api('PUT', `/api/processing/${b.dataset.next}/next`));
-            if (r) toast(`Đơn ${r.orderId}: ${r.statusLabel}`);
-            loadProcessing();
-        };
-    });
+    const [list, orders] = await Promise.all([
+        run(() => api('GET', '/api/processing')),
+        api('GET', '/api/orders').catch(() => [])
+    ]);
+    state.processing = (list || []).slice().reverse();
+    state.orderById = Object.fromEntries((orders || []).map((o) => [o.id, o]));
+    // NV xử lý không được xem danh sách khách hàng (M02) nhưng được xem tóm tắt đơn, trong đó có tên khách
+    const names = {};
+    if (!canViewCustomers()) {
+        await Promise.all(state.processing.map(async (p) => {
+            const s = await api('GET', `/api/orders/${encodeURIComponent(p.orderId)}/summary`).catch(() => null);
+            if (s) names[p.orderId] = s.customerName;
+        }));
+    }
+    renderProcessingFilter();
+    const filter = $('#pf-status').value;
+    const shown = state.processing.filter(PROCESSING_FILTERS()[filter] || ((p) => p.status === filter));
+    table($('#processing-table'), ['Mã đơn', 'Khách hàng', 'Giặt', 'Ủi', 'Trạng thái', 'Cập nhật'],
+        shown.map((p) => {
+            const order = state.orderById[p.orderId];
+            const last = p.history[p.history.length - 1];
+            return `<tr class="clickable${p.orderId === state.selectedProcessing ? ' selected' : ''}" data-proc="${esc(p.orderId)}">
+                <td>${esc(p.orderId)}</td><td>${esc(names[p.orderId] || customerName(p.customerId))}</td>
+                <td>${sumByType(order, ['WASH', 'DRY_CLEAN'])}</td><td>${sumByType(order, ['IRON'])}</td>
+                <td>${statusBadge(p.status, p.statusLabel)}</td><td class="small">${last ? time(last.time) : ''}</td></tr>`;
+        }));
+    document.querySelectorAll('#processing-table tr[data-proc]').forEach((tr) => { tr.onclick = () => showProcessing(tr.dataset.proc); });
+    if (state.processing.some((p) => p.orderId === state.selectedProcessing)) showProcessing(state.selectedProcessing);
+    else resetProcessingDetail();
+}
+
+/** Bộ lọc trạng thái kèm số đơn của từng lựa chọn; mặc định "Chưa hoàn tất" để đơn xong không chiếm chỗ. */
+const PROCESSING_FILTERS = () => ({ OPEN: (p) => p.status !== 'COMPLETED', MINE: myTurn, ALL: () => true });
+
+function renderProcessingFilter() {
+    const sel = $('#pf-status');
+    const keep = sel.value || 'OPEN';
+    const f = PROCESSING_FILTERS();
+    const count = (pred) => state.processing.filter(pred).length;
+    const options = [['OPEN', 'Chưa hoàn tất', f.OPEN], ['MINE', 'Đến lượt tôi', f.MINE], ['ALL', 'Tất cả', f.ALL],
+        ...STATUS_LIST.map(([code, label]) => [code, label, (p) => p.status === code])];
+    sel.innerHTML = options.map(([v, label, pred]) => `<option value="${v}">${esc(label)} (${count(pred)})</option>`).join('');
+    sel.value = keep;
+}
+
+async function showProcessing(orderId) {
+    state.selectedProcessing = orderId;
+    document.querySelectorAll('#processing-table tr[data-proc]').forEach((tr) => tr.classList.toggle('selected', tr.dataset.proc === orderId));
+    const [p, s] = await Promise.all([
+        run(() => api('GET', `/api/processing/${encodeURIComponent(orderId)}`)),
+        api('GET', `/api/orders/${encodeURIComponent(orderId)}/summary`).catch(() => null)
+    ]);
+    if (!p || state.selectedProcessing !== orderId) return;
+    const order = state.orderById[orderId];
+    const lines = (s && s.lines) || (order && order.lines) || [];
+
+    const current = p.steps.findIndex((st) => st.code === p.status);
+    let action;
+    if (!p.nextStatus) action = '<p class="muted small">Đơn đã hoàn tất.</p>';
+    else if (myTurn(p)) action = `<button class="primary" id="proc-next">Chuyển sang: ${esc(p.nextStatusLabel)}</button>`;
+    else {
+        let why = `Bước tiếp theo (${esc(p.nextStatusLabel)}) do ${esc(p.nextRoleLabel)} thực hiện`;
+        if (p.nextRole === 'COURIER') why += p.courierId ? ` – đã phân công cho ${creator(p.courierId)}` : ' – chưa phân công nhân viên giao (tab Giao nhận)';
+        action = `<p class="muted small">${why}.</p>`;
+    }
+
+    const box = $('#processing-detail');
+    box.classList.remove('muted');
+    box.innerHTML = `
+        <div class="detail-grid">
+            <span class="muted">Mã đơn</span><b>${esc(p.orderId)}</b>
+            <span class="muted">Khách hàng</span><span>${s ? `${esc(s.customerName)} – ${esc(s.customerPhone)}` : esc(customerName(p.customerId))}</span>
+            <span class="muted">Chi nhánh</span><span>${esc(s ? s.branchName : p.branchId)}</span>
+            ${s ? `<span class="muted">Hình thức nhận đồ</span><span>${esc(s.method)}</span>` : ''}
+            ${order && order.deliveryAddress ? `<span class="muted">Địa chỉ giao</span><span>${esc(order.deliveryAddress)}</span>` : ''}
+            ${p.homeDelivery ? `<span class="muted">NV giao nhận</span><span>${p.courierId ? creator(p.courierId) : '<span class="muted">Chưa phân công</span>'}</span>` : ''}
+            ${order ? `<span class="muted">Nhận đơn lúc</span><span>${time(order.createdAt)}</span>` : ''}
+            ${order && order.note ? `<span class="muted">Ghi chú</span><span>${esc(order.note)}</span>` : ''}
+        </div>
+        <h3>Dịch vụ</h3>
+        <table id="proc-lines"></table>
+        <h3>Trạng thái</h3>
+        <ol class="steps">${p.steps.map((st, i) =>
+            `<li class="${i < current ? 'done' : i === current ? 'current' : ''}">${esc(st.label)}</li>`).join('')}</ol>
+        ${action}
+        <h3>Lịch sử xử lý</h3>
+        <table id="proc-history"></table>`;
+    table($('#proc-lines'), ['Dịch vụ', 'Loại', { label: 'Số lượng', num: true }],
+        lines.map((l) => `<tr><td>${esc(l.serviceName)}</td><td>${(l.types || []).map((t) => TYPE_LABEL[t] || esc(t)).join(', ')}</td>
+            <td class="num">${qtyText(l.quantity, l.unit)}</td></tr>`));
+    table($('#proc-history'), ['Thời gian', 'Trạng thái', 'Người thực hiện'],
+        p.history.map((h) => `<tr><td>${time(h.time)}</td><td>${statusBadge(h.to, h.toLabel)}</td><td>${creator(h.by)}</td></tr>`));
+
+    const btn = $('#proc-next');
+    if (btn) btn.onclick = async () => {
+        btn.disabled = true;
+        const r = await run(() => api('PUT', `/api/processing/${encodeURIComponent(orderId)}/next`));
+        if (r) toast(`Đơn ${r.orderId}: ${r.statusLabel}`);
+        loadProcessing();
+    };
+}
+
+function resetProcessingDetail() {
+    state.selectedProcessing = null;
+    $('#processing-detail').className = 'muted';
+    $('#processing-detail').innerHTML = PROCESSING_HINT;
 }
 
 // ---------- Giao nhận ----------
 async function loadDeliveries() {
     state.staff = await api('GET', '/api/staff').catch(() => []);
     const couriers = state.staff.filter((e) => e.role === 'COURIER');
-    const list = await run(() => api('GET', '/api/deliveries')) || [];
-    table($('#deliveries-table'), ['Mã đơn', 'Lấy / trả', 'Nhân viên', 'Trạng thái', ''],
-        list.slice().reverse().map((d) => {
+    const [list, procs] = await Promise.all([
+        run(() => api('GET', '/api/deliveries')),
+        api('GET', '/api/processing').catch(() => [])
+    ]);
+    const procById = Object.fromEntries((procs || []).map((p) => [p.orderId, p]));
+    table($('#deliveries-table'), ['Mã đơn', 'Địa chỉ giao', 'Nhân viên', 'Tiến độ đơn', 'Giao hàng', ''],
+        (list || []).slice().reverse().map((d) => {
+            const p = procById[d.orderId];
             let action = '';
             if (can('RECEPTION', 'ADMIN') && (d.status === 'PENDING' || d.status === 'ASSIGNED')) {
-                action = `<select data-assign="${esc(d.orderId)}"><option value="">Phân công...</option>${couriers.map((c) =>
+                action = `<select data-assign="${esc(d.orderId)}"><option value="">${d.courierId ? 'Đổi người giao...' : 'Phân công...'}</option>${couriers.map((c) =>
                     `<option value="${esc(c.id)}" ${c.id === d.courierId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
             }
-            if (can('COURIER') && d.courierId === state.user.id && d.status === 'ASSIGNED') action = `<button data-pickup="${esc(d.orderId)}">Đã lấy đồ</button>`;
-            if (can('COURIER') && d.courierId === state.user.id && d.status === 'PICKED_UP') action = `<button data-deliver="${esc(d.orderId)}">Đã trả đồ</button>`;
+            // NV giao được phân công: "Bắt đầu giao" (Sẵn sàng giao → Đang giao), "Đã giao xong" (Đang giao → Hoàn tất)
+            if (p && myTurn(p) && p.nextRole === 'COURIER') {
+                action = `<button class="primary" data-deliver-step="${esc(d.orderId)}">${p.nextStatus === 'DELIVERING' ? 'Bắt đầu giao' : 'Đã giao xong'}</button>`;
+            }
             const map = d.track.length ? ` <button class="link" data-map="${esc(d.orderId)}">Bản đồ</button>` : '';
-            return `<tr><td>${esc(d.orderId)}</td><td class="small">${esc(d.pickupAddress)}<br>${esc(d.returnAddress)}</td>
-                <td>${esc(d.courierId ? ((state.staff.find((e) => e.id === d.courierId) || {}).name || d.courierId) : '—')}</td><td>${statusBadge(d.status, d.statusLabel)}</td><td>${action}${map}</td></tr>`;
+            return `<tr><td>${esc(d.orderId)}</td><td class="small">${esc(d.address)}</td>
+                <td>${d.courierId ? creator(d.courierId) : '—'}</td>
+                <td>${p ? statusBadge(p.status, p.statusLabel) : ''}</td><td>${statusBadge(d.status, d.statusLabel)}</td><td>${action}${map}</td></tr>`;
         }));
     document.querySelectorAll('[data-assign]').forEach((s) => {
         s.onchange = async () => {
@@ -304,11 +433,18 @@ async function loadDeliveries() {
             loadDeliveries();
         };
     });
-    document.querySelectorAll('[data-pickup]').forEach((b) => {
-        b.onclick = async () => { const d = await run(() => api('PUT', `/api/deliveries/${b.dataset.pickup}/pickup`), 'Đã lấy đồ'); if (d) drawRoute(d); loadDeliveries(); };
-    });
-    document.querySelectorAll('[data-deliver]').forEach((b) => {
-        b.onclick = async () => { const d = await run(() => api('PUT', `/api/deliveries/${b.dataset.deliver}/deliver`), 'Đã trả đồ'); if (d) drawRoute(d); loadDeliveries(); };
+    document.querySelectorAll('[data-deliver-step]').forEach((b) => {
+        b.onclick = async () => {
+            b.disabled = true;
+            const id = b.dataset.deliverStep;
+            const r = await run(() => api('PUT', `/api/processing/${encodeURIComponent(id)}/next`));
+            if (r) {
+                toast(`Đơn ${r.orderId}: ${r.statusLabel}`);
+                const d = await api('GET', `/api/deliveries/${encodeURIComponent(id)}`).catch(() => null);
+                if (d && d.track.length) drawRoute(d);
+            }
+            loadDeliveries();
+        };
     });
     document.querySelectorAll('[data-map]').forEach((b) => {
         b.onclick = async () => { const d = await run(() => api('GET', `/api/deliveries/${b.dataset.map}`)); if (d) drawRoute(d); };
@@ -381,7 +517,7 @@ async function loadCatalog() {
             if (!v) return;
             const price = parseIntVN(v);
             if (Number.isNaN(price)) { toast('Đơn giá phải là số nguyên, ví dụ 28.000', true); return; }
-            await run(() => api('PUT', `/api/catalog/services/${b.dataset.price}/price`, { unitPrice: price }), 'Đã đổi giá – đơn cũ vẫn giữ giá cũ (QĐ06)');
+            await run(() => api('PUT', `/api/catalog/services/${b.dataset.price}/price`, { unitPrice: price }), 'Đã đổi giá – đơn cũ vẫn giữ giá cũ');
             loadCatalog();
         };
     });
@@ -391,7 +527,7 @@ async function loadCatalog() {
             if (!name) return;
             const d = parseIntVN(prompt('Mức giảm giá (%):', '15'));
             if (Number.isNaN(d)) { toast('Mức giảm phải là số nguyên', true); return; }
-            await run(() => api('POST', `/api/catalog/packages/${b.dataset.copy}/copy`, { name, discountPercent: d }), 'Đã nhân bản gói (Prototype)');
+            await run(() => api('POST', `/api/catalog/packages/${b.dataset.copy}/copy`, { name, discountPercent: d }), 'Đã nhân bản gói');
             loadCatalog();
         };
     });
@@ -407,10 +543,19 @@ async function submitPackage(ev) {
     ev.preventDefault();
     const ids = [...document.querySelectorAll('#p-components input:checked')].map((i) => i.value);
     const body = { name: $('#p-name').value, discountPercent: Number($('#p-discount').value), componentIds: ids };
-    if (await run(() => api('POST', '/api/catalog/packages', body), 'Đã tạo gói (Composite)')) { ev.target.reset(); loadCatalog(); }
+    if (await run(() => api('POST', '/api/catalog/packages', body), 'Đã tạo gói')) { ev.target.reset(); loadCatalog(); }
 }
 
-// ---------- Kho ----------
+// ---------- Kho: tồn kho + phiếu nhập/xuất kho ----------
+const VOUCHER_LABEL = { IN: 'Phiếu nhập', OUT: 'Phiếu xuất' };
+const invBranch = () => $('#inv-branch').value;
+const stockOf = (materialId) => state.stock.find((s) => s.materialId === materialId);
+const materialLabel = (materialId) => { const s = stockOf(materialId); return s ? s.materialName : materialId; };
+const voucherBadge = (type) => `<span class="badge ${type === 'IN' ? 'ok' : 'warn'}">${VOUCHER_LABEL[type] || esc(type)}</span>`;
+const signed = (v, l) => `${v.type === 'IN' ? '+' : '−'}${l.quantity}`;
+const staffName = (id) => (state.staff.find((e) => e.id === id) || (state.user && state.user.id === id ? state.user : {})).name;
+const creator = (id) => { if (id === 'SYSTEM') return 'Hệ thống'; const n = staffName(id); return n ? `${esc(n)} (${esc(id)})` : esc(id); };
+
 async function loadInventoryPage() {
     if (!state.branches.length) state.branches = await api('GET', '/api/branches').catch(() => []);
     const sel = $('#inv-branch');
@@ -418,21 +563,89 @@ async function loadInventoryPage() {
         sel.innerHTML = state.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
         if (state.user.branchId) sel.value = state.user.branchId;
     }
-    const list = await run(() => api('GET', `/api/inventory/${sel.value}`)) || [];
-    table($('#inventory-table'), ['Vật tư', { label: 'Tồn', num: true }, { label: 'Ngưỡng', num: true }, 'Cảnh báo', ''],
-        list.map((s) => `<tr><td>${esc(s.materialName)}</td><td class="num">${s.quantity} ${esc(s.unit)}</td><td class="num">${s.threshold}</td>
+    state.stock = await run(() => api('GET', `/api/inventory/${invBranch()}`)) || [];
+    table($('#inventory-table'), ['Mã', 'Vật tư', { label: 'Số lượng', num: true }, 'Đơn vị', { label: 'Ngưỡng', num: true }, 'Cảnh báo', ''],
+        state.stock.map((s) => `<tr><td>${esc(s.materialId)}</td><td>${esc(s.materialName)}</td><td class="num">${s.quantity}</td><td>${esc(s.unit)}</td><td class="num">${s.threshold}</td>
             <td>${s.low ? '<span class="badge err">Sắp hết</span>' : '<span class="badge ok">Đủ</span>'}</td>
-            <td><div class="actions"><button data-in="${esc(s.materialId)}">Nhập</button><button data-out="${esc(s.materialId)}">Xuất</button></div></td></tr>`));
-    const move = (kind, id) => async () => {
-        const raw = prompt(kind === 'receive' ? 'Số lượng nhập (số nguyên):' : 'Số lượng xuất (số nguyên):');
-        if (!raw) return;
-        const q = parseIntVN(raw);
-        if (Number.isNaN(q)) { toast('Số lượng phải là số nguyên dương', true); return; }
-        await run(() => api('POST', `/api/inventory/${sel.value}/${kind}`, { materialId: id, quantity: q }), 'Đã cập nhật kho');
-        loadInventoryPage();
-    };
-    document.querySelectorAll('[data-in]').forEach((b) => { b.onclick = move('receive', b.dataset.in); });
-    document.querySelectorAll('[data-out]').forEach((b) => { b.onclick = move('issue', b.dataset.out); });
+            <td><button class="link" data-stock-history="${esc(s.materialId)}">Lịch sử</button></td></tr>`));
+    document.querySelectorAll('[data-stock-history]').forEach((b) => {
+        b.onclick = () => { $('#vf-material').value = b.dataset.stockHistory; loadVouchers(); $('#voucher-table').scrollIntoView({ behavior: 'smooth' }); };
+    });
+
+    const mf = $('#vf-material');
+    const keep = mf.value;
+    mf.innerHTML = '<option value="">Tất cả</option>' +
+        state.stock.map((s) => `<option value="${esc(s.materialId)}">${esc(s.materialName)}</option>`).join('');
+    mf.value = state.stock.some((s) => s.materialId === keep) ? keep : '';
+
+    // Dựng lại các dòng của form lập phiếu theo danh mục vật tư mới nhất, giữ nguyên lựa chọn đang có
+    const picked = [...document.querySelectorAll('#v-lines .line-row')].map((r) => [r.querySelector('.v-material').value, r.querySelector('.v-qty').value]);
+    $('#v-lines').innerHTML = '';
+    if (picked.length) picked.forEach(([id, q]) => addVoucherLine(id, q)); else addVoucherLine();
+    loadVouchers();
+}
+
+function addVoucherLine(materialId, qty) {
+    const row = document.createElement('div');
+    row.className = 'line-row';
+    row.innerHTML = `<select class="v-material">${state.stock.map((s) =>
+        `<option value="${esc(s.materialId)}">${esc(s.materialName)}</option>`).join('')}</select>
+        <input class="v-qty" type="number" min="1" step="1" value="${esc(qty || 1)}">
+        <button type="button" class="l-del" title="Xóa">×</button>`;
+    if (materialId && stockOf(materialId)) row.querySelector('.v-material').value = materialId;
+    row.querySelector('.l-del').onclick = () => row.remove();
+    $('#v-lines').appendChild(row);
+}
+
+async function submitVoucher(ev) {
+    ev.preventDefault();
+    const lines = [...document.querySelectorAll('#v-lines .line-row')].map((r) => ({
+        materialId: r.querySelector('.v-material').value, quantity: parseIntVN(r.querySelector('.v-qty').value)
+    }));
+    if (!lines.length) { toast('Phiếu phải có ít nhất một vật tư', true); return; }
+    if (lines.some((l) => !Number.isInteger(l.quantity) || l.quantity <= 0)) { toast('Số lượng phải là số nguyên dương', true); return; }
+    const type = $('#v-type').value;
+    const v = await run(() => api('POST', `/api/inventory/${invBranch()}/vouchers`, { type, note: $('#v-note').value, lines }));
+    if (!v) return;
+    toast(`Đã lập ${VOUCHER_LABEL[type].toLowerCase()} ${v.id}`);
+    $('#v-note').value = '';
+    $('#v-lines').innerHTML = '';
+    await loadInventoryPage();
+    showVoucher(v.id);
+}
+
+async function loadVouchers() {
+    const q = new URLSearchParams();
+    if ($('#vf-type').value) q.set('type', $('#vf-type').value);
+    if ($('#vf-material').value) q.set('materialId', $('#vf-material').value);
+    const list = await run(() => api('GET', `/api/inventory/${invBranch()}/vouchers?${q}`)) || [];
+    table($('#voucher-table'), ['Mã phiếu', 'Loại', 'Thời gian', 'Người lập', 'Lý do', 'Vật tư', ''],
+        list.map((v) => `<tr><td>${esc(v.id)}</td><td>${voucherBadge(v.type)}</td><td>${time(v.createdAt)}</td><td>${creator(v.createdBy)}</td>
+            <td>${v.note ? esc(v.note) : '<span class="muted">–</span>'}</td>
+            <td>${v.lines.map((l) => `${esc(materialLabel(l.materialId))} ${signed(v, l)}`).join(', ')}</td>
+            <td><button data-voucher="${esc(v.id)}">Xem</button></td></tr>`));
+    document.querySelectorAll('[data-voucher]').forEach((b) => { b.onclick = () => showVoucher(b.dataset.voucher); });
+}
+
+async function showVoucher(id) {
+    const v = await run(() => api('GET', `/api/inventory/${invBranch()}/vouchers/${encodeURIComponent(id)}`));
+    if (!v) return;
+    const box = $('#voucher-detail');
+    box.classList.remove('muted');
+    box.innerHTML = `<p><strong>${esc(v.id)}</strong> ${voucherBadge(v.type)}</p>
+        <p>Thời gian: ${time(v.createdAt)}<br>Người lập: ${creator(v.createdBy)}<br>Lý do: ${v.note ? esc(v.note) : '<span class="muted">–</span>'}</p>
+        <table id="voucher-lines"></table>`;
+    table($('#voucher-lines'), ['Vật tư', { label: 'Số lượng', num: true }, { label: 'Tồn sau phiếu', num: true }],
+        v.lines.map((l) => { const s = stockOf(l.materialId); const unit = s ? ' ' + esc(s.unit) : '';
+            return `<tr><td>${esc(materialLabel(l.materialId))}</td><td class="num">${signed(v, l)}${unit}</td><td class="num">${l.balanceAfter}${unit}</td></tr>`; }));
+}
+
+function resetInventoryPage() {
+    $('#inv-branch').innerHTML = '';
+    $('#v-lines').innerHTML = '';
+    $('#voucher-table').innerHTML = '';
+    $('#voucher-detail').className = 'muted';
+    $('#voucher-detail').innerHTML = 'Chọn một phiếu trong lịch sử bên dưới.';
 }
 
 // ---------- Thông báo ----------
@@ -481,25 +694,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('#order-form').onsubmit = submitOrder;
     $('#o-add-line').onclick = addLine;
-    $('#o-method').onchange = () => { $('#o-addresses').hidden = $('#o-method').value !== 'HOME_PICKUP'; };
+    $('#o-method').onchange = () => { $('#o-addresses').hidden = $('#o-method').value !== 'HOME_DELIVERY'; };
     $('#of-customer').onchange = loadOrders;
     $('#of-status').onchange = loadOrders;
     $('#customer-form').onsubmit = submitCustomer;
     $('#c-search').oninput = () => loadCustomers();
     $('#service-form').onsubmit = submitService;
     $('#package-form').onsubmit = submitPackage;
-    $('#inv-branch').onchange = loadInventoryPage;
+    $('#pf-status').onchange = loadProcessing;
+    $('#inv-branch').onchange = () => {
+        const branch = invBranch();
+        resetInventoryPage();
+        $('#inv-branch').innerHTML = state.branches.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+        $('#inv-branch').value = branch;
+        loadInventoryPage();
+    };
+    $('#voucher-form').onsubmit = submitVoucher;
+    $('#v-add-line').onclick = () => addVoucherLine();
+    $('#vf-type').onchange = loadVouchers;
+    $('#vf-material').onchange = loadVouchers;
 
     $('#sim-pay-fail').onclick = () => run(() => api('POST', '/api/payments/simulate/fail-next'), 'Giao dịch online kế tiếp sẽ bị từ chối');
     $('#sim-sms-on').onclick = () => run(() => api('POST', '/api/notifications/simulate/sms-failing?value=true'), 'Nhà cung cấp SMS đang lỗi');
     $('#sim-sms-off').onclick = () => run(() => api('POST', '/api/notifications/simulate/sms-failing?value=false'), 'SMS hoạt động lại');
 
-    // Hỗ trợ demo/chụp màn hình: ?as=letan&tab=orders&order=DH001 tự đăng nhập và mở đúng trang
+    // Hỗ trợ demo/chụp màn hình: ?as=letan&tab=orders&order=DH001 (hoặc ?as=xuly&tab=processing&proc=DH002) tự đăng nhập và mở đúng trang
     const params = new URLSearchParams(location.search);
     if (params.get('as')) {
         login(params.get('as'), '123456').then(() => {
             if (params.get('tab')) showTab(params.get('tab'));
             if (params.get('order')) setTimeout(() => showOrderDetail(params.get('order')), 300);
+            if (params.get('proc')) setTimeout(() => showProcessing(params.get('proc')), 300);
             if (params.get('map')) setTimeout(async () => drawRoute(await api('GET', `/api/deliveries/${params.get('map')}`)), 600);
         });
         return;

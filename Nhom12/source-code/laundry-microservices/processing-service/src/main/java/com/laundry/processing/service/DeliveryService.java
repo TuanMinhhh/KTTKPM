@@ -13,40 +13,39 @@ import com.laundry.processing.domain.Delivery;
 import com.laundry.processing.domain.DeliveryStatus;
 import com.laundry.processing.domain.GpsPoint;
 import com.laundry.processing.domain.GpsProvider;
-import com.laundry.processing.domain.StatusCode;
 import com.laundry.processing.repository.DeliveryRepository;
-import com.laundry.processing.repository.ProcessingRepository;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
-/** M05: giao nhận tận nơi và theo dõi vị trí GPS (mô phỏng). */
+/**
+ * M05: giao đồ tận nhà và theo dõi vị trí GPS (mô phỏng).
+ * Phân công nhân viên giao nhận ở đây; hai bước "Đang giao" và "Hoàn tất" do ProcessingService chuyển
+ * (cùng một mẫu State với các bước giặt, ủi) rồi gọi sang đây để cập nhật hồ sơ giao và GPS.
+ */
 @Service
 public class DeliveryService {
     private final DeliveryRepository repo;
-    private final ProcessingRepository processing;
     private final AuthorizationService auth;
     private final StaffClient staff;
     private final GpsProvider gps;
 
-    public DeliveryService(DeliveryRepository repo, ProcessingRepository processing, AuthorizationService auth,
-                           StaffClient staff, GpsProvider gps) {
+    public DeliveryService(DeliveryRepository repo, AuthorizationService auth, StaffClient staff, GpsProvider gps) {
         this.repo = repo;
-        this.processing = processing;
         this.auth = auth;
         this.staff = staff;
         this.gps = gps;
     }
 
-    /** QĐ02: hồ sơ giao nhận phải có đủ địa chỉ lấy đồ và trả đồ. */
-    public Delivery create(String orderId, String branchId, String pickupAddress, String returnAddress) {
-        if (pickupAddress == null || pickupAddress.isBlank() || returnAddress == null || returnAddress.isBlank()) {
-            throw new BusinessException("Đơn lấy đồ tận nơi phải có địa chỉ lấy đồ và địa chỉ trả đồ (QĐ02).");
+    /** QĐ02: đơn giao tận nhà phải có địa chỉ giao đồ. */
+    public Delivery create(String orderId, String branchId, String address) {
+        if (address == null || address.isBlank()) {
+            throw new BusinessException("Đơn giao tận nhà phải có địa chỉ giao đồ (QĐ02).");
         }
-        return repo.save(new Delivery(orderId, branchId, pickupAddress, returnAddress));
+        return repo.save(new Delivery(orderId, branchId, address.trim()));
     }
 
-    /** Phân công: hỏi staff-service để chắc chắn người được giao là nhân viên giao nhận. */
+    /** Phân công (hoặc đổi) nhân viên giao: hỏi staff-service để chắc chắn người được giao là nhân viên giao nhận. */
     public synchronized Delivery assign(CurrentUser actor, String orderId, String courierId) {
         auth.require(actor, ModuleId.M05, AccessLevel.MANAGE);
         if (courierId == null || courierId.isBlank()) {
@@ -54,7 +53,7 @@ public class DeliveryService {
         }
         Delivery d = find(orderId);
         if (d.status() != DeliveryStatus.PENDING && d.status() != DeliveryStatus.ASSIGNED) {
-            throw new BusinessException("Đơn " + orderId + " đã được lấy đồ, không thể phân công lại.");
+            throw new BusinessException("Đơn " + orderId + " đã bắt đầu giao, không thể phân công lại.");
         }
         StaffClient.Employee courier = staff.get(courierId);
         if (!"COURIER".equals(courier.role())) {
@@ -64,22 +63,30 @@ public class DeliveryService {
         return repo.save(d);
     }
 
-    public synchronized Delivery markPickedUp(CurrentUser courier, String orderId) {
-        Delivery d = checkCourier(courier, orderId, DeliveryStatus.ASSIGNED);
+    // ----- Gọi từ ProcessingService khi chuyển trạng thái đơn giao tận nhà -----
+
+    /** Chỉ nhân viên được phân công mới được bắt đầu giao / xác nhận đã giao. */
+    void checkAssignedCourier(CurrentUser actor, String orderId) {
+        Delivery d = find(orderId);
+        if (d.courierId() == null) {
+            throw new BusinessException("Đơn " + orderId + " chưa được phân công nhân viên giao nhận.");
+        }
+        if (!d.courierId().equals(actor.id())) {
+            throw new AccessDeniedException("Đơn " + orderId + " được phân công cho nhân viên " + d.courierId()
+                + ", không phải " + actor.id() + ".");
+        }
+    }
+
+    Delivery startDelivering(String orderId) {
+        Delivery d = find(orderId);
         int steps = SystemConfig.getInstance().getGpsSteps();
-        d.markPickedUp(gps.simulateRoute("CN:" + d.branchId(), d.pickupAddress(), steps));
+        d.startDelivering(gps.simulateRoute("CN:" + d.branchId(), d.address(), steps));
         return repo.save(d);
     }
 
-    /** Chỉ trả đồ khi đơn đã giặt xong (trạng thái xử lý "Sẵn sàng giao"). */
-    public synchronized Delivery markDelivered(CurrentUser courier, String orderId) {
-        Delivery d = checkCourier(courier, orderId, DeliveryStatus.PICKED_UP);
-        boolean ready = processing.findByOrderId(orderId).map(p -> p.status() == StatusCode.READY).orElse(false);
-        if (!ready) {
-            throw new BusinessException("Đơn " + orderId + " chưa ở trạng thái \"Sẵn sàng giao\", chưa thể trả đồ.");
-        }
-        int steps = SystemConfig.getInstance().getGpsSteps();
-        d.markDelivered(gps.simulateRoute("CN:" + d.branchId(), d.returnAddress(), steps));
+    Delivery markDelivered(String orderId) {
+        Delivery d = find(orderId);
+        d.markDelivered();
         return repo.save(d);
     }
 
@@ -101,23 +108,10 @@ public class DeliveryService {
     // ----- Dùng nội bộ -----
     public Delivery find(String orderId) {
         return repo.findByOrderId(orderId)
-            .orElseThrow(() -> new NotFoundException("Đơn hàng " + orderId + " không có hồ sơ giao nhận."));
+            .orElseThrow(() -> new NotFoundException("Đơn hàng " + orderId + " không giao tận nhà."));
     }
 
     public Optional<Delivery> findOptional(String orderId) {
         return repo.findByOrderId(orderId);
-    }
-
-    private Delivery checkCourier(CurrentUser courier, String orderId, DeliveryStatus expected) {
-        auth.require(courier, ModuleId.M05, AccessLevel.MANAGE);
-        Delivery d = find(orderId);
-        if (!courier.id().equals(d.courierId())) {
-            throw new AccessDeniedException("Nhân viên " + courier.id() + " không được phân công giao đơn " + orderId + ".");
-        }
-        if (d.status() != expected) {
-            throw new BusinessException("Trạng thái giao nhận hiện tại là \"" + d.status().label()
-                + "\", không thể thực hiện bước này.");
-        }
-        return d;
     }
 }

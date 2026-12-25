@@ -2,6 +2,7 @@ package com.laundry.order;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,14 +91,18 @@ class OrderServiceTest {
     }
 
     @Test
-    @DisplayName("TC09 - QĐ02: đơn lấy tận nơi thiếu địa chỉ bị từ chối; đủ địa chỉ thì tạo được")
-    void tc09_pickupAddress() {
+    @DisplayName("TC09 - QĐ02: đơn giao tận nhà thiếu địa chỉ bị từ chối; đủ địa chỉ thì tạo được và báo processing-service")
+    void tc09_deliveryAddress() {
         assertThrows(BusinessException.class, () -> facade.receiveOrder(reception,
-            builder().method(ReceiveMethod.HOME_PICKUP).addLine("DV001", 2)));
-        Order o = facade.receiveOrder(reception, builder().method(ReceiveMethod.HOME_PICKUP)
-            .pickupAddress("A").returnAddress("B").addLine("DV001", 2));
-        assertEquals(ReceiveMethod.HOME_PICKUP, o.method());
-        assertEquals("HOME_PICKUP", processing.started.get(0).receiveMethod());
+            builder().method(ReceiveMethod.HOME_DELIVERY).deliveryAddress("  ").addLine("DV001", 2)));
+        Order o = facade.receiveOrder(reception, builder().method(ReceiveMethod.HOME_DELIVERY)
+            .deliveryAddress("12 Cầu Giấy").addLine("DV001", 2));
+        assertEquals(ReceiveMethod.HOME_DELIVERY, o.method());
+        assertTrue(processing.started.get(0).homeDelivery());
+        assertEquals("12 Cầu Giấy", processing.started.get(0).deliveryAddress());
+        Order self = facade.receiveOrder(reception, builder().deliveryAddress("bị bỏ qua").addLine("DV001", 1));
+        assertEquals(ReceiveMethod.AT_STORE, self.method());
+        assertNull(self.deliveryAddress());
     }
 
     @Test

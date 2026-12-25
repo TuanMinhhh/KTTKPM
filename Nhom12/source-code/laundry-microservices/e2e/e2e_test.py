@@ -97,7 +97,7 @@ def main():
     before = summary["processingStatus"], summary["paymentStatus"]
     status, pay = call("POST", f"/api/orders/{oid}/payments", {"method": "CASH"}, user="letan")
     status2, summary2 = call("GET", f"/api/orders/{oid}/summary", user="letan")
-    call("PUT", f"/api/processing/{oid}/next", user="xuly")
+    call("PUT", f"/api/processing/{oid}/next", user="letan")                  # khách tự lấy: lễ tân giao đồ → Hoàn tất
     status3, summary3 = call("GET", f"/api/orders/{oid}/summary", user="letan")
     ok = (before == ("Sẵn sàng giao", "Chưa thanh toán")
           and summary2["processingStatus"] == "Sẵn sàng giao" and summary2["paymentStatus"] == "Đã thanh toán"
@@ -123,19 +123,22 @@ def main():
                                                 "lines": [{"serviceId": "DV001", "quantity": 1}]}, user="xuly")
     check("TC35", "NV xử lý gọi API tạo đơn qua Gateway", "403 Forbidden", status == 403, f"{status} {body}")
 
-    # ---------- Giao nhận tận nơi + GPS ----------
-    status, pick = create_order([("DV001", 2)], method="HOME_PICKUP",
-                                pickupAddress="12 Cầu Giấy", returnAddress="12 Cầu Giấy")
-    pid = pick["id"]
-    call("PUT", f"/api/deliveries/{pid}/assign", {"courierId": USERS["giaonhan"]["id"]}, user="letan")
-    early, _ = call("PUT", f"/api/processing/{pid}/next", user="xuly")          # chưa lấy đồ → bị từ chối
-    call("PUT", f"/api/deliveries/{pid}/pickup", user="giaonhan")
-    call("PUT", f"/api/processing/{pid}/next", user="xuly")                     # Đang giặt
-    call("PUT", f"/api/processing/{pid}/next", user="xuly")                     # Sẵn sàng giao
-    status, d = call("PUT", f"/api/deliveries/{pid}/deliver", user="giaonhan")
-    check("E2E-04", "Giao nhận tận nơi: lấy đồ → giặt xong → trả đồ (gọi staff-service kiểm tra vai trò)",
-          "Chưa lấy đồ thì chưa giặt (400); cuối cùng Đã trả đồ, 12 điểm GPS",
-          early == 400 and status == 200 and d["status"] == "DELIVERED" and len(d["track"]) == 12, str(d)[:200])
+    # ---------- Giao tận nhà + GPS; mỗi bước chỉ đúng vai trò được chuyển ----------
+    status, home = create_order([("DV001", 2)], method="HOME_DELIVERY", deliveryAddress="12 Cầu Giấy")
+    hid = home["id"]
+    wrong_role, _ = call("PUT", f"/api/processing/{hid}/next", user="giaonhan")   # NV giao không được bắt đầu giặt → 403
+    call("PUT", f"/api/processing/{hid}/next", user="xuly")                     # Đang giặt
+    call("PUT", f"/api/processing/{hid}/next", user="xuly")                     # Sẵn sàng giao
+    unassigned, _ = call("PUT", f"/api/processing/{hid}/next", user="giaonhan")   # chưa phân công → 400
+    call("PUT", f"/api/deliveries/{hid}/assign", {"courierId": USERS["giaonhan"]["id"]}, user="letan")
+    s_start, p1 = call("PUT", f"/api/processing/{hid}/next", user="giaonhan")    # Đang giao
+    s_done, p2 = call("PUT", f"/api/processing/{hid}/next", user="giaonhan")     # Hoàn tất
+    status, d = call("GET", f"/api/deliveries/{hid}", user="giaonhan")
+    ok = (wrong_role == 403 and unassigned == 400 and s_start == 200 and p1["status"] == "DELIVERING"
+          and s_done == 200 and p2["status"] == "COMPLETED" and d["status"] == "DELIVERED" and len(d["track"]) == 6)
+    check("E2E-04", "Giao tận nhà: NV xử lý giặt xong → phân công → NV giao: Đang giao → Hoàn tất (gọi staff-service kiểm tra vai trò)",
+          "NV giao bắt đầu giặt bị 403; chưa phân công bị 400; cuối cùng Đã giao, 6 điểm GPS",
+          ok, f"{wrong_role} {unassigned} {s_start} {s_done} {str(d)[:160]}")
 
     # ---------- Báo cáo (order-service gộp dữ liệu branch + payment) ----------
     status, report = call("GET", "/api/reports/branches", user="admin")
@@ -155,6 +158,23 @@ def main():
     s1, _ = call("GET", "/api/orders")
     s2, _ = call("GET", "/api/customers", user="kho")
     check("TC39", "Gọi API khi chưa đăng nhập; NV kho xem khách hàng", "401; 403", (s1, s2) == (401, 403), f"{s1} {s2}")
+
+    # ---------- E2E-06: phiếu nhập/xuất kho qua Gateway (branch-service) ----------
+    qty = lambda: next(x["quantity"] for x in call("GET", "/api/inventory/CN001", user="kho")[1] if x["materialId"] == "VT001")
+    q0 = qty()
+    s_in, pn = call("POST", "/api/inventory/CN001/vouchers",
+                    {"type": "IN", "note": "Kiểm thử E2E", "lines": [{"materialId": "VT001", "quantity": 7}]}, user="kho")
+    s_out, _ = call("POST", "/api/inventory/CN001/vouchers",
+                    {"type": "OUT", "lines": [{"materialId": "VT001", "quantity": 1}, {"materialId": "VT002", "quantity": 100000}]}, user="kho")
+    q1 = qty()
+    s_hist, hist = call("GET", "/api/inventory/CN001/vouchers?type=IN&materialId=VT001", user="kho")
+    s_deny, _ = call("POST", "/api/inventory/CN001/vouchers",
+                     {"type": "IN", "lines": [{"materialId": "VT001", "quantity": 1}]}, user="letan")
+    ok = (s_in == 201 and pn["id"].startswith("PN") and pn["lines"][0]["balanceAfter"] == q0 + 7
+          and s_out == 400 and q1 == q0 + 7
+          and s_hist == 200 and hist[0]["id"] == pn["id"] and s_deny == 403)
+    check("E2E-06", "Phiếu kho: nhập ghi tồn + lịch sử; phiếu xuất vượt tồn bị từ chối cả phiếu; NV tiếp nhận không lập được",
+          "201; 400 và tồn không đổi; phiếu mới đứng đầu lịch sử; 403", ok, f"{s_in} {s_out} {q0}->{q1} {s_hist} {s_deny}")
 
     if failover:
         # ---------- TC32: cô lập lỗi khi notification-service tắt ----------

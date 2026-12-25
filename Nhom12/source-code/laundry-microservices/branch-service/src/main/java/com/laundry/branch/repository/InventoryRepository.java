@@ -2,18 +2,23 @@ package com.laundry.branch.repository;
 
 import com.laundry.branch.domain.Material;
 import com.laundry.branch.domain.StockItem;
-import com.laundry.branch.domain.StockMovement;
+import com.laundry.branch.domain.StockVoucher;
 import com.laundry.common.IdGenerator;
 import com.laundry.common.db.Db;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /**
- * Kho dữ liệu vật tư, tồn kho và phiếu nhập/xuất của branch-service.
- * Ba bảng: materials (danh mục vật tư), stock_items (tồn theo chi nhánh), stock_movements (phiếu).
+ * Kho dữ liệu vật tư, tồn kho và phiếu nhập/xuất kho của branch-service. Bốn bảng:
+ * materials (danh mục vật tư), stock_items (tồn theo chi nhánh),
+ * stock_vouchers (phiếu) và stock_voucher_lines (các dòng vật tư của phiếu).
  */
 @Repository
 public class InventoryRepository {
@@ -36,16 +41,25 @@ public class InventoryRepository {
                 PRIMARY KEY (branch_id, material_id)
             )""");
         db.jdbc().execute("""
-            CREATE TABLE IF NOT EXISTS stock_movements (
-                id          TEXT PRIMARY KEY,
-                branch_id   TEXT NOT NULL,
-                material_id TEXT NOT NULL REFERENCES materials(id),
-                type        TEXT NOT NULL,        -- IN = nhập, OUT = xuất
-                quantity    INTEGER NOT NULL,
-                time        TEXT NOT NULL
+            CREATE TABLE IF NOT EXISTS stock_vouchers (
+                id         TEXT PRIMARY KEY,      -- PN001 = phiếu nhập, PX001 = phiếu xuất
+                branch_id  TEXT NOT NULL,
+                type       TEXT NOT NULL,         -- IN = nhập, OUT = xuất
+                note       TEXT NOT NULL,         -- lý do lập phiếu
+                created_by TEXT NOT NULL,         -- mã nhân viên lập phiếu
+                created_at TEXT NOT NULL
+            )""");
+        db.jdbc().execute("""
+            CREATE TABLE IF NOT EXISTS stock_voucher_lines (
+                voucher_id    TEXT NOT NULL REFERENCES stock_vouchers(id),
+                line_no       INTEGER NOT NULL,
+                material_id   TEXT NOT NULL REFERENCES materials(id),
+                quantity      INTEGER NOT NULL,
+                balance_after INTEGER NOT NULL,   -- số tồn ngay sau khi áp phiếu
+                PRIMARY KEY (voucher_id, line_no)
             )""");
         db.jdbc().queryForList("SELECT id FROM materials", String.class).forEach(IdGenerator::seen);
-        db.jdbc().queryForList("SELECT id FROM stock_movements", String.class).forEach(IdGenerator::seen);
+        db.jdbc().queryForList("SELECT id FROM stock_vouchers", String.class).forEach(IdGenerator::seen);
     }
 
     public Material saveMaterial(Material m) {
@@ -80,18 +94,51 @@ public class InventoryRepository {
         return db.jdbc().query("SELECT * FROM stock_items WHERE branch_id = ? ORDER BY material_id", this::mapStock, branchId);
     }
 
-    public StockMovement saveMovement(StockMovement m) {
-        db.jdbc().update("""
-            INSERT INTO stock_movements (id, branch_id, material_id, type, quantity, time) VALUES (?, ?, ?, ?, ?, ?)""",
-            m.id(), m.branchId(), m.materialId(), m.type().name(), m.quantity(), Db.time(m.time()));
-        return m;
+    /** Ghi phiếu, các dòng phiếu và số tồn mới trong MỘT giao dịch: hoặc ghi hết, hoặc không ghi gì. */
+    public void saveVoucher(StockVoucher v, Collection<StockItem> newStock) {
+        db.inTransaction(() -> {
+            db.jdbc().update("""
+                INSERT INTO stock_vouchers (id, branch_id, type, note, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)""",
+                v.id(), v.branchId(), v.type().name(), v.note(), v.createdBy(), Db.time(v.createdAt()));
+            int no = 1;
+            for (StockVoucher.Line l : v.lines()) {
+                db.jdbc().update("""
+                    INSERT INTO stock_voucher_lines (voucher_id, line_no, material_id, quantity, balance_after)
+                    VALUES (?, ?, ?, ?, ?)""", v.id(), no++, l.materialId(), l.quantity(), l.balanceAfter());
+            }
+            newStock.forEach(this::saveStock);
+        });
     }
 
-    public List<StockMovement> movementsOfBranch(String branchId) {
-        return db.jdbc().query("SELECT * FROM stock_movements WHERE branch_id = ? ORDER BY rowid", (rs, i) ->
-            new StockMovement(rs.getString("id"), rs.getString("branch_id"), rs.getString("material_id"),
-                StockMovement.Type.valueOf(rs.getString("type")), rs.getInt("quantity"), Db.time(rs.getString("time"))),
-            branchId);
+    public Optional<StockVoucher> findVoucher(String id) {
+        return loadVouchers("WHERE v.id = ?", id).stream().findFirst();
+    }
+
+    /** Phiếu của một chi nhánh, mới nhất trước. */
+    public List<StockVoucher> vouchersOfBranch(String branchId) {
+        return loadVouchers("WHERE v.branch_id = ?", branchId);
+    }
+
+    /** Đọc phiếu kèm các dòng bằng một câu JOIN, rồi gom các dòng về đúng phiếu của nó. */
+    private List<StockVoucher> loadVouchers(String where, Object arg) {
+        Map<String, StockVoucher> byId = new LinkedHashMap<>();
+        db.jdbc().query("""
+            SELECT v.*, l.material_id, l.quantity, l.balance_after
+            FROM stock_vouchers v JOIN stock_voucher_lines l ON l.voucher_id = v.id
+            """ + where + " ORDER BY v.rowid DESC, l.line_no", (ResultSet rs) -> {
+            StockVoucher v = byId.computeIfAbsent(rs.getString("id"), id -> {
+                try {
+                    return new StockVoucher(id, rs.getString("branch_id"), StockVoucher.Type.valueOf(rs.getString("type")),
+                        rs.getString("note"), rs.getString("created_by"), Db.time(rs.getString("created_at")), new ArrayList<>());
+                } catch (SQLException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            v.lines().add(new StockVoucher.Line(rs.getString("material_id"), rs.getInt("quantity"), rs.getInt("balance_after")));
+        }, arg);
+        return byId.values().stream()
+            .map(v -> new StockVoucher(v.id(), v.branchId(), v.type(), v.note(), v.createdBy(), v.createdAt(), List.copyOf(v.lines())))
+            .toList();
     }
 
     private Material mapMaterial(ResultSet rs, int row) throws SQLException {

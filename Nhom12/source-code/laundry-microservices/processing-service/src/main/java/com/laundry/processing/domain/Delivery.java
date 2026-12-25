@@ -4,27 +4,28 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Hồ sơ giao nhận của một đơn lấy đồ tận nơi (QĐ02, QĐ03). */
+/**
+ * Hồ sơ giao đồ tận nhà của một đơn (QĐ02): địa chỉ giao, nhân viên giao nhận được phân công
+ * và hành trình GPS. Các bước "Đang giao", "Hoàn tất" do processing-service chuyển cùng với trạng thái xử lý.
+ */
 public class Delivery {
     private final String orderId;
     private final String branchId;
-    private final String pickupAddress;
-    private final String returnAddress;
+    private final String address;
     private String courierId;
     private DeliveryStatus status = DeliveryStatus.PENDING;
     private final List<GpsPoint> track = new ArrayList<>();
 
-    public Delivery(String orderId, String branchId, String pickupAddress, String returnAddress) {
+    public Delivery(String orderId, String branchId, String address) {
         this.orderId = orderId;
         this.branchId = branchId;
-        this.pickupAddress = pickupAddress;
-        this.returnAddress = returnAddress;
+        this.address = address;
     }
 
     /** Dựng lại hồ sơ giao nhận đã lưu trong CSDL (dùng bởi DeliveryRepository). */
-    public static Delivery restore(String orderId, String branchId, String pickupAddress, String returnAddress,
+    public static Delivery restore(String orderId, String branchId, String address,
                                    String courierId, DeliveryStatus status, List<GpsPoint> track) {
-        Delivery d = new Delivery(orderId, branchId, pickupAddress, returnAddress);
+        Delivery d = new Delivery(orderId, branchId, address);
         d.courierId = courierId;
         d.status = status;
         d.track.addAll(track);
@@ -33,8 +34,7 @@ public class Delivery {
 
     public String orderId() { return orderId; }
     public String branchId() { return branchId; }
-    public String pickupAddress() { return pickupAddress; }
-    public String returnAddress() { return returnAddress; }
+    public String address() { return address; }
     public String courierId() { return courierId; }
     public DeliveryStatus status() { return status; }
     public List<GpsPoint> track() { return Collections.unmodifiableList(track); }
@@ -44,13 +44,14 @@ public class Delivery {
         this.status = DeliveryStatus.ASSIGNED;
     }
 
-    public void markPickedUp(List<GpsPoint> points) {
-        track.addAll(points);
-        this.status = DeliveryStatus.PICKED_UP;
+    /** Bắt đầu đi giao: ghi hành trình GPS từ chi nhánh đến địa chỉ khách. */
+    public void startDelivering(List<GpsPoint> route) {
+        track.clear();
+        track.addAll(route);
+        this.status = DeliveryStatus.DELIVERING;
     }
 
-    public void markDelivered(List<GpsPoint> points) {
-        track.addAll(points);
+    public void markDelivered() {
         this.status = DeliveryStatus.DELIVERED;
     }
 }

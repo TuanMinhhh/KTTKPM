@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Kho dữ liệu giao nhận của processing-service: bảng deliveries (hồ sơ giao nhận)
- * và gps_points (các điểm GPS mô phỏng trên đường lấy/trả đồ).
+ * và gps_points (các điểm GPS mô phỏng trên đường giao đồ).
  */
 @Repository
 public class DeliveryRepository {
@@ -24,10 +24,9 @@ public class DeliveryRepository {
             CREATE TABLE IF NOT EXISTS deliveries (
                 order_id       TEXT PRIMARY KEY,
                 branch_id      TEXT NOT NULL,
-                pickup_address TEXT NOT NULL,
-                return_address TEXT NOT NULL,
+                address        TEXT NOT NULL,       -- địa chỉ giao đồ tận nhà (QĐ02)
                 courier_id     TEXT,                -- NULL khi chưa phân công
-                status         TEXT NOT NULL        -- PENDING / ASSIGNED / PICKED_UP / DELIVERED
+                status         TEXT NOT NULL        -- PENDING / ASSIGNED / DELIVERING / DELIVERED
             )""");
         db.jdbc().execute("""
             CREATE TABLE IF NOT EXISTS gps_points (
@@ -43,10 +42,10 @@ public class DeliveryRepository {
     public Delivery save(Delivery d) {
         db.inTransaction(() -> {
             db.jdbc().update("""
-                INSERT INTO deliveries (order_id, branch_id, pickup_address, return_address, courier_id, status)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO deliveries (order_id, branch_id, address, courier_id, status)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (order_id) DO UPDATE SET courier_id = excluded.courier_id, status = excluded.status""",
-                d.orderId(), d.branchId(), d.pickupAddress(), d.returnAddress(), d.courierId(), d.status().name());
+                d.orderId(), d.branchId(), d.address(), d.courierId(), d.status().name());
             db.jdbc().update("DELETE FROM gps_points WHERE order_id = ?", d.orderId());
             int seq = 0;
             for (GpsPoint g : d.track()) {
@@ -69,7 +68,7 @@ public class DeliveryRepository {
         String orderId = rs.getString("order_id");
         List<GpsPoint> track = db.jdbc().query("SELECT * FROM gps_points WHERE order_id = ? ORDER BY seq",
             (g, i) -> new GpsPoint(g.getDouble("latitude"), g.getDouble("longitude"), Db.time(g.getString("time"))), orderId);
-        return Delivery.restore(orderId, rs.getString("branch_id"), rs.getString("pickup_address"),
-            rs.getString("return_address"), rs.getString("courier_id"), DeliveryStatus.valueOf(rs.getString("status")), track);
+        return Delivery.restore(orderId, rs.getString("branch_id"), rs.getString("address"),
+            rs.getString("courier_id"), DeliveryStatus.valueOf(rs.getString("status")), track);
     }
 }

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** REST API giao nhận và GPS (M05). */
+/** REST API giao đồ tận nhà và GPS (M05). Bắt đầu giao / đã giao: PUT /api/processing/{orderId}/next. */
 @RestController
 @RequestMapping("/api/deliveries")
 public class DeliveryController {
@@ -24,10 +24,10 @@ public class DeliveryController {
 
     public record AssignRequest(String courierId) {}
 
-    public record DeliveryView(String orderId, String branchId, String pickupAddress, String returnAddress,
+    public record DeliveryView(String orderId, String branchId, String address,
                                String courierId, String status, String statusLabel, List<GpsPoint> track) {
         static DeliveryView of(Delivery d) {
-            return new DeliveryView(d.orderId(), d.branchId(), d.pickupAddress(), d.returnAddress(),
+            return new DeliveryView(d.orderId(), d.branchId(), d.address(),
                 d.courierId(), d.status().name(), d.status().label(), d.track());
         }
     }
@@ -45,16 +45,6 @@ public class DeliveryController {
     @PutMapping("/{orderId}/assign")
     public DeliveryView assign(CurrentUser actor, @PathVariable String orderId, @RequestBody AssignRequest req) {
         return DeliveryView.of(deliveries.assign(actor, orderId, req.courierId()));
-    }
-
-    @PutMapping("/{orderId}/pickup")
-    public DeliveryView pickUp(CurrentUser actor, @PathVariable String orderId) {
-        return DeliveryView.of(deliveries.markPickedUp(actor, orderId));
-    }
-
-    @PutMapping("/{orderId}/deliver")
-    public DeliveryView deliver(CurrentUser actor, @PathVariable String orderId) {
-        return DeliveryView.of(deliveries.markDelivered(actor, orderId));
     }
 
     @GetMapping("/{orderId}/track")

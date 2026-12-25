@@ -12,7 +12,7 @@ Trình duyệt (UI)
  API Gateway (8080) ──── hỏi địa chỉ ────► Eureka – Service Discovery (8761)
       │ định tuyến theo đường dẫn /api/...
       ├─► staff-service        (8081)  M08  Nhân viên, đăng nhập
-      ├─► branch-service       (8082)  M09  Chi nhánh, kho vật tư
+      ├─► branch-service       (8082)  M09  Chi nhánh, kho vật tư, phiếu nhập/xuất kho
       ├─► catalog-service      (8083)  M01  Dịch vụ, gói, bảng giá     – Composite, Strategy, Prototype
       ├─► order-service        (8084)  M02, M03, M10 Khách hàng, đơn, báo cáo – Builder, Facade
       ├─► processing-service   (8085)  M04, M05 Xử lý đơn, giao nhận, GPS – State, Observer
@@ -26,18 +26,34 @@ Trình duyệt (UI)
 - (Tùy chọn) Python 3 để chạy kiểm thử end-to-end
 
 ## 2. Chạy hệ thống (Windows)
-1. `build.bat` – build toàn bộ và chạy 42 unit test (TC01–TC30 trừ TC21, cùng TC36, TC37, TC40, TC41, TC42 và các ca phân quyền, kiểm tra đầu vào). Chạy khi hệ thống đang tắt.
+1. `build.bat` – build toàn bộ và chạy 45 unit test (TC01–TC30 trừ TC21, cùng TC36, TC37, TC40–TC44 và các ca phân quyền, kiểm tra đầu vào). Chạy khi hệ thống đang tắt.
 2. `start-all.bat` – mở 9 cửa sổ, mỗi cửa sổ là một service. Lần chạy đầu, mỗi service tự tạo file CSDL của mình trong thư mục `data/` và nạp dữ liệu mẫu.
 3. Đợi khoảng 60 giây, mở:
    - Giao diện: <http://localhost:8080>
    - Eureka dashboard (danh sách service đang chạy): <http://localhost:8761>
 4. Tài khoản demo (mật khẩu `123456`): `admin`, `letan`, `xuly`, `giaonhan`, `kho`.
-5. `run-e2e.bat` – kiểm thử end-to-end qua Gateway (11 ca: TC21, TC31, TC34, TC35, TC38, TC39...).
+5. `run-e2e.bat` – kiểm thử end-to-end qua Gateway (12 ca: TC21, TC31, TC34, TC35, TC38, TC39, phiếu kho...).
    `run-e2e.bat --failover` thêm TC32, TC33 (script nhắc bạn tắt/bật service).
 6. `stop-all.bat` – tắt toàn bộ. Dữ liệu vẫn còn trong `data/`, lần bật sau dùng tiếp.
 7. `reset-data.bat` – xóa thư mục `data/` để quay về dữ liệu mẫu ban đầu (chạy sau `stop-all.bat`, ví dụ trước buổi demo).
 
 Linux/macOS: `mvn clean package`, rồi chạy `java -jar <service>/target/<service>.jar` cho discovery-server trước, các service sau.
+
+### Quy trình xử lý đơn
+Khách luôn mang đồ đến cửa hàng. Khi lập đơn, lễ tân chọn hình thức nhận lại đồ: **khách tự đến lấy** hoặc **giao tận nhà** (cần địa chỉ giao).
+Mỗi bước chỉ một vai trò được chuyển (quy định trong các lớp trạng thái của mẫu State):
+
+| Bước | Ai chuyển | Khi nào có |
+|---|---|---|
+| Đã tiếp nhận | (lễ tân tạo đơn) | luôn có |
+| Đang giặt | NV xử lý | luôn có |
+| Đang ủi/hoàn thiện | NV xử lý | đơn có dịch vụ là/ủi |
+| Sẵn sàng giao | NV xử lý | luôn có |
+| Đang giao | NV giao nhận được phân công | giao tận nhà |
+| Hoàn tất | NV giao nhận được phân công | giao tận nhà |
+| Hoàn tất | NV tiếp nhận (giao đồ tại quầy) | khách tự đến lấy |
+
+> Phiên bản này đổi cấu trúc CSDL của order-service và processing-service: nếu đã từng chạy bản cũ, chạy `stop-all.bat` rồi `reset-data.bat` trước khi bật lại.
 
 ## 3. Cấu trúc thư mục
 | Thư mục | Nội dung |
@@ -64,7 +80,7 @@ cộng thêm `client` (gọi service khác bằng OpenFeign) và `integration` (
 | Adapter | payment-service, notification-service | `PaymentGatewayAdapter`, `SmsSenderAdapter` | TC17, TC19, TC20 |
 | Facade | order-service | `OrderProcessFacade` (bù trừ kiểu Saga) | TC07, TC21, TC29, TC36 |
 | Strategy | catalog-service | `PricingStrategy`, `PerKgPricing`, `PerItemPricing` | TC04, TC05 |
-| State | processing-service | `OrderState`, `OrderStates`, `OrderProcessing` | TC12–TC14 |
+| State | processing-service | `OrderState`, `OrderStates`, `OrderProcessing` (mỗi trạng thái quyết định bước kế tiếp và vai trò được chuyển) | TC12–TC14, TC23, TC37 |
 | Observer | processing-service → notification-service | `OrderStatusPublisher`, `NotificationListener` | TC15, TC16, TC32 |
 
 ## 5. Danh sách API chính (gọi qua Gateway, cổng 8080)
@@ -73,14 +89,15 @@ cộng thêm `client` (gọi service khác bằng OpenFeign) và `integration` (
 | POST | `/api/auth/login` | staff |
 | GET/POST | `/api/staff`, GET `/api/staff/{id}` | staff |
 | GET/POST | `/api/branches`, PUT `/api/branches/{id}/active?value=` | branch |
-| GET | `/api/inventory/{branchId}`, POST `/api/inventory/{branchId}/receive` · `/issue` | branch |
+| GET | `/api/inventory/{branchId}` (tồn kho), GET/POST `/api/inventory/materials` | branch |
+| GET/POST | `/api/inventory/{branchId}/vouchers` (lịch sử / lập phiếu nhập-xuất kho; lọc `?type=IN\|OUT&materialId=`), GET `/api/inventory/{branchId}/vouchers/{id}` | branch |
 | GET/POST | `/api/catalog/services`, GET `/api/catalog/services/{id}/quote?quantity=` | catalog |
 | PUT | `/api/catalog/services/{id}/price`, POST `/api/catalog/packages`, POST `/api/catalog/packages/{id}/copy` | catalog |
 | GET/POST | `/api/customers`, GET `/api/customers/{id}/orders` | order |
 | GET/POST | `/api/orders`, GET `/api/orders/{id}/summary`, POST `/api/orders/{id}/payments` | order |
 | GET | `/api/reports/branches`, `/api/reports/service-usage` | order |
-| GET/POST | `/api/processing`, PUT `/api/processing/{orderId}/next` | processing |
-| GET | `/api/deliveries`, PUT `/api/deliveries/{orderId}/assign` · `/pickup` · `/deliver` | processing |
+| GET/POST | `/api/processing`, PUT `/api/processing/{orderId}/next` (chuyển bước; chỉ vai trò mà trạng thái hiện tại cho phép) | processing |
+| GET | `/api/deliveries`, PUT `/api/deliveries/{orderId}/assign` (phân công NV giao đơn giao tận nhà) | processing |
 | GET/POST | `/api/payments`, GET `/api/payments/order/{orderId}` | payment |
 | GET | `/api/notifications`, `/api/notifications/order/{orderId}` | notification |
 
