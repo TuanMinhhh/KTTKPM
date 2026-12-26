@@ -5,15 +5,24 @@ sequenceDiagram
     participant GW as API Gateway
     participant OF as order-service<br/>OrderProcessFacade
     participant PS as payment-service<br/>PaymentService
-    participant CR as PaymentCreators.Online<br/>(Creator)
-    participant AD as PaymentGatewayAdapter
-    participant EX as ExternalPayApi<br/>(cổng giả lập)
+    participant CR as PaymentCreators.BankTransfer<br/>(Creator)
+    participant AD as BankApiAdapter
+    participant EX as ExternalBankApi<br/>(ngân hàng giả lập)
 
-    LT->>UI: Chọn "Trực tuyến"
-    UI->>GW: POST /api/orders/{id}/payments {method: ONLINE}
-    GW->>OF: pay(actor, orderId, ONLINE)
+    LT->>UI: Chọn "Chuyển khoản (mã QR)"
+    UI->>GW: GET /api/orders/{id}/transfer-qr
+    GW->>OF: transferInfo(actor, orderId)
     OF->>OF: lấy tổng tiền đã chụp của đơn
-    OF->>PS: POST /api/payments {orderId, amount, ONLINE}
+    OF->>PS: POST /api/payments/transfer-info {orderId, amount}
+    PS->>PS: kiểm tra quyền M06, đơn chưa thanh toán
+    PS-->>OF: TransferInfo (STK, số tiền, nội dung "GIATUI DHxxx", dữ liệu QR)
+    OF-->>UI: thông tin chuyển khoản
+    UI-->>LT: hiện mã QR cho khách quét
+    Note over EX: Khách quét QR và chuyển tiền<br/>(demo: nút "Giả lập: khách đã chuyển khoản")
+    LT->>UI: Bấm "Xác nhận đã nhận tiền"
+    UI->>GW: POST /api/orders/{id}/payments {method: BANK_TRANSFER}
+    GW->>OF: pay(actor, orderId, BANK_TRANSFER)
+    OF->>PS: POST /api/payments {orderId, amount, BANK_TRANSFER}
     PS->>PS: kiểm tra quyền M06 (MANAGE)
     alt không có quyền
         PS-->>OF: 403
@@ -21,24 +30,24 @@ sequenceDiagram
         PS-->>OF: 400 "đã được thanh toán"
     else hợp lệ
         PS->>CR: pay(orderId, amount)
-        create participant PP as OnlinePaymentProcessor<br/>(Product)
+        create participant PP as BankTransferPaymentProcessor<br/>(Product)
         CR->>PP: createProcessor() – Factory Method
         CR->>PP: process(orderId, amount)
-        PP->>AD: charge(orderId, amount)
-        AD->>EX: makeCharge(ref, amount)
-        alt cổng chấp nhận
-            EX-->>AD: code "00", TXN000001
-            AD-->>PP: GatewayResponse(approved = true)
+        PP->>AD: checkTransfer("GIATUI DHxxx", amount)
+        AD->>EX: listIncoming(số tài khoản)
+        EX-->>AD: danh sách giao dịch tiền vào
+        alt có giao dịch đúng nội dung, đủ tiền
+            AD-->>PP: TransferCheck(received = true, FT000001)
             PP-->>CR: PaymentResult(success)
             CR-->>PS: Payment (PAID)
-        else cổng từ chối
-            EX-->>AD: code "51" – số dư không đủ
-            AD-->>PP: GatewayResponse(approved = false)
+            PS->>PS: lưu bản ghi thanh toán
+            PS-->>OF: 201 Created (Đã thanh toán)
+        else chưa nhận hoặc nhận thiếu tiền
+            AD-->>PP: TransferCheck(received = false, "chưa nhận được tiền")
             PP-->>CR: PaymentResult(fail)
-            CR-->>PS: Payment (FAILED)
+            CR-->>PS: Payment (chưa xác nhận)
+            PS-->>OF: kết quả, không lưu – đơn vẫn Chưa thanh toán
         end
-        PS->>PS: lưu bản ghi thanh toán
-        PS-->>OF: 201 Created (Payment)
     end
     OF-->>GW: kết quả
-    GW-->>UI: Thành công / Thất bại (có thể thu lại)
+    GW-->>UI: Thành công / "Ngân hàng chưa nhận được tiền" (bấm xác nhận lại sau)

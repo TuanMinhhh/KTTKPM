@@ -15,6 +15,9 @@ public interface PaymentClient {
     @PostMapping("/api/payments")
     Payment pay(@RequestBody PayRequest request);
 
+    @PostMapping("/api/payments/transfer-info")
+    TransferInfo transferInfo(@RequestBody TransferRequest request);
+
     @GetMapping("/api/payments/order/{orderId}")
     PaymentStatus statusOf(@PathVariable("orderId") String orderId);
 
@@ -22,6 +25,10 @@ public interface PaymentClient {
     List<Payment> all();
 
     record PayRequest(String orderId, long amount, String method) {}
+
+    record TransferRequest(String orderId, long amount) {}
+
+    record TransferInfo(String bankName, String accountNo, String accountName, long amount, String content, String qrData) {}
 
     record Payment(String id, String orderId, String method, long amount, String status,
                    String reference, LocalDateTime time, String message) {}

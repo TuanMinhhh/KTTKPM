@@ -81,6 +81,12 @@ public class OrderController {
         return facade.summary(actor, id);
     }
 
+    /** Chuyển khoản: thông tin tài khoản, số tiền, nội dung và dữ liệu mã QR cho khách quét. */
+    @GetMapping("/api/orders/{id}/transfer-qr")
+    public PaymentClient.TransferInfo transferQr(CurrentUser actor, @PathVariable String id) {
+        return facade.transferInfo(actor, id);
+    }
+
     @PostMapping("/api/orders/{id}/payments")
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentClient.Payment pay(CurrentUser actor, @PathVariable String id, @RequestBody PayRequest req) {

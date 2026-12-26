@@ -18,6 +18,7 @@ import reactor.core.publisher.Mono;
  * Những API này chỉ dành cho service gọi service (qua Feign + Eureka, không đi qua Gateway):
  *  - POST /api/processing                      order-service khởi tạo hồ sơ xử lý
  *  - POST /api/payments                        order-service (Facade) gửi số tiền đã chụp của đơn
+ *  - POST /api/payments/transfer-info          order-service lấy thông tin chuyển khoản theo số tiền đã chụp
  *  - POST /api/notifications/order-status      processing-service báo đổi trạng thái
  * Nhờ vậy người dùng không thể tự tạo hồ sơ xử lý giả, tự khai số tiền thanh toán hay gửi SMS giả.
  */
@@ -29,6 +30,7 @@ public class InternalApiFilter implements GlobalFilter, Ordered {
     private static final List<Rule> INTERNAL = List.of(
         new Rule(HttpMethod.POST, "/api/processing"),
         new Rule(HttpMethod.POST, "/api/payments"),
+        new Rule(HttpMethod.POST, "/api/payments/transfer-info"),
         new Rule(HttpMethod.POST, "/api/notifications/order-status"));
 
     @Override

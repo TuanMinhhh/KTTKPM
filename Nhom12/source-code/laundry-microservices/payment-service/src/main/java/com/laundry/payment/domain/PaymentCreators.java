@@ -9,12 +9,8 @@ public final class PaymentCreators {
     }
 
     public static final class BankTransfer extends PaymentCreator {
-        @Override protected PaymentProcessor createProcessor() { return new BankTransferPaymentProcessor(); }
-    }
-
-    public static final class Online extends PaymentCreator {
-        private final PaymentGateway gateway;
-        public Online(PaymentGateway gateway) { this.gateway = gateway; }
-        @Override protected PaymentProcessor createProcessor() { return new OnlinePaymentProcessor(gateway); }
+        private final BankGateway bank;
+        public BankTransfer(BankGateway bank) { this.bank = bank; }
+        @Override protected PaymentProcessor createProcessor() { return new BankTransferPaymentProcessor(bank); }
     }
 }

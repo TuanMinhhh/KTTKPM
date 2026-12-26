@@ -15,24 +15,24 @@ classDiagram
         class ExternalSmsApi {
             +sendText(msisdn, body) int
         }
-        class OnlinePaymentProcessor {
+        class BankTransferPaymentProcessor {
             <<payment-service>>
             +process(orderId, amount) PaymentResult
         }
-        class PaymentGateway {
+        class BankGateway {
             <<interface>>
-            +charge(orderId, amount) GatewayResponse
+            +checkTransfer(content, amount) TransferCheck
         }
-        class PaymentGatewayAdapter {
-            -api ExternalPayApi
-            +charge(orderId, amount) GatewayResponse
+        class BankApiAdapter {
+            -api ExternalBankApi
+            +checkTransfer(content, amount) TransferCheck
         }
-        class ExternalPayApi {
-            +makeCharge(ref, amountVnd) ChargeResult
+        class ExternalBankApi {
+            +listIncoming(accountNo) List~IncomingTxn~
         }
     NotificationService --> SmsSender : Client → Target
     SmsSender <|.. SmsSenderAdapter
     SmsSenderAdapter --> ExternalSmsApi : Adaptee (0901… → +84901…)
-    OnlinePaymentProcessor --> PaymentGateway : Client → Target
-    PaymentGateway <|.. PaymentGatewayAdapter
-    PaymentGatewayAdapter --> ExternalPayApi : Adaptee ("00" → approved)
+    BankTransferPaymentProcessor --> BankGateway : Client → Target
+    BankGateway <|.. BankApiAdapter
+    BankApiAdapter --> ExternalBankApi : Adaptee (lọc giao dịch theo nội dung, cộng tiền)

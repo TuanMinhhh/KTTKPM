@@ -33,7 +33,7 @@
 | catalog-service | 8083 | M01 | dịch vụ, gói | Composite, Strategy, Prototype | – |
 | order-service | 8084 | M02, M03, M10 + Facade | khách hàng, đơn hàng | Builder, Facade | catalog, branch, processing, payment |
 | processing-service | 8085 | M04, M05 | hồ sơ xử lý, giao nhận | State, Observer, Adapter (GPS) | staff, notification |
-| payment-service | 8086 | M06 | thanh toán | Factory Method, Adapter (cổng TT) | – |
+| payment-service | 8086 | M06 | thanh toán | Factory Method, Adapter (ngân hàng) | – |
 | notification-service | 8087 | M07 | thông báo | Adapter (SMS), Singleton (SystemConfig) | – |
 
 **Lý do gộp (đưa vào Ch2):** khách hàng chỉ phục vụ tạo đơn → chung order-service; giao nhận là một phần vòng đời xử lý đơn → chung processing-service;

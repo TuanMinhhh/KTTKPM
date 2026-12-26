@@ -206,17 +206,31 @@ public static final class Ready implements OrderState {
 
 <h2 id="thu-tien">7. Thu tiền</h2>
 <div class="card">
-<div class="life"><b>Đời thường:</b> thu ngân không tự nghĩ ra số tiền mà đọc tổng tiền trên phiếu; trả tiền mặt, chuyển khoản hay quẹt thẻ thì mỗi cách có quy trình riêng.</div>
-<div class="flow">Tab Đơn hàng → chọn đơn → bấm "Tiền mặt" / "Chuyển khoản" / "Trực tuyến"
-Giao diện ──POST /api/orders/DH001/payments {method}──► order-service (Facade.pay)
+<div class="life"><b>Đời thường:</b> thu ngân không tự nghĩ ra số tiền mà đọc tổng tiền trên phiếu; trả tiền mặt thì đếm tiền là xong, chuyển khoản thì phải mở app ngân hàng xem tiền đã về chưa – mỗi cách có quy trình riêng.</div>
+<div class="flow">Tab Đơn hàng → chọn đơn → bấm "Tiền mặt" hoặc "Chuyển khoản (mã QR)"
+
+TIỀN MẶT:
+Giao diện ──POST /api/orders/DH001/payments {method: CASH}──► order-service (Facade.pay)
    1. lấy TỔNG TIỀN ĐÃ CHỤP của đơn (người dùng không tự khai số tiền)
    2. ──► payment-service (API nội bộ POST /api/payments): kiểm tra quyền M06, đơn chưa thanh toán
-   3. Factory Method: PaymentCreators chọn bộ xử lý theo phương thức
-        CASH → CashPaymentProcessor · BANK_TRANSFER → BankTransferPaymentProcessor (mã CK-…)
-        ONLINE → OnlinePaymentProcessor ──► Adapter ──► cổng thanh toán bên ngoài (giả lập)
-   4. lưu giao dịch (PAID / FAILED) → giao diện báo thành công hoặc thất bại</div>
-<p>Gateway <b>chặn</b> gọi thẳng <code>POST /api/payments</code> từ bên ngoài (TC38) – nhờ vậy không ai tự khai số tiền. Thu tiền không làm thay đổi trạng thái xử lý (QĐ07, TC21). Đơn đã thanh toán mà thu lại → bị từ chối (TC22).</p>
-<p class="path">order-service/.../facade/OrderProcessFacade.java (pay) · payment-service/.../service/PaymentService.java · domain/PaymentCreator.java, PaymentCreators.java · integration/PaymentGatewayAdapter.java, ExternalPayApi.java · api-gateway/.../InternalApiFilter.java · TC18–TC22, TC38</p>
+   3. Factory Method: PaymentCreators.Cash → CashPaymentProcessor
+   4. Đã thanh toán ngay, mã TM-DH001 → lưu giao dịch
+
+CHUYỂN KHOẢN (3 bước):
+ a. Hiện mã QR: Giao diện ──GET /api/orders/DH001/transfer-qr──► order-service (Facade.transferInfo)
+      lấy tổng tiền đã chụp ──► payment-service (API nội bộ POST /api/payments/transfer-info)
+      trả về: Ngân hàng giả lập · STK 0000123456789 · CHUỖI GIẶT ỦI DEMO · số tiền · nội dung "GIATUI DH001"
+      → giao diện vẽ mã QR
+ b. Khách quét QR và chuyển tiền
+      (demo: bấm "Giả lập: khách đã chuyển khoản" → POST /api/payments/simulate/bank-transfer)
+ c. Lễ tân bấm "Xác nhận đã nhận tiền" ──POST /api/orders/DH001/payments {method: BANK_TRANSFER}──► Facade.pay
+      ──► payment-service: Factory Method PaymentCreators.BankTransfer → BankTransferPaymentProcessor
+      ──► Adapter BankApiAdapter ──► ngân hàng (giả lập, ExternalBankApi): lọc tiền vào theo nội dung, cộng số tiền
+      nhận đủ   → Đã thanh toán, mã FT000001 → lưu giao dịch
+      chưa nhận → "Ngân hàng chưa nhận được tiền chuyển khoản." · nhận thiếu → "mới nhận X đ, còn thiếu Y đ"
+                  → KHÔNG lưu, đơn vẫn "Chưa thanh toán", lát nữa bấm xác nhận lại</div>
+<p>Gateway <b>chặn</b> gọi thẳng <code>POST /api/payments</code> và <code>POST /api/payments/transfer-info</code> từ bên ngoài (TC38) – nhờ vậy không ai tự khai số tiền. Thu tiền không làm thay đổi trạng thái xử lý (QĐ07, TC21). Đơn đã thanh toán mà thu lại → bị từ chối (TC22).</p>
+<p class="path">order-service/.../facade/OrderProcessFacade.java (pay) · payment-service/.../service/PaymentService.java · domain/PaymentCreator.java, PaymentCreators.java · domain/BankTransferPaymentProcessor.java, BankGateway.java, TransferInfo.java · integration/BankApiAdapter.java, ExternalBankApi.java · api-gateway/.../InternalApiFilter.java · TC18–TC22, TC38</p>
 </div>
 
 <h2 id="bang-gia">8. Admin quản lý dịch vụ, gói và giá</h2>
@@ -257,7 +271,7 @@ Giao diện ──POST /api/orders/DH001/payments {method}──► order-servic
 <div class="card">
 <div class="table-wrap"><table>
 <tr><th>Sự cố</th><th>Cách tạo</th><th>Thử gì</th><th>Kết quả đúng</th><th>Nhờ đâu</th></tr>
-<tr><td>Cổng thanh toán từ chối</td><td>Admin → Hệ thống → "Cổng thanh toán từ chối giao dịch online kế tiếp"</td><td>Lễ tân thu tiền một đơn bằng <b>Trực tuyến</b></td><td>Báo thất bại, đơn vẫn chưa thanh toán; bấm lại thì thành công (lỗi chỉ cài 1 lần)</td><td>Adapter cổng thanh toán</td></tr>
+<tr><td>Khách chưa chuyển khoản mà đã bấm xác nhận</td><td>Lễ tân chọn đơn → "Chuyển khoản (mã QR)" → bấm ngay "Xác nhận đã nhận tiền"</td><td>Sau đó bấm "Giả lập: khách đã chuyển khoản" rồi bấm "Xác nhận đã nhận tiền" lần nữa</td><td>Lần đầu báo "Ngân hàng chưa nhận được tiền", đơn vẫn chưa thanh toán; lần sau thành công, mã FT…</td><td>Adapter ngân hàng (<code>BankApiAdapter</code>)</td></tr>
 <tr><td>Nhà mạng SMS lỗi</td><td>Admin → "Nhà cung cấp SMS bị lỗi" (tắt bằng "SMS hoạt động lại")</td><td>NV xử lý chuyển trạng thái một đơn</td><td>Đơn vẫn chuyển; tab Thông báo có tin "Chưa gửi được"</td><td>Adapter SMS</td></tr>
 <tr><td>notification-service tắt hẳn</td><td>Đóng cửa sổ service, chờ ~45 giây</td><td>NV xử lý chuyển trạng thái</td><td>Vẫn chuyển được, mất tin nhắn lần đó (TC32)</td><td>Observer bắt lỗi trong <code>publish()</code></td></tr>
 <tr><td>catalog-service tắt</td><td>Đóng cửa sổ, chờ ~45 giây</td><td>Lễ tân tạo đơn</td><td>Báo 503 nêu tên catalog-service; xem đơn, thu tiền vẫn được (TC33)</td><td>Gateway/Feign báo lỗi rõ ràng</td></tr>

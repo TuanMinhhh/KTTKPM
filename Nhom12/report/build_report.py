@@ -69,7 +69,7 @@ set_rich(P(61), "**Tài liệu tham khảo và phụ lục:** Danh mục tài li
 # CHƯƠNG 1 – bổ sung yêu cầu phi chức năng của kiến trúc phân tán
 # =====================================================================================
 nfr = T(187)
-add_row_like_last(nfr, ["NFR10", "Khả năng chịu lỗi", "Lỗi hoặc ngừng hoạt động của một chức năng phụ trợ (thông báo, thanh toán trực tuyến) "
+add_row_like_last(nfr, ["NFR10", "Khả năng chịu lỗi", "Lỗi hoặc ngừng hoạt động của một chức năng phụ trợ (thông báo, xác nhận chuyển khoản với ngân hàng) "
                                                        "không được làm ngừng việc tiếp nhận và xử lý đơn hàng."])
 add_row_like_last(nfr, ["NFR11", "Triển khai và mở rộng độc lập", "Có thể nâng cấp, khởi động lại hoặc chạy thêm bản sao của từng nhóm chức năng "
                                                                    "mà không phải dừng toàn bộ hệ thống."])
@@ -93,7 +93,7 @@ SERVICES = [
     ("catalog-service", "8083", "M01", "Dịch vụ, gói dịch vụ, bảng giá, báo giá", "Dịch vụ, gói dịch vụ", "QĐ06 (nguồn giá)"),
     ("order-service", "8084", "M02, M03, M10", "Khách hàng; tạo, tra cứu đơn; điều phối quy trình đơn (Facade); báo cáo", "Khách hàng, đơn hàng, dòng đơn (giá đã chụp)", "QĐ01, QĐ02, QĐ04, QĐ06"),
     ("processing-service", "8085", "M04, M05", "Trạng thái xử lý đơn theo vai trò từng bước; giao tận nhà, GPS mô phỏng", "Hồ sơ xử lý, lịch sử trạng thái, giao nhận, điểm GPS", "QĐ02, QĐ03, QĐ07"),
-    ("payment-service", "8086", "M06", "Thanh toán tiền mặt, chuyển khoản, trực tuyến", "Thanh toán", "QĐ07"),
+    ("payment-service", "8086", "M06", "Thanh toán tiền mặt, chuyển khoản qua mã QR", "Thanh toán", "QĐ07"),
     ("notification-service", "8087", "M07", "Gửi và lưu thông báo cho khách", "Thông báo", "–"),
 ]
 
@@ -130,7 +130,7 @@ def chapter2():
                "khách hàng và đơn, xử lý và giao nhận, thanh toán, thông báo, nhân viên, chi nhánh và kho – chúng chỉ liên kết với nhau qua mã đơn hàng."),
         bullet("**Hệ thống nhiều chi nhánh, tải không đều:** khối tiếp nhận và xử lý đơn tăng theo số chi nhánh, trong khi danh mục dịch vụ hay nhân viên "
                "ít thay đổi; cần mở rộng riêng phần chịu tải thay vì nhân bản cả hệ thống."),
-        bullet("**Kết nối hệ thống bên ngoài dễ lỗi:** SMS, cổng thanh toán, GPS. Lỗi ở các phần phụ trợ không được làm ngừng việc tiếp nhận và xử lý đơn (NFR10)."),
+        bullet("**Kết nối hệ thống bên ngoài dễ lỗi:** SMS, ngân hàng, GPS. Lỗi ở các phần phụ trợ không được làm ngừng việc tiếp nhận và xử lý đơn (NFR10)."),
         bullet("**Quy tắc dữ liệu có tính cục bộ:** QĐ06 chỉ yêu cầu sao chép giá vào đơn tại thời điểm tạo; QĐ07 yêu cầu trạng thái xử lý và trạng thái "
                "thanh toán độc lập – hai trạng thái này có thể thuộc hai thành phần khác nhau mà không cần giao dịch chung."),
         bullet("**Phát triển song song:** nhóm 4 người, mỗi người phụ trách một nhóm chức năng; cần ranh giới để làm, kiểm thử và triển khai độc lập (NFR09, NFR11)."),
@@ -173,7 +173,7 @@ def chapter2():
             ("API Gateway (8080)", "Spring Cloud Gateway", "Điểm vào duy nhất; định tuyến /api/** tới service tương ứng; cân bằng tải; trả 503 khi service đích không khả dụng; phục vụ giao diện web"),
             ("Service Discovery (8761)", "Netflix Eureka Server", "Danh bạ dịch vụ: service đăng ký tên và địa chỉ khi khởi động, gửi nhịp tim định kỳ; Gateway và service khác tra cứu theo tên"),
             ("7 microservice nghiệp vụ", "Spring Boot, OpenFeign, Eureka Client", "Mỗi service một nhóm nghiệp vụ, có REST API và kho dữ liệu riêng (Bảng 2.3)"),
-            ("Hệ thống bên ngoài (giả lập)", "Lớp mô phỏng trong service", "Cổng thanh toán, nhà cung cấp SMS, nguồn GPS; được che sau Adapter"),
+            ("Hệ thống bên ngoài (giả lập)", "Lớp mô phỏng trong service", "Ngân hàng, nhà cung cấp SMS, nguồn GPS; được che sau Adapter"),
             ("Thư viện dùng chung laundry-common", "Java", "Ngoại lệ, định dạng lỗi, kiểm tra quyền theo vai trò, cấu hình gọi REST; không chứa nghiệp vụ"),
         ], [2300, 2200, 4860]),
         heading("2.4.2. Các ràng buộc của kiến trúc"),
@@ -243,7 +243,7 @@ def chapter2():
             ("Open/Closed", "Thêm phương thức thanh toán, cách tính giá, trạng thái xử lý bằng lớp mới (Factory Method, Strategy, State) mà không sửa mã cũ"),
             ("Liskov Substitution", "Các PaymentProcessor, PricingStrategy, OrderState thay thế được cho nhau qua giao diện chung"),
             ("Interface Segregation", "Mỗi Feign client chỉ khai báo đúng API cần dùng của service kia (CatalogClient chỉ có quote)"),
-            ("Dependency Inversion", "Nghiệp vụ phụ thuộc giao diện SmsSender, PaymentGateway, GpsProvider, không phụ thuộc lớp giả lập cụ thể"),
+            ("Dependency Inversion", "Nghiệp vụ phụ thuộc giao diện SmsSender, BankGateway, GpsProvider, không phụ thuộc lớp giả lập cụ thể"),
             ("High cohesion", "Các chức năng thay đổi cùng nhau nằm trong cùng service (xử lý và giao nhận)"),
             ("Low coupling", "Service chỉ biết API của nhau, không chia sẻ dữ liệu; phụ thuộc không vòng; thông báo qua Observer"),
         ], [2400, 6960]),
@@ -284,7 +284,7 @@ def chapter2():
             ("State", "processing-service", "Hành vi của đơn theo từng trạng thái xử lý", "Tú"),
             ("Observer", "processing-service → notification-service", "Tự động thông báo khi trạng thái đổi, cô lập lỗi", "Tú"),
             ("Factory Method", "payment-service", "Tạo bộ xử lý theo phương thức thanh toán", "Trường"),
-            ("Adapter", "payment-service, notification-service", "Đưa API cổng thanh toán, SMS bên ngoài về giao diện của hệ thống", "Trường"),
+            ("Adapter", "payment-service, notification-service", "Đưa API ngân hàng, SMS bên ngoài về giao diện của hệ thống", "Trường"),
             ("Singleton", "laundry-common (dùng ở các service)", "Cấu hình dùng chung trong một service", "Trường"),
             ("API Gateway, Service Discovery", "api-gateway, discovery-server", "Mẫu kiến trúc microservice (mục 4.5)", "Minh"),
             ("Database per Service", "Mọi service", "Mỗi service sở hữu dữ liệu riêng (mục 2.7, 4.5)", "Cả nhóm"),
@@ -338,11 +338,12 @@ def chapter3_tail():
              "Nếu notification-service tắt, lỗi bị bắt lại và đơn vẫn chuyển trạng thái."),
         image(doc, DIA / "H3_2_seq_cap_nhat_trang_thai.png", max_height_cm=20),
         cap_fig("Hình 3.5. Biểu đồ tuần tự: cập nhật trạng thái xử lý"),
-        heading("3.4.3. Thanh toán trực tuyến"),
-        para("Facade ở order-service lấy tổng tiền đã chụp của đơn rồi gửi sang payment-service. PaymentService chọn Creator theo phương thức (Factory Method); "
-             "bộ xử lý trực tuyến gọi cổng thanh toán qua PaymentGatewayAdapter (Adapter)."),
+        heading("3.4.3. Thanh toán chuyển khoản qua mã QR"),
+        para("Chuyển khoản gồm hai bước. Bước 1: Facade ở order-service lấy tổng tiền đã chụp của đơn, payment-service trả thông tin tài khoản và mã QR với nội dung gắn mã đơn; khách quét QR và chuyển tiền. "
+             "Bước 2: NV bấm xác nhận, PaymentService chọn Creator theo phương thức (Factory Method); bộ xử lý chuyển khoản hỏi ngân hàng qua BankApiAdapter (Adapter) xem đã nhận đủ tiền chưa. "
+             "Chưa nhận hoặc nhận thiếu thì đơn vẫn Chưa thanh toán và có thể xác nhận lại."),
         image(doc, DIA / "H3_3_seq_thanh_toan.png", max_height_cm=20),
-        cap_fig("Hình 3.6. Biểu đồ tuần tự: thanh toán trực tuyến"),
+        cap_fig("Hình 3.6. Biểu đồ tuần tự: thanh toán chuyển khoản qua mã QR"),
         heading("3.4.4. Phân công và giao tận nhà"),
         para("NV tiếp nhận (hoặc quản trị viên) phân công: DeliveryService hỏi staff-service để chắc chắn người được chọn là nhân viên giao nhận; có thể đổi người khi hồ sơ còn "
              "Chờ phân công hoặc Đã phân công. Khi đơn đã Sẵn sàng giao, NV giao được phân công gọi cùng API chuyển bước PUT /api/processing/{orderId}/next hai lần: "
@@ -378,7 +379,7 @@ def chapter3_tail():
             ("catalog-service", "ServiceComponent, BasicService, ServicePackage, PricingStrategy", "Dịch vụ, gói dịch vụ và cách tính giá"),
             ("order-service", "Order, OrderLine, OrderBuilder, OrderProcessFacade, Customer", "Đơn hàng với giá đã chụp, điều phối quy trình"),
             ("processing-service", "OrderProcessing, OrderState, OrderStatusPublisher, Delivery", "Trạng thái xử lý, sự kiện, giao nhận"),
-            ("payment-service", "Payment, PaymentCreator, PaymentProcessor, PaymentGatewayAdapter", "Thanh toán theo phương thức"),
+            ("payment-service", "Payment, PaymentCreator, PaymentProcessor, TransferInfo, BankApiAdapter", "Thanh toán tiền mặt, chuyển khoản qua mã QR"),
             ("notification-service", "Notification, SmsSender, SmsSenderAdapter", "Thông báo cho khách"),
             ("branch-service", "Branch, Material, StockItem, StockVoucher (phiếu nhập/xuất)", "Chi nhánh và kho theo chi nhánh"),
             ("staff-service", "Employee, StaffService", "Nhân viên và tài khoản"),
@@ -432,7 +433,7 @@ set_rich(P(422), "**Giải pháp.** OrderBuilder cho gán từng thông tin bằ
 set_rich(P(439), "**Lợi ích và lưu ý.** Mã tạo đơn dễ đọc, các quy tắc kiểm tra tập trung một nơi và đối tượng Order tạo ra luôn hợp lệ, bất biến. Lưu ý Builder "
                  "phụ thuộc CatalogClient (lời gọi qua mạng) khi thêm dòng; nếu catalog-service không phản hồi thì không tạo được đơn và người dùng nhận thông báo 503.")
 set_rich(P(444), "**Vị trí áp dụng.** catalog-service: API POST /api/catalog/packages/{id}/copy; ví dụ nhân bản gói \"Combo Giặt-Sấy-Là\" thành \"Combo Mùa hè\" với mức giảm 15%.")
-set_rich(P(462), "**Vị trí áp dụng.** Gói integration của payment-service và notification-service; OnlinePaymentProcessor và NotificationService chỉ làm việc với giao diện.")
+set_rich(P(462), "**Vị trí áp dụng.** Gói integration của payment-service và notification-service; BankTransferPaymentProcessor và NotificationService chỉ làm việc với giao diện.")
 set_rich(P(481), "**Vị trí áp dụng.** catalog-service; API báo giá trả về giá của dịch vụ đơn hay gói theo cùng một cách, nên order-service không cần phân biệt.")
 set_rich(P(495), "Thành viên phụ trách: Cao Đức Anh. Ca kiểm thử: TC07, TC21, TC29, TC33.")
 set_rich(P(496), "**Vấn đề.** Tạo một đơn hàng đòi hỏi phối hợp nhiều service: lấy giá (catalog-service), kiểm tra chi nhánh (branch-service), lưu đơn (order-service), "
@@ -532,7 +533,7 @@ set_rich(P(570), "**4.6. Phối hợp các mẫu trong một luồng nghiệp v�
 set_rich(P(575), "**4.7. Đánh giá việc áp dụng**")
 set_rich(P(580), "**4.8. Kết luận chương 4**")
 set_rich(P(571), "Các mẫu thiết kế không đứng riêng lẻ mà phối hợp với nhau trong cùng một luồng, kể cả khi luồng đi qua nhiều service. "
-                 "Bảng 4.3 theo dõi luồng tạo một đơn giao tận nhà rồi thanh toán trực tuyến, chỉ ra mẫu nào tham gia ở từng bước.")
+                 "Bảng 4.3 theo dõi luồng tạo một đơn giao tận nhà rồi thanh toán chuyển khoản, chỉ ra mẫu nào tham gia ở từng bước.")
 for i in (572, 577):
     t = text_of(i)
     set_rich(P(i), t.replace("Bảng 4.3", "Bảng 4.4").replace("Bảng 4.2", "Bảng 4.3"))
@@ -564,8 +565,8 @@ UNIT_TESTS = [
     ("TC16", "Observer", "processing", "Bên nhận lỗi: đơn vẫn chuyển trạng thái, ghi nhận 1 lần lỗi"),
     ("TC17", "Adapter", "notification", "SMS lỗi 500: thông báo ghi nhận chưa gửi được"),
     ("TC18", "Factory Method", "payment", "Tiền mặt, chuyển khoản: Đã thanh toán, mã TM-/CK-"),
-    ("TC19", "Adapter", "payment", "Thanh toán trực tuyến thành công, mã TXN..."),
-    ("TC20", "Adapter", "payment", "Cổng từ chối lần 1 (vẫn Chưa thanh toán), lần 2 thành công"),
+    ("TC19", "Adapter", "payment", "Tạo QR đúng số tiền, nội dung; khách chuyển → ngân hàng xác nhận → Đã thanh toán, mã FT..."),
+    ("TC20", "Adapter", "payment", "Ngân hàng chưa nhận / nhận thiếu → vẫn Chưa thanh toán; chuyển đủ thì xác nhận thành công"),
     ("TC22", "QĐ07", "payment", "Thanh toán lại đơn đã thanh toán bị từ chối"),
     ("TC23", "Giao tận nhà, GPS", "processing", "Phân công → NV xử lý đến Sẵn sàng giao → NV giao: Đang giao (6 điểm GPS) → Hoàn tất; hồ sơ giao Đã giao"),
     ("TC24", "Giao tận nhà", "processing", "Chỉ NV tiếp nhận/quản trị được phân công; phân công sai vai trò bị từ chối; chưa phân công thì chưa giao được; NV giao khác bị từ chối quyền; đang giao thì không đổi người"),
@@ -629,7 +630,7 @@ def chapter5():
             ("catalog-service", "catalog.*", "ServiceComponent, BasicService, ServicePackage, PricingStrategy, CatalogService"),
             ("order-service", "order.*", "OrderBuilder, Order, OrderService, OrderProcessFacade, ReportService, CatalogClient, ProcessingClient, PaymentClient"),
             ("processing-service", "processing.*", "OrderProcessing, OrderStates, OrderStatusPublisher, NotificationListener, DeliveryService, SimulatedGpsProvider"),
-            ("payment-service", "payment.*", "PaymentCreator, PaymentCreators, PaymentProcessor, PaymentGatewayAdapter, ExternalPayApi"),
+            ("payment-service", "payment.*", "PaymentCreator, PaymentCreators, PaymentProcessor, TransferInfo, BankApiAdapter, ExternalBankApi"),
             ("notification-service", "notification.*", "NotificationService, SmsSenderAdapter, ExternalSmsApi"),
         ], [2000, 2100, 5260]),
         heading("5.3. Cài đặt các điểm kiến trúc chính"),
@@ -712,7 +713,7 @@ def chapter5():
             ("2", "Đăng nhập NV tiếp nhận (tài khoản letan), tạo đơn giặt 5 kg + ủi 3 món", "API Gateway, Builder, chụp giá từ catalog-service"),
             ("3", "Quản trị đổi giá giặt thường, xem lại đơn cũ", "QĐ06 qua hai service"),
             ("4", "Đăng nhập NV xử lý (xuly), chuyển trạng thái đơn tới Sẵn sàng giao; NV tiếp nhận hoàn tất đơn khách tự lấy; mở tab Thông báo", "State (vai trò từng bước), Observer, Adapter SMS"),
-            ("5", "NV tiếp nhận thu tiền trực tuyến (quản trị viên bật giả lập cổng từ chối trước)", "Factory Method, Adapter; QĐ07"),
+            ("5", "NV tiếp nhận chọn chuyển khoản, hiện mã QR; xác nhận trước khi khách chuyển → chưa nhận được tiền; giả lập khách chuyển rồi xác nhận → thành công", "Factory Method, Adapter; QĐ07"),
             ("6", "Tạo đơn giao tận nhà; NV tiếp nhận phân công; NV xử lý giặt đến Sẵn sàng giao; NV giao bấm Bắt đầu giao → Đã giao xong, xem bản đồ", "Giao tận nhà, gọi staff-service, GPS, phân quyền theo bước"),
             ("7", "Đóng cửa sổ notification-service, chuyển trạng thái đơn", "Cô lập lỗi (NFR10)"),
             ("8", "Đóng cửa sổ catalog-service, thử tạo đơn; bật lại", "Thông báo 503, các chức năng khác vẫn chạy; triển khai độc lập"),
@@ -738,7 +739,7 @@ def chapter5():
             ("FR04", "Tiếp nhận đơn", "Đầy đủ: tạo đơn hai hình thức trả đồ (khách tự lấy, giao tận nhà), chụp giá, kiểm tra chi nhánh; tra cứu theo mã đơn; lọc đơn theo khách hàng và trạng thái xử lý", "order"),
             ("FR05", "Xử lý đơn", "Đầy đủ: 6 trạng thái (Đang giao chỉ có ở đơn giao tận nhà), mỗi bước đúng vai trò, lịch sử", "processing"),
             ("FR06, FR07", "Giao nhận, GPS", "Đầy đủ ở mức mô phỏng: phân công, giao tận nhà, bản đồ hành trình", "processing"),
-            ("FR08", "Thanh toán", "Đầy đủ ở mức mô phỏng: 3 phương thức, cổng giả lập", "payment"),
+            ("FR08", "Thanh toán", "Đầy đủ ở mức mô phỏng: tiền mặt, chuyển khoản qua mã QR, ngân hàng giả lập", "payment"),
             ("FR09", "Thông báo", "Đầy đủ ở mức mô phỏng: SMS giả lập, lưu lịch sử", "notification"),
             ("FR10", "Nhân viên", "Một phần: đăng nhập, thêm, xem nhân viên; chưa có sửa/khóa tài khoản", "staff"),
             ("FR11", "Chi nhánh, kho", "Một phần: thêm chi nhánh, bật/tắt hoạt động (chưa sửa thông tin); kho: phiếu nhập/xuất nhiều dòng, lịch sử phiếu, tồn, cảnh báo", "branch"),
@@ -769,7 +770,7 @@ conclusion = [
     bullet("**Kết quả của từng thành viên:** mỗi thành viên sở hữu một nhóm service cùng các mẫu thiết kế bên trong (Phụ lục D), trình bày được từ yêu cầu, sơ đồ đến mã và kiểm thử."),
     heading("2. Hạn chế"),
     bullet("SQLite chỉ phù hợp chạy trên một máy; mã do bộ đếm trong từng tiến trình cấp nên chưa chạy được nhiều bản sao của một service."),
-    bullet("Xác thực bằng header sau đăng nhập chỉ ở mức minh họa: gọi thẳng cổng của service (bỏ qua Gateway) có thể tự khai vai trò; cổng thanh toán, SMS và GPS đều là giả lập."),
+    bullet("Xác thực bằng header sau đăng nhập chỉ ở mức minh họa: gọi thẳng cổng của service (bỏ qua Gateway) có thể tự khai vai trò; ngân hàng, SMS và GPS đều là giả lập; mã QR chưa theo chuẩn VietQR."),
     bullet("Các service giao tiếp đồng bộ; khi một service phụ thuộc tắt thì chức năng cần nó tạm thời không dùng được (dù không làm sập service khác), và khi notification-service treo "
            "thì chuyển trạng thái phải chờ hết thời gian chờ."),
     bullet("Bù trừ khi tạo đơn chưa xử lý trường hợp processing-service đã tạo hồ sơ nhưng phản hồi quá thời gian chờ."),
@@ -822,7 +823,8 @@ def appendix():
             ("GET", "/api/deliveries, /api/deliveries/{orderId}, /track", "processing"),
             ("PUT", "/api/deliveries/{orderId}/assign", "processing"),
             ("GET, POST", "/api/payments", "payment"), ("GET", "/api/payments/order/{orderId}", "payment"),
-            ("POST", "/api/payments/simulate/fail-next (demo)", "payment"),
+            ("GET", "/api/orders/{id}/transfer-qr", "order"),
+            ("POST", "/api/payments/simulate/bank-transfer (demo)", "payment"),
             ("GET", "/api/notifications, /api/notifications/order/{orderId}, /sms-outbox", "notification"),
             ("POST", "/api/notifications/order-status", "notification"), ("POST", "/api/notifications/simulate/sms-failing?value= (demo)", "notification"),
         ], [1500, 6060, 1800]),
@@ -845,7 +847,7 @@ def appendix():
             ("Phạm Anh Tú", "processing-service, notification-service", "State, Observer", "OrderStates, OrderProcessing, OrderStatusPublisher, NotificationListener, DeliveryService",
              "TC12–TC16, TC23, TC24, TC32, TC37, TC42"),
             ("Dương Tất Trường", "payment-service, staff-service, laundry-common", "Factory Method, Adapter, Singleton",
-             "PaymentCreator, PaymentGatewayAdapter, SmsSenderAdapter, SystemConfig, FeignSupportConfig, Db, InternalApiFilter", "TC01, TC17–TC22, TC25, TC26, TC33, TC35, TC38, TC39"),
+             "PaymentCreator, BankApiAdapter, SmsSenderAdapter, SystemConfig, FeignSupportConfig, Db, InternalApiFilter", "TC01, TC17–TC22, TC25, TC26, TC33, TC35, TC38, TC39"),
         ], [1500, 1900, 1900, 2560, 1500]),
     ]
     return flatten(out)
@@ -877,6 +879,95 @@ for tbl in doc.tables:
         for c in row.cells:
             if c.text.strip().startswith("M04 gọi trực tiếp M07"):
                 set_cell(c, "processing-service gọi thẳng notification-service; notification tắt làm hỏng xử lý đơn")
+
+# ---------- Thanh toán: chỉ còn tiền mặt và chuyển khoản qua mã QR (ngân hàng xác nhận) ----------
+def _set_text(p, text):
+    if "**" in text:
+        set_rich(p._p, text)
+        return
+    runs = p.runs
+    if not runs:
+        p.add_run(text)
+        return
+    runs[0].text = text
+    for r in runs[1:]:
+        r._r.getparent().remove(r._r)
+
+
+PAYMENT_TEXT = {
+    "Bên cạnh các chức năng quản lý thông thường, nhóm còn đưa vào chức năng mô phỏng":
+        "Bên cạnh các chức năng quản lý thông thường, nhóm còn đưa vào chức năng mô phỏng theo dõi vị trí GPS của nhân viên giao nhận, "
+        "mô phỏng xác nhận chuyển khoản với ngân hàng (thanh toán bằng mã QR) và thông báo SMS nhằm minh họa khả năng kết nối giữa hệ thống với các dịch vụ bên ngoài.",
+    "Mô phỏng tích hợp: Minh họa chức năng theo dõi GPS, cổng thanh toán trực tuyến":
+        "Mô phỏng tích hợp: Minh họa chức năng theo dõi GPS, xác nhận chuyển khoản với ngân hàng và gửi thông báo SMS.",
+    "Cổng thanh toán và dịch vụ SMS chỉ được mô phỏng":
+        "Ngân hàng và dịch vụ SMS chỉ được mô phỏng, không yêu cầu tích hợp giao dịch hoặc gửi tin nhắn thực tế.",
+    "Thanh toán bằng chuyển khoản.":
+        "Thanh toán bằng chuyển khoản: hệ thống hiện mã QR (số tài khoản, số tiền, nội dung gắn mã đơn) để khách quét và chuyển tiền.",
+    "Đối với thanh toán trực tuyến, hệ thống gửi yêu cầu":
+        "Đối với chuyển khoản, nhân viên bấm xác nhận; hệ thống hỏi ngân hàng (mô phỏng) xem đã nhận đủ tiền với đúng nội dung chưa. "
+        "Chỉ khi ngân hàng xác nhận, hệ thống mới cập nhật trạng thái thanh toán thành “Đã thanh toán”; chưa nhận thì đơn vẫn chưa thanh toán và có thể xác nhận lại.",
+    "Hệ thống mô phỏng kết nối với cổng thanh toán trực tuyến.":
+        "Hệ thống tạo mã QR chuyển khoản và mô phỏng kết nối với ngân hàng để xác nhận tiền đã về.",
+    "Vấn đề. FR08 yêu cầu nhiều phương thức thanh toán":
+        "**Vấn đề.** FR08 yêu cầu hai phương thức thanh toán (tiền mặt, chuyển khoản) có cách xử lý khác nhau: tiền mặt ghi nhận ngay, chuyển khoản phải hỏi ngân hàng; "
+        "về sau có thể thêm ví điện tử. Nếu PaymentService dùng chuỗi if/else theo phương thức thì mỗi lần thêm phương thức phải sửa lớp này, vi phạm nguyên lý Open/Closed.",
+    "Vấn đề. Các hệ thống bên ngoài có giao diện khác":
+        "**Vấn đề.** Các hệ thống bên ngoài có giao diện khác với mong muốn của hệ thống: API ngân hàng chỉ trả danh sách giao dịch tiền vào (số tiền, nội dung) "
+        "chứ không trả lời \"đơn này đã trả chưa\"; API SMS yêu cầu số điện thoại dạng quốc tế (+84...) và trả mã trạng thái HTTP (200). Nếu nghiệp vụ gọi trực tiếp "
+        "thì chi tiết giao thức lan vào module Thanh toán và Thông báo, và đổi nhà cung cấp phải sửa nghiệp vụ.",
+    "Giải pháp. Hệ thống định nghĩa các giao diện theo nhu cầu của mình (PaymentGateway":
+        "**Giải pháp.** Hệ thống định nghĩa các giao diện theo nhu cầu của mình (BankGateway, SmsSender). BankApiAdapter bao bọc ExternalBankApi: lọc giao dịch theo nội dung "
+        "chuyển khoản, cộng số tiền và trả lời đã nhận đủ hay chưa; SmsSenderAdapter bao bọc ExternalSmsApi, ví dụ đổi số 0901... thành +84901....",
+    "Hình 4.5. Sơ đồ lớp: mẫu Adapter (cổng thanh toán và SMS)": "Hình 4.5. Sơ đồ lớp: mẫu Adapter (ngân hàng và SMS)",
+    "public static final class Online extends PaymentCreator {": "public static final class BankTransfer extends PaymentCreator {",
+    "    private final PaymentGateway gateway;": "    private final BankGateway bank;",
+    "    public Online(PaymentGateway gateway) { this.gateway = gateway; }": "    public BankTransfer(BankGateway bank) { this.bank = bank; }",
+    "    @Override protected PaymentProcessor createProcessor() { return new OnlinePaymentProcessor(gateway); }":
+        "    @Override protected PaymentProcessor createProcessor() { return new BankTransferPaymentProcessor(bank); }",
+    "creators.put(PaymentMethod.BANK_TRANSFER, new PaymentCreators.BankTransfer());":
+        "creators.put(PaymentMethod.BANK_TRANSFER, new PaymentCreators.BankTransfer(bank));",
+    "public GatewayResponse charge(String orderId, long amount) {": "public TransferCheck checkTransfer(String content, long amount) {",
+    "    ExternalPayApi.ChargeResult r = api.makeCharge(orderId, amount);":
+        "    List<IncomingTxn> matched = api.listIncoming(ACCOUNT_NO).stream().filter(t -> t.remark().contains(content)).toList();",
+    "    return new GatewayResponse(\"00\".equals(r.code()), r.txnId(), r.message());":
+        "    long received = matched.stream().mapToLong(IncomingTxn::creditVnd).sum();   // đủ tiền → received = true",
+}
+PAYMENT_DELETE = {"Thanh toán trực tuyến thông qua cổng thanh toán mô phỏng.",
+                  "creators.put(PaymentMethod.ONLINE, new PaymentCreators.Online(gateway));"}
+for p in list(doc.paragraphs):
+    t = p.text
+    if t in PAYMENT_DELETE:
+        p._p.getparent().remove(p._p)
+        continue
+    for prefix, new in PAYMENT_TEXT.items():
+        if t.startswith(prefix):
+            _set_text(p, new)
+            break
+
+PAYMENT_CELLS = {
+    "Ghi nhận thanh toán bằng tiền mặt, chuyển khoản và mô phỏng thanh toán qua cổng trực tuyến.":
+        "Ghi nhận thanh toán bằng tiền mặt hoặc chuyển khoản qua mã QR (ngân hàng mô phỏng xác nhận).",
+    "Cổng thanh toán": "Ngân hàng (mô phỏng)",
+    "Là tác nhân bên ngoài, mô phỏng việc tiếp nhận yêu cầu thanh toán và trả kết quả giao dịch cho hệ thống.":
+        "Là tác nhân bên ngoài, mô phỏng việc nhận tiền chuyển khoản và trả lời hệ thống đơn đã được chuyển đủ tiền hay chưa.",
+    "Cho phép ghi nhận thanh toán bằng tiền mặt, chuyển khoản và mô phỏng thanh toán trực tuyến; cập nhật trạng thái thanh toán.":
+        "Cho phép ghi nhận thanh toán bằng tiền mặt hoặc chuyển khoản qua mã QR (ngân hàng xác nhận); cập nhật trạng thái thanh toán.",
+    "Tiền mặt, chuyển khoản và cổng thanh toán mô phỏng.": "Tiền mặt; chuyển khoản qua mã QR, ngân hàng mô phỏng xác nhận.",
+    "Không triển khai giao dịch tài chính thực tế qua ngân hàng hoặc cổng thanh toán.":
+        "Không triển khai giao dịch tài chính thực tế; mã QR chưa theo chuẩn VietQR.",
+    "NV tiếp nhận; khách hàng; cổng thanh toán": "NV tiếp nhận; khách hàng; ngân hàng",
+    "Chính: NV tiếp nhận. Phụ: khách hàng; cổng thanh toán (khi thanh toán trực tuyến).":
+        "Chính: NV tiếp nhận. Phụ: khách hàng; ngân hàng (xác nhận khi thanh toán chuyển khoản).",
+    "Thanh toán trực tuyến qua cổng bên ngoài": "Thanh toán chuyển khoản: hiện mã QR, ngân hàng xác nhận",
+    "PaymentCreators.Online, PaymentGatewayAdapter": "PaymentCreators.BankTransfer, BankApiAdapter",
+}
+for tbl in doc.tables:
+    for row in tbl.rows:
+        for c in row.cells:
+            new = PAYMENT_CELLS.get(c.text.strip())
+            if new:
+                set_cell(c, new)
 
 # ---------- Cấp đề mục (để Word tạo mục lục) ----------
 import re

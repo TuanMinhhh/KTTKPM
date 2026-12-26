@@ -99,7 +99,7 @@ def apply(doc, E, DIA):
             set_cell(row.cells[2], "3.14, 3.15")
     set_rich(P(304), "Hình 3.1 thể hiện 14 ca sử dụng (UC01–UC14), chia thành hai sơ đồ để dễ đọc: (a) nghiệp vụ đơn hàng và (b) quản trị, thống kê. "
                      "Năm tác nhân chính là nhân viên các vai trò và quản trị viên. Khách hàng không thao tác trực tiếp trên hệ thống mà thông qua nhân viên, nên chỉ được vẽ "
-                     "như tác nhân phụ nhận tin nhắn (UC06); cổng thanh toán là hệ thống bên ngoài tham gia thanh toán trực tuyến (UC07). Quan hệ «include» thể hiện UC03 và "
+                     "như tác nhân phụ nhận tin nhắn (UC06); ngân hàng (giả lập) là hệ thống bên ngoài xác nhận tiền chuyển khoản (UC07). Quan hệ «include» thể hiện UC03 và "
                      "UC05 luôn kéo theo UC06 (tạo đơn hoặc đổi trạng thái thì gửi thông báo). Việc ghi hành trình GPS là một bước bên trong UC09; UC10 là ca xem hành trình "
                      "dành cho NV tiếp nhận, NV giao nhận và quản trị viên.")
     for k, p in enumerate(doc.paragraphs):
@@ -129,9 +129,10 @@ def apply(doc, E, DIA):
     row_set(u05, "Luồng thay thế", 1, "1a. NV không đủ quyền: từ chối. / 3a. Đơn đã Hoàn tất: báo lỗi, không đổi trạng thái. / 3b. Người bấm không đúng vai trò của bước: từ chối (403). "
                                       "/ 3c. Bước giao tận nhà mà đơn chưa được phân công (400) hoặc người bấm không phải NV được phân công (403): từ chối. / 5a. notification-service hoặc dịch vụ SMS lỗi: trạng thái xử lý vẫn đổi, lỗi được ghi nhận.")
     u07 = T(319)
-    row_set(u07, "Luồng chính", 1, "1. NV chọn đơn và phương thức thanh toán (tiền mặt, chuyển khoản hoặc trực tuyến). / 2. order-service lấy tổng tiền đã chụp của đơn và gửi "
-                                   "sang payment-service. / 3. payment-service tạo bộ xử lý tương ứng với phương thức và thực hiện thanh toán. / 4. Tiền mặt, chuyển khoản: ghi nhận "
-                                   "Đã thanh toán. Trực tuyến: gửi yêu cầu tới cổng thanh toán, nhận kết quả. / 5. Hệ thống lưu giao dịch và cập nhật trạng thái thanh toán của đơn.")
+    row_set(u07, "Luồng chính", 1, "1. NV chọn đơn và phương thức thanh toán (tiền mặt hoặc chuyển khoản). / 2. Tiền mặt: order-service gửi tổng tiền đã chụp sang payment-service, ghi nhận "
+                                   "Đã thanh toán. / 3. Chuyển khoản: hệ thống hiện mã QR (số tài khoản, số tiền, nội dung \"GIATUI <mã đơn>\"); khách quét và chuyển tiền. / 4. NV bấm xác nhận; "
+                                   "payment-service tạo bộ xử lý chuyển khoản, hỏi ngân hàng đã nhận đủ tiền với nội dung đó chưa. / 5. Ngân hàng xác nhận: hệ thống lưu giao dịch, đơn Đã thanh toán.")
+    row_set(u07, "Luồng thay thế", 1, "1a. NV không đủ quyền hoặc đơn đã thanh toán: từ chối. / 5a. Ngân hàng chưa nhận hoặc nhận thiếu tiền: báo cho NV, đơn vẫn Chưa thanh toán, có thể xác nhận lại sau.")
     u09 = T(322)
     row_set(u09, "Tác nhân", 1, "Chính: NV giao nhận được phân công. Phụ: NV tiếp nhận hoặc quản trị viên (phân công); NV xử lý (đưa đơn tới Sẵn sàng giao).")
     row_set(u09, "Tiền điều kiện", 1, "Đơn thuộc hình thức giao tận nhà và có hồ sơ giao hàng ở trạng thái Chờ phân công.")
@@ -160,12 +161,12 @@ def apply(doc, E, DIA):
                      "hàm khởi tạo và sau ca TC01 để trả lại giá trị mặc định. Khác với bean phạm vi singleton của Spring (do container quản lý), ở đây lớp tự bảo đảm tính duy nhất.")
     roles = {
         381: "**Vai trò.** Singleton = SystemConfig (hàm khởi tạo private, thuộc tính tĩnh instance, getInstance()); Client = InventoryService, DeliveryService, NotificationService.",
-        403: "**Vai trò.** Creator = PaymentCreator (pay() là template, createProcessor() là factory method); ConcreteCreator = PaymentCreators.Cash, BankTransfer, Online; "
-             "Product = PaymentProcessor; ConcreteProduct = Cash-, BankTransfer-, OnlinePaymentProcessor. Khác Simple Factory (một hàm switch) và Abstract Factory (tạo cả họ đối tượng).",
+        403: "**Vai trò.** Creator = PaymentCreator (pay() là template, createProcessor() là factory method); ConcreteCreator = PaymentCreators.Cash, BankTransfer; "
+             "Product = PaymentProcessor; ConcreteProduct = CashPaymentProcessor, BankTransferPaymentProcessor. Khác Simple Factory (một hàm switch) và Abstract Factory (tạo cả họ đối tượng).",
         422: "**Vai trò.** Builder = OrderBuilder (dạng fluent builder như ví dụ trong bài giảng [1]); Product = Order; Director = OrderController (gọi các bước theo dữ liệu yêu cầu).",
         443: "**Vai trò.** Prototype = giao diện Prototype<T>; ConcretePrototype = ServicePackage; Client = CatalogService.copyPackage().",
-        461: "**Vai trò (object adapter).** Target = PaymentGateway, SmsSender; Adapter = PaymentGatewayAdapter, SmsSenderAdapter; Adaptee = ExternalPayApi, ExternalSmsApi; "
-             "Client = OnlinePaymentProcessor, NotificationService.",
+        461: "**Vai trò (object adapter).** Target = BankGateway, SmsSender; Adapter = BankApiAdapter, SmsSenderAdapter; Adaptee = ExternalBankApi, ExternalSmsApi; "
+             "Client = BankTransferPaymentProcessor, NotificationService.",
         480: "**Vai trò.** Component = ServiceComponent; Leaf = BasicService; Composite = ServicePackage; Client = CatalogService (báo giá).",
         497: "**Vai trò.** Facade = OrderProcessFacade; các hệ thống con = OrderService, CustomerService và các Feign client ProcessingClient, PaymentClient, BranchClient; Client = OrderController.",
         516: "**Vai trò.** Strategy = PricingStrategy; ConcreteStrategy = PerKgPricing, PerItemPricing; Context = ServiceComponent (priceFor()).",

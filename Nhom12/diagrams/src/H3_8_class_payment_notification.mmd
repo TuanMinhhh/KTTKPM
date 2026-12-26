@@ -4,6 +4,7 @@ classDiagram
         class PaymentService {
             -creators Map~PaymentMethod, PaymentCreator~
             +pay(actor, orderId, amount, method) Payment
+            +transferInfo(actor, orderId, amount) TransferInfo
             +statusOf(orderId) PaymentStatus
         }
         class PaymentCreator {
@@ -13,7 +14,11 @@ classDiagram
         }
         class Cash
         class BankTransfer
-        class Online
+        class TransferInfo {
+            <<record>>
+            +accountNo, amount, content, qrData
+            +of(orderId, amount)$ TransferInfo
+        }
         class PaymentProcessor {
             <<interface>>
             +method() PaymentMethod
@@ -21,14 +26,14 @@ classDiagram
         }
         class CashPaymentProcessor
         class BankTransferPaymentProcessor
-        class OnlinePaymentProcessor
-        class PaymentGateway {
+        class BankGateway {
             <<interface>>
-            +charge(orderId, amount) GatewayResponse
+            +checkTransfer(content, amount) TransferCheck
         }
-        class PaymentGatewayAdapter
-        class ExternalPayApi {
-            +makeCharge(ref, amountVnd) ChargeResult
+        class BankApiAdapter
+        class ExternalBankApi {
+            +listIncoming(accountNo) List~IncomingTxn~
+            +simulateIncoming(accountNo, amount, remark)
         }
     }
     namespace notification_service {
@@ -57,15 +62,14 @@ classDiagram
     PaymentService --> PaymentCreator
     PaymentCreator <|-- Cash
     PaymentCreator <|-- BankTransfer
-    PaymentCreator <|-- Online
     PaymentCreator ..> PaymentProcessor : createProcessor()
     PaymentProcessor <|.. CashPaymentProcessor
     PaymentProcessor <|.. BankTransferPaymentProcessor
-    PaymentProcessor <|.. OnlinePaymentProcessor
-    OnlinePaymentProcessor --> PaymentGateway
-    Online --> PaymentGateway : truyền cho processor
-    PaymentGateway <|.. PaymentGatewayAdapter
-    PaymentGatewayAdapter --> ExternalPayApi : Adaptee
+    BankTransferPaymentProcessor --> BankGateway
+    BankTransfer --> BankGateway : truyền cho processor
+    PaymentService ..> TransferInfo : tạo
+    BankGateway <|.. BankApiAdapter
+    BankApiAdapter --> ExternalBankApi : Adaptee
     NotificationService --> SmsSender
     NotificationService ..> SystemConfig
     SmsSender <|.. SmsSenderAdapter

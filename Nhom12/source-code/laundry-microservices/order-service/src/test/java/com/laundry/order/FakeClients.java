@@ -120,6 +120,12 @@ final class FakeClients {
         }
 
         @Override
+        public TransferInfo transferInfo(TransferRequest r) {
+            return new TransferInfo("Ngan hang gia lap", "0000123456789", "CHUOI GIAT UI DEMO", r.amount(),
+                "GIATUI " + r.orderId(), "QR");
+        }
+
+        @Override
         public PaymentStatus statusOf(String orderId) {
             long paid = payments.stream().filter(p -> p.orderId().equals(orderId) && "PAID".equals(p.status()))
                 .mapToLong(PaymentClient.Payment::amount).sum();

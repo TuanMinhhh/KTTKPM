@@ -4,7 +4,8 @@ import com.laundry.common.security.CurrentUser;
 import com.laundry.payment.domain.Payment;
 import com.laundry.payment.domain.PaymentMethod;
 import com.laundry.payment.domain.PaymentStatus;
-import com.laundry.payment.integration.ExternalPayApi;
+import com.laundry.payment.domain.TransferInfo;
+import com.laundry.payment.integration.ExternalBankApi;
 import com.laundry.payment.service.PaymentService;
 import java.util.List;
 import java.util.Map;
@@ -22,14 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/payments")
 public class PaymentController {
     private final PaymentService payments;
-    private final ExternalPayApi externalPayApi;
+    private final ExternalBankApi bankApi;
 
-    public PaymentController(PaymentService payments, ExternalPayApi externalPayApi) {
+    public PaymentController(PaymentService payments, ExternalBankApi bankApi) {
         this.payments = payments;
-        this.externalPayApi = externalPayApi;
+        this.bankApi = bankApi;
     }
 
     public record PayRequest(String orderId, long amount, PaymentMethod method) {}
+    public record TransferRequest(String orderId, long amount) {}
+    public record SimulatedTransfer(long amount, String content) {}
 
     public record OrderPaymentView(String orderId, String status, String statusLabel, long paidAmount, List<Payment> history) {}
 
@@ -52,11 +55,17 @@ public class PaymentController {
         return new OrderPaymentView(orderId, s.name(), s.label(), payments.paidAmount(orderId), payments.history(orderId));
     }
 
-    /** Chỉ dùng khi demo (quản trị viên): cổng thanh toán giả lập sẽ từ chối giao dịch kế tiếp. */
-    @PostMapping("/simulate/fail-next")
-    public Map<String, String> failNext(CurrentUser actor) {
-        payments.requireAdmin(actor);
-        externalPayApi.setFailNext(true);
-        return Map.of("message", "Giao dịch trực tuyến kế tiếp sẽ bị cổng thanh toán từ chối.");
+    /** API nội bộ: order-service (Facade) lấy thông tin chuyển khoản + nội dung mã QR của một đơn. */
+    @PostMapping("/transfer-info")
+    public TransferInfo transferInfo(CurrentUser actor, @RequestBody TransferRequest req) {
+        return payments.transferInfo(actor, req.orderId(), req.amount());
+    }
+
+    /** Chỉ dùng khi demo: giả lập khách quét QR và chuyển tiền vào tài khoản của cửa hàng (ngân hàng giả lập). */
+    @PostMapping("/simulate/bank-transfer")
+    public Map<String, String> simulateTransfer(CurrentUser actor, @RequestBody SimulatedTransfer req) {
+        payments.requireView(actor);
+        ExternalBankApi.IncomingTxn t = bankApi.simulateIncoming(TransferInfo.ACCOUNT_NO, req.amount(), req.content());
+        return Map.of("message", "Ngân hàng giả lập đã nhận " + String.format(java.util.Locale.forLanguageTag("vi-VN"), "%,d", req.amount()) + " đ, mã giao dịch " + t.txnRef() + ".");
     }
 }

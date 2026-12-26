@@ -22,14 +22,15 @@ import org.springframework.stereotype.Component;
 /**
  * Mẫu Facade: một điểm vào đơn giản cho các thao tác cần phối hợp nhiều service.
  *  - receiveOrder: OrderService (lưu đơn, tự gọi branch-service kiểm tra chi nhánh) → processing-service.
- *  - pay: lấy tổng tiền đã chụp của đơn → payment-service.
+ *  - pay: lấy tổng tiền đã chụp của đơn → payment-service (tiền mặt, hoặc xác nhận chuyển khoản với ngân hàng).
+ *  - transferInfo: thông tin chuyển khoản + mã QR theo tổng tiền đã chụp.
  *  - summary: gộp dữ liệu đơn, khách hàng, chi nhánh (branch-service), xử lý (processing-service), thanh toán (payment-service).
  *  - search: lọc đơn theo khách hàng (dữ liệu của order-service) và trạng thái xử lý (hỏi processing-service).
  * Facade chỉ điều phối; quy tắc nghiệp vụ nằm ở OrderBuilder, OrderService và các service khác.
  */
 @Component
 public class OrderProcessFacade {
-    private static final Set<String> METHODS = Set.of("CASH", "BANK_TRANSFER", "ONLINE");
+    private static final Set<String> METHODS = Set.of("CASH", "BANK_TRANSFER");
     private static final Set<String> STATUSES = Set.of("RECEIVED", "WASHING", "IRONING", "READY", "DELIVERING", "COMPLETED");
 
     private final OrderService orders;
@@ -71,10 +72,16 @@ public class OrderProcessFacade {
     /** Thanh toán: Facade lấy tổng tiền đã chụp của đơn rồi gửi sang payment-service (payment-service tự kiểm tra quyền M06). */
     public PaymentClient.Payment pay(CurrentUser actor, String orderId, String method) {
         if (method == null || !METHODS.contains(method)) {
-            throw new BusinessException("Phương thức thanh toán không hợp lệ (CASH, BANK_TRANSFER hoặc ONLINE).");
+            throw new BusinessException("Phương thức thanh toán không hợp lệ (CASH hoặc BANK_TRANSFER).");
         }
         Order order = orders.get(actor, orderId);
         return payments.pay(new PaymentClient.PayRequest(order.id(), order.total(), method));
+    }
+
+    /** Chuyển khoản bước 1: lấy thông tin chuyển khoản và mã QR với đúng tổng tiền đã chụp của đơn. */
+    public PaymentClient.TransferInfo transferInfo(CurrentUser actor, String orderId) {
+        Order order = orders.get(actor, orderId);
+        return payments.transferInfo(new PaymentClient.TransferRequest(order.id(), order.total()));
     }
 
     /** Tổng hợp thông tin từ nhiều service. Service nào không phản hồi thì vẫn trả phần còn lại. */

@@ -151,8 +151,9 @@ def main():
     s2, _ = call("POST", "/api/processing", {"orderId": "DH999", "customerId": "KH001", "customerPhone": "0901234567",
                                             "branchId": "CN001", "receiveMethod": "AT_STORE"}, user="letan")
     s3, _ = call("POST", "/api/notifications/order-status", {"orderId": oid, "statusLabel": "x"}, user="admin")
-    check("TC38", "Gọi API nội bộ từ bên ngoài qua Gateway", "403 cho cả 3 API nội bộ",
-          (s1, s2, s3) == (403, 403, 403), f"{s1} {s2} {s3}")
+    s4, _ = call("POST", "/api/payments/transfer-info", {"orderId": oid, "amount": 1}, user="letan")
+    check("TC38", "Gọi API nội bộ từ bên ngoài qua Gateway", "403 cho cả 4 API nội bộ",
+          (s1, s2, s3, s4) == (403, 403, 403, 403), f"{s1} {s2} {s3} {s4}")
 
     # ---------- TC39: chưa đăng nhập ----------
     s1, _ = call("GET", "/api/orders")

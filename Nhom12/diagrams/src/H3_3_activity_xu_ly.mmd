@@ -28,11 +28,11 @@ flowchart TB
     N1["Ghi chú: mỗi lần đổi trạng thái,<br/>notification-service gửi SMS cho khách"]:::note
 
     subgraph TT["Nhánh thanh toán (payment-service) – độc lập (QĐ07)"]
-        P1["NV tiếp nhận chọn phương thức<br/>(tiền mặt, chuyển khoản, trực tuyến)"]:::act
-        D3{"Trực tuyến?"}:::dec
-        P2["Gửi yêu cầu tới cổng thanh toán"]:::sys
-        D4{"Cổng chấp nhận?"}:::dec
-        P4["Ghi bản ghi Thất bại"]:::sys
+        P1["NV tiếp nhận chọn phương thức<br/>(tiền mặt hoặc chuyển khoản)"]:::act
+        D3{"Chuyển khoản?"}:::dec
+        P2["Hiện mã QR (số tiền, nội dung theo đơn);<br/>khách quét và chuyển tiền"]:::act
+        D4{"Ngân hàng xác nhận<br/>đã nhận đủ tiền?"}:::dec
+        P4["Báo chưa nhận được tiền;<br/>đơn vẫn Chưa thanh toán"]:::sys
         M4{" "}:::dec
         P3["Ghi nhận: Đã thanh toán"]:::sys
     end
@@ -51,7 +51,7 @@ flowchart TB
     P1 --> D3
     D3 -- "không" --> M4
     D3 -- "có" --> P2 --> D4
-    D4 -- "không" --> P4 -- "thu lại" --> P1
+    D4 -- "không" --> P4 -- "xác nhận lại" --> D4
     D4 -- "có" --> M4
     M4 --> P3
 

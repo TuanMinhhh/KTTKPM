@@ -24,7 +24,7 @@ const TABS = [
     { id: 'reports', label: 'Báo cáo', roles: ['ADMIN'] },
     { id: 'system', label: 'Hệ thống', roles: ['RECEPTION', 'PROCESSOR', 'COURIER', 'WAREHOUSE', 'ADMIN'] }
 ];
-const METHOD_LABEL = { CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản', ONLINE: 'Trực tuyến' };
+const METHOD_LABEL = { CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản' };
 
 // ---------- Tiện ích ----------
 const $ = (sel) => document.querySelector(sel);
@@ -294,15 +294,55 @@ async function showOrderDetail(orderId) {
             <td class="num">${money(l.unitPrice)}</td><td class="num">${money(l.amount)}</td></tr>`).join('')}
         <tr><th colspan="3">Tổng</th><th class="num">${money(s.total)}</th></tr></table>
         ${can('RECEPTION') && !paid && s.paymentCode !== 'UNKNOWN' ? `<h3>Thu tiền</h3><div class="actions">
-            ${Object.entries(METHOD_LABEL).map(([k, v]) => `<button data-pay="${k}">${v}</button>`).join('')}</div>` : ''}`;
-    document.querySelectorAll('#order-detail [data-pay]').forEach((b) => {
-        b.onclick = async () => {
-            const p = await run(() => api('POST', `/api/orders/${orderId}/payments`, { method: b.dataset.pay }));
-            if (p) toast(p.status === 'PAID' ? `Thanh toán thành công (${p.reference})` : `Thanh toán thất bại: ${p.message}`, p.status !== 'PAID');
+            <button data-pay="CASH">Tiền mặt</button>
+            <button data-transfer>Chuyển khoản (mã QR)</button></div>
+            <div id="transfer-box"></div>` : ''}`;
+    const afterPay = (p) => {
+        if (!p) return;
+        if (p.status === 'PAID') {
+            toast(`Thanh toán thành công (${p.reference})`);
             showOrderDetail(orderId);
             loadOrders();
-        };
-    });
+        } else {
+            toast(p.message || 'Chưa xác nhận được thanh toán', true);
+        }
+    };
+    const cashBtn = $('#order-detail [data-pay="CASH"]');
+    if (cashBtn) cashBtn.onclick = async () => afterPay(await run(() => api('POST', `/api/orders/${orderId}/payments`, { method: 'CASH' })));
+    const transferBtn = $('#order-detail [data-transfer]');
+    if (transferBtn) transferBtn.onclick = () => showTransferQr(orderId, afterPay);
+}
+
+/** Chuyển khoản: hiện mã QR (số tiền + nội dung lấy từ đơn), khách quét và chuyển, nhân viên bấm xác nhận để hỏi ngân hàng. */
+async function showTransferQr(orderId, afterPay) {
+    const t = await run(() => api('GET', `/api/orders/${orderId}/transfer-qr`));
+    if (!t) return;
+    const qr = qrcode(0, 'M');
+    qr.addData(t.qrData);
+    qr.make();
+    $('#transfer-box').innerHTML = `
+        <div class="qr-box">
+            <img alt="Mã QR chuyển khoản" src="${qr.createDataURL(6, 2)}">
+            <div>
+                <div class="detail-grid">
+                    <span class="muted">Ngân hàng</span><span>${esc(t.bankName)}</span>
+                    <span class="muted">Số tài khoản</span><b>${esc(t.accountNo)}</b>
+                    <span class="muted">Chủ tài khoản</span><span>${esc(t.accountName)}</span>
+                    <span class="muted">Số tiền</span><b>${money(t.amount)}</b>
+                    <span class="muted">Nội dung</span><b>${esc(t.content)}</b>
+                </div>
+                <div class="actions">
+                    <button data-confirm>Xác nhận đã nhận tiền</button>
+                    <button data-sim>Giả lập: khách đã chuyển khoản</button>
+                </div>
+                <p class="muted small">Mã QR và ngân hàng đều là giả lập để demo, không chuyển được tiền thật.
+                    "Xác nhận" sẽ hỏi ngân hàng xem đã nhận đủ tiền với nội dung trên chưa.</p>
+            </div>
+        </div>`;
+    $('#transfer-box [data-sim]').onclick = () => run(() => api('POST', '/api/payments/simulate/bank-transfer',
+        { amount: t.amount, content: t.content }), 'Khách đã chuyển khoản (ngân hàng giả lập đã nhận tiền)');
+    $('#transfer-box [data-confirm]').onclick = async () =>
+        afterPay(await run(() => api('POST', `/api/orders/${orderId}/payments`, { method: 'BANK_TRANSFER' })));
 }
 
 // ---------- Xử lý đơn ----------
@@ -750,7 +790,6 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#vf-type').onchange = loadVouchers;
     $('#vf-material').onchange = loadVouchers;
 
-    $('#sim-pay-fail').onclick = () => run(() => api('POST', '/api/payments/simulate/fail-next'), 'Giao dịch online kế tiếp sẽ bị từ chối');
     $('#sim-sms-on').onclick = () => run(() => api('POST', '/api/notifications/simulate/sms-failing?value=true'), 'Nhà cung cấp SMS đang lỗi');
     $('#sim-sms-off').onclick = () => run(() => api('POST', '/api/notifications/simulate/sms-failing?value=false'), 'SMS hoạt động lại');
 

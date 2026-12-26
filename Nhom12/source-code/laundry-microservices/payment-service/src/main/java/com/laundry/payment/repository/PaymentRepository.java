@@ -24,7 +24,7 @@ public class PaymentRepository {
             CREATE TABLE IF NOT EXISTS payments (
                 id        TEXT PRIMARY KEY,
                 order_id  TEXT NOT NULL,     -- mã đơn của order-service (không có khóa ngoại sang CSDL khác)
-                method    TEXT NOT NULL,     -- CASH / BANK_TRANSFER / ONLINE
+                method    TEXT NOT NULL,     -- CASH / BANK_TRANSFER
                 amount    INTEGER NOT NULL,
                 status    TEXT NOT NULL,     -- PAID / FAILED
                 reference TEXT,
@@ -52,8 +52,13 @@ public class PaymentRepository {
     }
 
     private Payment map(ResultSet rs, int row) throws SQLException {
-        return new Payment(rs.getString("id"), rs.getString("order_id"), PaymentMethod.valueOf(rs.getString("method")),
+        return new Payment(rs.getString("id"), rs.getString("order_id"), method(rs.getString("method")),
             rs.getLong("amount"), PaymentStatus.valueOf(rs.getString("status")), rs.getString("reference"),
             Db.time(rs.getString("time")), rs.getString("message"));
+    }
+
+    /** Dữ liệu cũ có thể còn phương thức ONLINE (đã bỏ) – đọc thành chuyển khoản để không lỗi khi khởi động. */
+    private static PaymentMethod method(String code) {
+        return "ONLINE".equals(code) ? PaymentMethod.BANK_TRANSFER : PaymentMethod.valueOf(code);
     }
 }

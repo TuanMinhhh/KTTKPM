@@ -77,7 +77,7 @@ cộng thêm `client` (gọi service khác bằng OpenFeign) và `integration` (
 | Builder | order-service | `OrderBuilder` | TC07–TC10 |
 | Prototype | catalog-service | `ServicePackage.copy()` | TC06 |
 | Composite | catalog-service | `ServiceComponent`, `BasicService`, `ServicePackage` | TC02, TC03 |
-| Adapter | payment-service, notification-service | `PaymentGatewayAdapter`, `SmsSenderAdapter` | TC17, TC19, TC20 |
+| Adapter | payment-service, notification-service | `BankApiAdapter` (ngân hàng xác nhận chuyển khoản), `SmsSenderAdapter` | TC17, TC19, TC20 |
 | Facade | order-service | `OrderProcessFacade` (bù trừ kiểu Saga) | TC07, TC21, TC29, TC36 |
 | Strategy | catalog-service | `PricingStrategy`, `PerKgPricing`, `PerItemPricing` | TC04, TC05 |
 | State | processing-service | `OrderState`, `OrderStates`, `OrderProcessing` (mỗi trạng thái quyết định bước kế tiếp và vai trò được chuyển) | TC12–TC14, TC23, TC37 |
@@ -94,15 +94,15 @@ cộng thêm `client` (gọi service khác bằng OpenFeign) và `integration` (
 | GET/POST | `/api/catalog/services`, GET `/api/catalog/services/{id}/quote?quantity=` | catalog |
 | PUT | `/api/catalog/services/{id}/price`, POST `/api/catalog/packages`, POST `/api/catalog/packages/{id}/copy` | catalog |
 | GET/POST | `/api/customers`, GET `/api/customers/{id}/orders` | order |
-| GET/POST | `/api/orders`, GET `/api/orders/{id}/summary`, POST `/api/orders/{id}/payments` | order |
+| GET/POST | `/api/orders`, GET `/api/orders/{id}/summary`, POST `/api/orders/{id}/payments`, GET `/api/orders/{id}/transfer-qr` (mã QR chuyển khoản) | order |
 | GET | `/api/reports/branches`, `/api/reports/service-usage` | order |
 | GET/POST | `/api/processing`, PUT `/api/processing/{orderId}/next` (chuyển bước; chỉ vai trò mà trạng thái hiện tại cho phép) | processing |
 | GET | `/api/deliveries`, PUT `/api/deliveries/{orderId}/assign` (phân công NV giao đơn giao tận nhà) | processing |
-| GET/POST | `/api/payments`, GET `/api/payments/order/{orderId}` | payment |
+| GET/POST | `/api/payments`, GET `/api/payments/order/{orderId}`, POST `/api/payments/simulate/bank-transfer` (demo: khách chuyển khoản) | payment |
 | GET | `/api/notifications`, `/api/notifications/order/{orderId}` | notification |
 
 Sau khi đăng nhập, giao diện gửi kèm header `X-User-Id`, `X-User-Role`, `X-User-Branch`; mỗi service tự kiểm tra quyền (ghi cần ●, đọc cần ○).
-Các API **nội bộ** chỉ dành cho service gọi service và bị Gateway chặn khi gọi từ ngoài: `POST /api/processing`, `POST /api/payments`, `POST /api/notifications/order-status`.
+Các API **nội bộ** chỉ dành cho service gọi service và bị Gateway chặn khi gọi từ ngoài: `POST /api/processing`, `POST /api/payments`, `POST /api/payments/transfer-info`, `POST /api/notifications/order-status`.
 Khi một service gọi service khác, các header này được chuyển tiếp tự động (`FeignSupportConfig`).
 
 ## 6. Giới hạn (cố ý giữ đơn giản)

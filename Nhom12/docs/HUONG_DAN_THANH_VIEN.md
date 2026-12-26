@@ -57,7 +57,7 @@ Mỗi service lưu dữ liệu vào **một file cơ sở dữ liệu SQLite ri�
 - service tắt thì báo lỗi 503 rõ ràng;
 - bước sau lỗi thì hủy bước trước (*bù trừ* – dạng đơn giản của mẫu Saga).
 
-**Nếu thầy hỏi "Tiệm giặt nhỏ có cần microservices không?"**: Thật ra một chương trình chia tầng là đủ. Nhóm chọn microservices có chủ đích, vì ba lý do: định hướng nhiều chi nhánh, cần nối với dịch vụ bên ngoài (cổng thanh toán, SMS) vốn dễ lỗi, và mục tiêu của học phần.
+**Nếu thầy hỏi "Tiệm giặt nhỏ có cần microservices không?"**: Thật ra một chương trình chia tầng là đủ. Nhóm chọn microservices có chủ đích, vì ba lý do: định hướng nhiều chi nhánh, cần nối với dịch vụ bên ngoài (ngân hàng, SMS) vốn dễ lỗi, và mục tiêu của học phần.
 
 ### 3. Chạy demo
 
@@ -112,7 +112,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
   Đăng nhập ở staff-service. Sau đó giao diện gửi kèm mỗi yêu cầu một "thẻ nhân viên" (header `X-User-Id`, `X-User-Role`). Các API được chia thành 3 loại:
   1. **API cho người dùng**: mỗi service tự kiểm tra theo ma trận quyền ở Bảng 2.5. Muốn ghi phải có quyền thao tác (●), muốn đọc phải có quyền xem (○). Ngoại lệ: chuyển bước xử lý đơn chỉ cần ○ ở M04, nhưng phải đúng vai trò của bước (NV xử lý giặt/ủi; NV giao được phân công giao tận nhà; lễ tân hoàn tất đơn khách tự lấy), sai vai trò trả 403. Hai thao tác siết thêm theo vai trò: phân công giao hàng chỉ lễ tân và quản trị viên làm được; thêm/khóa chi nhánh chỉ quản trị viên (NV kho vẫn lập phiếu kho bình thường). Chưa đăng nhập trả **401**, thiếu quyền trả **403**.
   2. **API tra cứu dùng chung** (danh mục dịch vụ, chi nhánh, danh sách nhân viên): ai cũng xem được.
-  3. **API nội bộ** (`POST /api/processing`, `POST /api/payments`, `POST /api/notifications/order-status`): chỉ dành cho service gọi service. Gọi từ bên ngoài qua Gateway sẽ bị chặn (`InternalApiFilter`).
+  3. **API nội bộ** (`POST /api/processing`, `POST /api/payments`, `POST /api/payments/transfer-info`, `POST /api/notifications/order-status`): chỉ dành cho service gọi service. Gọi từ bên ngoài qua Gateway sẽ bị chặn (`InternalApiFilter`).
 
   Khi service gọi service, thẻ nhân viên được tự động chuyển theo (`FeignSupportConfig`).
   **Hạn chế** (đã ghi trong báo cáo): ai gọi thẳng vào cổng 8081–8087 thì có thể tự khai vai trò. Thực tế sẽ dùng mã đăng nhập có chữ ký (JWT) kiểm tra ở Gateway, và để các service trong mạng nội bộ.
@@ -194,7 +194,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 1. *Builder giải quyết gì?* – Đơn có nhiều thông tin, nhiều thông tin không bắt buộc. Lập đơn từng bước, `build()` kiểm tra quy định một chỗ, nên đơn tạo ra luôn hợp lệ và không sửa được nữa (*bất biến*).
 1b. *Builder này có đúng như sơ đồ GoF không (có Builder trừu tượng, nhiều ConcreteBuilder)?* – Đây là dạng Builder **gọi nối chuỗi** (fluent builder) hay dùng trong Java. Vì chỉ có một loại sản phẩm (`Order`) nên không cần Builder trừu tượng. `OrderController` đóng vai Director: nó quyết định gọi những bước nào theo dữ liệu người dùng gửi lên.
 2. *QĐ06 cài đặt ở đâu?* – Trong `addLine()`: đơn giá và thành tiền từ catalog được chép vào dòng đơn (`OrderLine`) lưu ở order-service. Catalog đổi giá sau đó không ảnh hưởng đơn cũ (TC10, TC34).
-3. *Facade khác Controller và khác API Gateway?* – Controller chỉ nhận yêu cầu HTTP. Facade điều phối nhiều service và xử lý lỗi tập trung một chỗ. Facade gần như không chứa quy định nghiệp vụ, chỉ kiểm tra đầu vào đơn giản (ví dụ hình thức thanh toán phải là tiền mặt, chuyển khoản hoặc online). Gateway là cổng vào **ở mức cả hệ thống** (chuyển yêu cầu), còn Facade là điểm vào **ở mức lớp** bên trong order-service.
+3. *Facade khác Controller và khác API Gateway?* – Controller chỉ nhận yêu cầu HTTP. Facade điều phối nhiều service và xử lý lỗi tập trung một chỗ. Facade gần như không chứa quy định nghiệp vụ, chỉ kiểm tra đầu vào đơn giản (ví dụ hình thức thanh toán phải là tiền mặt hoặc chuyển khoản). Gateway là cổng vào **ở mức cả hệ thống** (chuyển yêu cầu), còn Facade là điểm vào **ở mức lớp** bên trong order-service.
 4. *Nếu processing-service lỗi khi tạo đơn?* – Facade xóa đơn vừa lưu rồi báo lỗi 503, nên không còn đơn dở dang (TC36). Mã đơn đã cấp cho đơn bị hủy thì không dùng lại (đơn sau sẽ nhảy sang mã kế tiếp); còn đơn bị từ chối vì sai quy định (ví dụ chi nhánh ngừng hoạt động) thì chưa được cấp mã, nên không làm nhảy số. Đây là *giao dịch bù trừ* – dạng đơn giản của mẫu Saga. **Hạn chế:** nếu processing đã tạo hồ sơ nhưng trả lời chậm quá 5 giây (order-service coi là lỗi) thì bên processing có thể còn một hồ sơ thừa.
 5. *Xem chi tiết đơn khi payment-service tắt?* – `summary()` vẫn trả thông tin đơn; phần thanh toán ghi "Không xác định (payment-service không phản hồi)". Nếu người xem không có quyền xem thanh toán thì ghi "Không có quyền xem".
 6. *Báo cáo lấy dữ liệu từ đâu?* – Đơn hàng (của order-service) + tên chi nhánh (hỏi branch-service) + số tiền đã thu (hỏi payment-service).
@@ -252,13 +252,13 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 
 | Mẫu | Hiểu nôm na | Trong project |
 |---|---|---|
-| **Factory Method** | Quy trình thu tiền cố định; chỉ khâu "gọi ai xử lý" do từng hình thức trả tiền quyết định | `PaymentCreator` và các lớp con Cash / BankTransfer / Online |
-| **Adapter** | Đầu chuyển phích cắm 3 chân sang ổ 2 lỗ | `PaymentGatewayAdapter` (cổng thanh toán), `SmsSenderAdapter` (nhà mạng SMS) |
+| **Factory Method** | Quy trình thu tiền cố định; chỉ khâu "gọi ai xử lý" do từng hình thức trả tiền quyết định | `PaymentCreator` và các lớp con Cash / BankTransfer |
+| **Adapter** | Đầu chuyển phích cắm 3 chân sang ổ 2 lỗ | `BankApiAdapter` (ngân hàng – xác nhận chuyển khoản), `SmsSenderAdapter` (nhà mạng SMS) |
 | **Singleton** | Mỗi phòng chỉ có một tấm bảng thông báo chung | `SystemConfig` (tên cửa hàng, bật/tắt SMS, mức tồn kho tối thiểu) |
 
 **File cần mở khi trình bày:**
 1. `payment-service/.../domain/PaymentCreator.java` – `pay()` là quy trình chung; `createProcessor()` là "factory method" để lớp con điền vào. Tiếp theo là `PaymentCreators.java` và các lớp `*PaymentProcessor`.
-2. `payment-service/.../integration/PaymentGatewayAdapter.java` + `ExternalPayApi.java` (hệ thống bên ngoài – *Adaptee*).
+2. `payment-service/.../integration/BankApiAdapter.java` + `ExternalBankApi.java` (ngân hàng giả lập – *Adaptee*); `domain/TransferInfo.java` (thông tin chuyển khoản và nội dung mã QR).
 3. `notification-service/.../integration/SmsSenderAdapter.java` – đổi số 0901… thành +84901….
 4. `laundry-common/.../SystemConfig.java` (Singleton); `security/AuthorizationService.java`, `AccessPolicy.java` (phân quyền); `feign/FeignSupportConfig.java` (chuyển thẻ nhân viên khi service gọi service); `db/Db.java`, `db/DbConfig.java` (mở file SQLite riêng của từng service). Ở staff-service: `repository/SqliteEmployeeRepository.java` – cài đặt interface `EmployeeRepository` bằng SQLite.
 5. `api-gateway/.../InternalApiFilter.java` – chặn API nội bộ khi bị gọi từ bên ngoài.
@@ -266,16 +266,16 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 7. Test chạy cả hệ thống `e2e/e2e_test.py` (chạy bằng `run-e2e.bat`, gọi qua Gateway): 12 phép kiểm tra gồm TC31, 6 luồng E2E-01..06, TC21, TC34, TC35, TC38, TC39. Chạy thêm tùy chọn `--failover` thì có thêm TC32, TC33 (tắt service), tổng 14.
 
 **Demo phần mình:**
-1. Đăng nhập Quản trị → tab Hệ thống → bấm "Cổng thanh toán từ chối giao dịch online kế tiếp".
-2. Đăng nhập **Lễ tân**, mở một đơn chưa thanh toán (đơn tạo sẵn), thu tiền bằng hình thức "Trực tuyến" → thất bại, đơn vẫn "Chưa thanh toán".
-3. Thu lại → thành công, có mã giao dịch TXN….
+1. Đăng nhập **Lễ tân**, mở một đơn chưa thanh toán, bấm "Chuyển khoản (mã QR)" → hiện mã QR, số tài khoản, số tiền và nội dung "GIATUI <mã đơn>".
+2. Bấm "Xác nhận đã nhận tiền" ngay → báo "Ngân hàng chưa nhận được tiền", đơn vẫn "Chưa thanh toán".
+3. Bấm "Giả lập: khách đã chuyển khoản" (thay cho việc khách quét QR), rồi bấm "Xác nhận đã nhận tiền" → thành công, hình thức "Chuyển khoản – mã FT…". Tiền mặt thì ghi nhận ngay.
 4. Đơn đã thanh toán thì nút "Thu tiền" biến mất, không thu lần hai được. Ở mức service, test TC22 chứng minh gọi thanh toán lần hai bị từ chối (QĐ07).
 5. Phân quyền: đăng nhập **Xử lý** → chỉ xem được đơn, khung tạo đơn bị ẩn. Chạy `run-e2e.bat` để chỉ ra gọi API nội bộ qua Gateway bị 403 (TC38).
 
 **Câu hỏi dự kiến:**
 1. *Factory Method giải quyết gì?* – Quy trình thu tiền `pay()` viết một lần, không phải sửa. Muốn thêm ví điện tử thì thêm: 1 lớp xử lý (Processor) + 1 lớp con (Creator) + 1 giá trị trong `PaymentMethod` + 1 dòng đăng ký trong `PaymentService`, cộng thêm tên hình thức mới vào danh sách cho phép ở `OrderProcessFacade` và nhãn hiển thị trên giao diện.
 2. *Factory Method khác Simple Factory và Abstract Factory?* – Simple Factory là một hàm dùng switch để chọn loại. Factory Method để lớp con quyết định tạo đối tượng nào. Abstract Factory tạo cả một bộ nhiều đối tượng đi cùng nhau. Ở đây chỉ cần tạo một loại (người xử lý thanh toán) nên dùng Factory Method.
-3. *Adapter ở đâu, vì sao cần?* – Hệ thống bên ngoài "nói" theo kiểu khác: cổng thanh toán trả mã "00"/"51", nhà mạng đòi số dạng +84. Adapter dịch về đúng kiểu hệ thống mình cần. Đổi nhà cung cấp chỉ cần viết Adapter mới.
+3. *Adapter ở đâu, vì sao cần?* – Hệ thống bên ngoài "nói" theo kiểu khác: ngân hàng chỉ trả danh sách giao dịch tiền vào (không trả lời "đơn này trả chưa"), nhà mạng đòi số dạng +84. Adapter dịch về đúng kiểu hệ thống mình cần. Đổi nhà cung cấp chỉ cần viết Adapter mới.
 4. *Trong microservices, Singleton có duy nhất toàn hệ thống không?* – Không. Chỉ duy nhất **trong một chương trình đang chạy** (một tiến trình Java – JVM). Mỗi service có một bản `SystemConfig` riêng. Thực tế muốn cấu hình chung cho cả hệ thống thì dùng Config Server.
 5. *Spring vốn đã tạo mỗi bean một bản, sao còn tự viết Singleton?* – Bean do Spring quản lý. Singleton GoF là lớp tự bảo đảm chỉ có một bản (hàm khởi tạo `private`, lấy qua `getInstance()`), dùng được cả khi không có Spring. Nhóm viết để minh họa đúng mẫu.
 6. *Vì sao payment-service không tự hỏi order-service số tiền? Người dùng có tự khai số tiền được không?* – Facade ở order-service gửi sẵn số tiền đã chép trong đơn, nên payment-service không phụ thuộc order-service và không có gọi vòng tròn. Người dùng không tự khai được: `POST /api/payments` là API nội bộ, Gateway chặn khi gọi từ ngoài (TC38). Người dùng chỉ thu tiền được qua `/api/orders/{id}/payments`.

@@ -52,9 +52,9 @@ flowchart TB
     PRO -. "«use» NotificationClient" .-> INOT
     SV -. "đăng ký, nhịp tim" .-> EU
 
-    XPAY["«external»<br/>Cổng thanh toán (giả lập)"]:::ext
+    XPAY["«external»<br/>Ngân hàng (giả lập)"]:::ext
     XSMS["«external»<br/>Nhà cung cấp SMS (giả lập)"]:::ext
     XGPS["«external»<br/>Nguồn GPS (giả lập)"]:::ext
-    PAY -. "PaymentGatewayAdapter" .-> XPAY
+    PAY -. "BankApiAdapter" .-> XPAY
     NOT -. "SmsSenderAdapter" .-> XSMS
     PRO -. "GpsProvider" .-> XGPS
