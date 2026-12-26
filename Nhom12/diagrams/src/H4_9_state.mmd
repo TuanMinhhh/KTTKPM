@@ -38,7 +38,7 @@ classDiagram
         next: lỗi · performer: không có
     }
     ProcessingService --> OrderProcessing : kiểm tra vai trò = nextPerformer()
-    OrderProcessing o--> OrderState : trạng thái hiện tại
+    OrderProcessing --> OrderState : trạng thái hiện tại
     OrderState <|.. Received
     OrderState <|.. Washing
     OrderState <|.. Ironing

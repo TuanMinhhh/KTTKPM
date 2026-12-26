@@ -10,34 +10,40 @@ sequenceDiagram
     participant GPS as SimulatedGpsProvider
 
     LT->>GW: PUT /api/deliveries/{orderId}/assign {courierId}
-    GW->>+DS: assign(actor, orderId, courierId)
+    GW->>DS: assign(actor, orderId, courierId)
     DS->>DS: kiểm tra quyền M05, hồ sơ đang Chờ/Đã phân công
-    DS->>+ST: GET /api/staff/{courierId}
-    ST-->>-DS: Employee (role)
-    alt không phải nhân viên giao nhận
-        DS-->>GW: 400 "không phải nhân viên giao nhận"
+    DS->>ST: GET /api/staff/{courierId}
+    ST-->>DS: Employee (role)
+    alt lỗi nghiệp vụ (không phải NV giao nhận, đã bắt đầu giao…)
+        DS-->>GW: 400 / 404
     else hợp lệ
-        DS-->>-GW: 200 – PENDING → ASSIGNED
+        DS-->>GW: 200 – PENDING → ASSIGNED
     end
     XL->>GW: PUT /api/processing/{orderId}/next (nhiều lần)
-    GW->>+PS: advance – performer = PROCESSOR
-    PS-->>-GW: … → READY (Sẵn sàng giao)
+    GW->>PS: advance – performer = PROCESSOR
+    PS-->>GW: … → READY (Sẵn sàng giao)
+
     GN->>GW: PUT /api/processing/{orderId}/next ("Bắt đầu giao")
-    GW->>+PS: advance(courier, orderId)
-    PS->>PS: nextPerformer() = COURIER? (sai vai trò → 403)
-    PS->>+DS: checkAssignedCourier(courier, orderId)
+    GW->>PS: advance(courier, orderId)
+    PS->>PS: nextPerformer() == COURIER? (sai vai trò → 403)
+    PS->>DS: checkAssignedCourier(courier, orderId)
     alt chưa phân công / NV giao khác
-        DS-->>PS: 400 / 403
+        DS--xPS: exception
+        PS-->>GW: 400 / 403
     else đúng NV được phân công
-        DS-->>-PS: OK
+        DS-->>PS: OK
+        PS->>PS: OrderProcessing.advance() – READY → DELIVERING
+        PS->>DS: startDelivering(orderId)
+        DS->>GPS: simulateRoute(chi nhánh, địa chỉ giao, 5 bước)
+        GPS-->>DS: 6 điểm GPS
+        DS-->>PS: ASSIGNED → DELIVERING
+        PS->>PS: lưu, publish(OrderStatusEvent) → Observer gửi SMS
+        PS-->>GW: 200 – Đang giao
     end
-    PS->>+DS: startDelivering(orderId)
-    DS->>+GPS: simulateRoute(chi nhánh, địa chỉ giao, 5 bước)
-    GPS-->>-DS: 6 điểm GPS
-    DS-->>-PS: ASSIGNED → DELIVERING
-    PS-->>-GW: 200 – READY → DELIVERING (Đang giao)
+
     GN->>GW: PUT /api/processing/{orderId}/next ("Đã giao xong")
-    GW->>+PS: advance – kiểm tra vai trò và NV được phân công
-    PS->>+DS: markDelivered(orderId)
-    DS-->>-PS: DELIVERING → DELIVERED
-    PS-->>-GW: 200 – DELIVERING → COMPLETED
+    GW->>PS: advance – kiểm tra vai trò và NV được phân công
+    PS->>PS: OrderProcessing.advance() – DELIVERING → COMPLETED
+    PS->>DS: markDelivered(orderId)
+    DS-->>PS: DELIVERING → DELIVERED
+    PS-->>GW: 200 – Hoàn tất

@@ -9,31 +9,36 @@ sequenceDiagram
     participant PUB as OrderStatusPublisher<br/>(Subject)
     participant NL as NotificationListener<br/>(Observer)
     participant NO as notification-service
-    participant SMS as SmsSenderAdapter
 
     XL->>UI: Bấm "Chuyển sang: …"
     UI->>GW: PUT /api/processing/{orderId}/next
-    GW->>PS: định tuyến lb://processing-service
+    GW->>PS: advance(actor, orderId)
     PS->>PS: kiểm tra quyền xem M04
     PS->>OP: nextPerformer()
     OP->>ST: performer(context)
-    ST-->>PS: vai trò được chuyển bước
-    alt vai trò người bấm khác vai trò của bước
+    ST-->>OP: Role
+    OP-->>PS: Role (null nếu đã Hoàn tất)
+    alt performer == null
+        PS-->>GW: 400 "Đơn hàng đã hoàn tất"
+        GW-->>UI: 400
+    else vai trò người bấm ≠ performer
         PS-->>GW: 403 "Bước … do … thực hiện"
+        GW-->>UI: 403
+    else hợp lệ
+        PS->>OP: advance(nhân viên)
+        OP->>ST: next(context)
+        ST-->>OP: trạng thái kế tiếp (vd. Washing → Ironing hoặc Ready)
+        OP-->>PS: StatusChange
+        PS->>PS: lưu CSDL
+        PS->>PUB: publish(OrderStatusEvent)
+        PUB->>NL: onStatusChanged(event)
+        alt notification-service đang chạy
+            NL->>NO: POST /api/notifications/order-status
+            NO-->>NL: Notification (SMS qua SmsSenderAdapter)
+        else notification-service tắt / lỗi
+            NL--xPUB: exception
+            PUB->>PUB: failedDeliveries++ (không ném lỗi ra ngoài)
+        end
+        PS-->>GW: 200 OK (trạng thái mới)
+        GW-->>UI: 200 OK
     end
-    PS->>OP: advance(nhân viên)
-    OP->>ST: next(context)
-    ST-->>OP: trạng thái kế tiếp (vd. Washing → Ironing hoặc Ready)
-    OP-->>PS: StatusChange
-    PS->>PUB: publish(OrderStatusEvent)
-    PUB->>NL: onStatusChanged(event)
-    NL->>NO: POST /api/notifications/order-status
-    NO->>SMS: send("0901...", nội dung)
-    SMS-->>NO: true (đã đổi số thành +84901...)
-    NO-->>NL: Notification
-    alt notification-service tắt / lỗi
-        NL--xPUB: exception
-        PUB->>PUB: failedDeliveries++ (không ném lỗi ra ngoài)
-    end
-    PS-->>GW: 200 OK (trạng thái mới)
-    GW-->>UI: 200 OK

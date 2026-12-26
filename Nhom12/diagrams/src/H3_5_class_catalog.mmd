@@ -54,12 +54,12 @@ classDiagram
     }
     CatalogController --> CatalogService
     CatalogService --> CatalogRepository
-    CatalogRepository o-- ServiceComponent
+    CatalogRepository ..> ServiceComponent : lưu, đọc
     ServiceComponent <|.. BasicService : Leaf
     ServiceComponent <|.. ServicePackage : Composite
     ServicePackage o-- "1..*" ServiceComponent : children
     Prototype <|.. ServicePackage
     ServiceComponent ..> PricingStrategies : priceFor()
-    PricingStrategies ..> PricingStrategy
+    PricingStrategies --> PricingStrategy : PER_KG, PER_ITEM
     PricingStrategy <|.. PerKgPricing
     PricingStrategy <|.. PerItemPricing

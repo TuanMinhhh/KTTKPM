@@ -16,6 +16,7 @@ classDiagram
         class Online
         class PaymentProcessor {
             <<interface>>
+            +method() PaymentMethod
             +process(orderId, amount) PaymentResult
         }
         class CashPaymentProcessor
@@ -50,6 +51,7 @@ classDiagram
             +getInstance()$ SystemConfig
             +getStoreName()
             +isSmsEnabled()
+            +getGpsSteps()
         }
     }
     PaymentService --> PaymentCreator
@@ -61,6 +63,7 @@ classDiagram
     PaymentProcessor <|.. BankTransferPaymentProcessor
     PaymentProcessor <|.. OnlinePaymentProcessor
     OnlinePaymentProcessor --> PaymentGateway
+    Online --> PaymentGateway : truyền cho processor
     PaymentGateway <|.. PaymentGatewayAdapter
     PaymentGatewayAdapter --> ExternalPayApi : Adaptee
     NotificationService --> SmsSender

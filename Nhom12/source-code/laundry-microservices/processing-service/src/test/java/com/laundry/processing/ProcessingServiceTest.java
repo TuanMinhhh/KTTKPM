@@ -154,9 +154,10 @@ class ProcessingServiceTest {
     }
 
     @Test
-    @DisplayName("TC24 - Giao tận nhà: phân công sai vai trò bị từ chối; chưa phân công thì chưa giao; NV giao khác bị từ chối; đang giao thì không đổi người")
+    @DisplayName("TC24 - Giao tận nhà: chỉ NV tiếp nhận/quản trị phân công; phân công sai vai trò bị từ chối; chưa phân công thì chưa giao; NV giao khác bị từ chối; đang giao thì không đổi người")
     void tc24_deliveryRules() {
         startHomeDelivery("DH001");
+        assertThrows(AccessDeniedException.class, () -> deliveries.assign(courier, "DH001", "NV004"));   // NV giao không tự phân công
         assertThrows(BusinessException.class, () -> deliveries.assign(reception, "DH001", "NV003"));
         processing.advance(processor, "DH001");
         processing.advance(processor, "DH001");                      // Sẵn sàng giao

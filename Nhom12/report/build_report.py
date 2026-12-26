@@ -221,7 +221,7 @@ def chapter2():
              "Phân quyền được thực hiện ở ba lớp:"),
         bullet("**API cho người dùng:** mỗi service tự kiểm tra quyền theo ma trận Bảng 2.5 – thao tác ghi cần quyền ●, API đọc cần quyền ○ trở lên (NFR02). "
                "Riêng chuyển bước xử lý đơn chỉ cần ○ ở M04, nhưng người bấm phải đúng vai trò của bước đó do trạng thái hiện tại quy định (NV xử lý giặt/ủi, "
-               "NV giao nhận được phân công giao tận nhà, NV tiếp nhận hoàn tất đơn khách tự lấy). Chưa đăng nhập trả 401, không đủ quyền hoặc sai vai trò trả 403."),
+               "NV giao nhận được phân công giao tận nhà, NV tiếp nhận hoàn tất đơn khách tự lấy). Hai thao tác siết thêm theo vai trò: phân công giao hàng chỉ dành cho NV tiếp nhận và quản trị viên (NV giao nhận có ● ở M05 để giao đơn của mình); thêm, khóa chi nhánh chỉ dành cho quản trị viên (NV kho có ● ở M09 để lập phiếu kho). Chưa đăng nhập trả 401, không đủ quyền hoặc sai vai trò trả 403."),
         bullet("**API tra cứu dùng chung:** danh mục dịch vụ và báo giá, danh sách chi nhánh, danh bạ nhân viên (không có mật khẩu) được mở cho mọi người đã vào hệ thống, "
                "vì nhiều service và màn hình cần chúng (ví dụ order-service hỏi chi nhánh khi NV tiếp nhận tạo đơn)."),
         bullet("**API nội bộ:** POST /api/processing, POST /api/payments, POST /api/notifications/order-status chỉ dành cho service gọi service; Gateway chặn khi bị gọi "
@@ -439,7 +439,7 @@ set_rich(P(496), "**Vấn đề.** Tạo một đơn hàng đòi hỏi phối h�
                  "khởi tạo hồ sơ xử lý và giao nhận (processing-service), kéo theo thông báo (notification-service). Nếu giao diện tự gọi từng service thì logic điều phối "
                  "bị đặt ở phía trình duyệt, khó kiểm soát lỗi và dễ để lại dữ liệu lệch nhau khi một bước thất bại.")
 set_rich(P(497), "**Giải pháp.** OrderProcessFacade trong order-service cung cấp các thao tác mức cao (receiveOrder, pay, summary, search, customerHistory) và che giấu việc phối hợp "
-                 "giữa các service. OrderController chỉ gọi Facade. Nếu bước khởi tạo xử lý thất bại, Facade hủy đơn vừa tạo (bù trừ) để hai service không lệch dữ liệu; "
+                 "giữa các service. OrderController giao các thao tác nghiệp vụ (tạo đơn, thu tiền, xem chi tiết) cho Facade; chỉ lấy OrderBuilder và đọc đơn trực tiếp qua OrderService. Nếu bước khởi tạo xử lý thất bại, Facade hủy đơn vừa tạo (bù trừ) để hai service không lệch dữ liệu; "
                  "summary() gộp dữ liệu từ processing-service và payment-service, service nào không phản hồi thì vẫn trả phần còn lại.")
 set_rich(P(498), "**Vị trí áp dụng.** order-service, gói com.laundry.order.facade; luồng điều phối thể hiện ở Hình 3.4.")
 set_rich(P(511), "**Lợi ích và lưu ý.** Giao diện chỉ cần một lời gọi để tạo đơn; quy trình phối hợp và xử lý lỗi nằm ở một chỗ trên máy chủ. Lưu ý Facade chỉ điều phối, "
@@ -556,7 +556,7 @@ UNIT_TESTS = [
     ("TC08", "Builder", "order", "Đơn không có dịch vụ bị từ chối"),
     ("TC09", "QĐ02", "order", "Đơn giao tận nhà thiếu địa chỉ giao bị từ chối; đủ địa chỉ thì tạo được và báo sang processing"),
     ("TC10", "QĐ06", "order", "Catalog tăng giá giặt thường lên 28.000 đ/kg: đơn cũ giữ 161.000 đ, đơn mới 1 kg = 28.000 đ"),
-    ("TC11", "QĐ04", "order, branch", "Chi nhánh ngừng hoạt động thì không tạo được đơn"),
+    ("TC11", "QĐ04", "order, branch", "Chi nhánh ngừng hoạt động thì không tạo được đơn; chỉ quản trị viên được khóa/thêm chi nhánh"),
     ("TC12", "State", "processing", "Đơn có ủi, khách tự lấy: NV xử lý qua 3 bước, NV tiếp nhận hoàn tất; lịch sử 5 lần"),
     ("TC13", "State", "processing", "Đơn chỉ giặt bỏ qua bước Đang ủi (Đang giặt → Sẵn sàng giao)"),
     ("TC14", "State", "processing", "Chuyển trạng thái khi đã hoàn tất bị từ chối"),
@@ -568,7 +568,7 @@ UNIT_TESTS = [
     ("TC20", "Adapter", "payment", "Cổng từ chối lần 1 (vẫn Chưa thanh toán), lần 2 thành công"),
     ("TC22", "QĐ07", "payment", "Thanh toán lại đơn đã thanh toán bị từ chối"),
     ("TC23", "Giao tận nhà, GPS", "processing", "Phân công → NV xử lý đến Sẵn sàng giao → NV giao: Đang giao (6 điểm GPS) → Hoàn tất; hồ sơ giao Đã giao"),
-    ("TC24", "Giao tận nhà", "processing", "Phân công sai vai trò bị từ chối; chưa phân công thì chưa giao được; NV giao khác bị từ chối quyền; đang giao thì không đổi người"),
+    ("TC24", "Giao tận nhà", "processing", "Chỉ NV tiếp nhận/quản trị được phân công; phân công sai vai trò bị từ chối; chưa phân công thì chưa giao được; NV giao khác bị từ chối quyền; đang giao thì không đổi người"),
     ("TC25", "Phân quyền", "laundry-common", "Ma trận khớp Bảng 2.5: 11 thao tác, 13 xem, 26 không"),
     ("TC26", "Phân quyền", "order, catalog", "NV xử lý tạo đơn, NV tiếp nhận đổi giá, NV giao nhận xem báo cáo đều bị từ chối"),
     ("TC27", "Khách hàng", "order", "Trùng số điện thoại bị từ chối; tìm \"Văn\" ra Nguyễn Văn An"),

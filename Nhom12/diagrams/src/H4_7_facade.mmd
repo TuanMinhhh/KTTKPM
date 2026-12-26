@@ -3,15 +3,17 @@ classDiagram
     class OrderController {
         +create(actor, req) Order
         +pay(actor, id, req) Payment
-        +summary(id) OrderSummary
+        +summary(actor, id) OrderSummary
     }
     class OrderProcessFacade {
         +receiveOrder(actor, builder) Order
         +pay(actor, orderId, method) Payment
-        +summary(orderId) OrderSummary
-        +customerHistory(customerId) List~Order~
+        +summary(actor, orderId) OrderSummary
+        +search(actor, customerId, status) List~Order~
+        +customerHistory(actor, customerId) List~Order~
     }
     class OrderService {
+        +newOrder(actor) OrderBuilder
         +create(actor, builder) Order
         +discard(orderId)
     }
@@ -19,22 +21,24 @@ classDiagram
         +get(id) Customer
     }
     class ProcessingClient {
-        <<FeignClient – processing-service>>
-        +start(StartRequest)
-        +get(orderId)
+        <<interface, FeignClient>>
+        +start(StartRequest) Processing
+        +get(orderId) Processing
+        +all() List~Processing~
     }
     class PaymentClient {
-        <<FeignClient – payment-service>>
-        +pay(PayRequest)
-        +statusOf(orderId)
+        <<interface, FeignClient>>
+        +pay(PayRequest) Payment
+        +statusOf(orderId) PaymentStatus
     }
     class BranchClient {
-        <<FeignClient – branch-service>>
+        <<interface, FeignClient>>
         +get(id) Branch
     }
-    OrderController --> OrderProcessFacade : chỉ gọi Facade
+    OrderController --> OrderProcessFacade : điều phối qua Facade
+    OrderController --> OrderService : newOrder(actor)
     OrderProcessFacade --> OrderService
     OrderProcessFacade --> CustomerService
-    OrderProcessFacade --> ProcessingClient : REST
-    OrderProcessFacade --> PaymentClient : REST
-    OrderProcessFacade --> BranchClient : REST
+    OrderProcessFacade --> ProcessingClient : REST → processing-service
+    OrderProcessFacade --> PaymentClient : REST → payment-service
+    OrderProcessFacade --> BranchClient : REST → branch-service

@@ -226,7 +226,7 @@ add(
     heading("2.5. Bảo mật và phân quyền"),
     para("Người dùng đăng nhập ở staff-service; giao diện gửi kèm mỗi yêu cầu mã và vai trò người dùng (header X-User-Id, X-User-Role). Mỗi service tự kiểm tra quyền "
          "theo ma trận Bảng 2.5: thao tác ghi cần quyền ●, đọc cần ○; chưa đăng nhập trả 401, thiếu quyền trả 403. Riêng chuyển bước xử lý đơn chỉ cần ○ ở M04 "
-         "nhưng phải đúng vai trò của bước đó do trạng thái hiện tại quy định (mẫu State): NV xử lý giặt/ủi, NV giao nhận được phân công giao tận nhà, NV tiếp nhận hoàn tất đơn khách tự lấy; sai vai trò trả 403. Ba API nội bộ (POST /api/processing, POST /api/payments, "
+         "nhưng phải đúng vai trò của bước đó do trạng thái hiện tại quy định (mẫu State): NV xử lý giặt/ủi, NV giao nhận được phân công giao tận nhà, NV tiếp nhận hoàn tất đơn khách tự lấy; sai vai trò trả 403. Hai thao tác siết thêm theo vai trò: phân công giao hàng chỉ dành cho NV tiếp nhận và quản trị viên (NV giao nhận có ● ở M05 để giao đơn của mình); thêm, khóa chi nhánh chỉ dành cho quản trị viên (NV kho có ● ở M09 để lập phiếu kho). Ba API nội bộ (POST /api/processing, POST /api/payments, "
          "POST /api/notifications/order-status) bị Gateway chặn khi gọi từ bên ngoài. Hạn chế: xác thực bằng header chỉ để minh họa; thực tế dùng JWT tại Gateway."),
     tbl("Bảng 2.5. Ma trận truy cập module theo vai trò (● thao tác, ○ xem, – không)",
         ["Module (service)", "Tiếp nhận", "Xử lý", "Giao nhận", "Kho", "Quản trị"],

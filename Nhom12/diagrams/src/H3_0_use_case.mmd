@@ -3,13 +3,13 @@ flowchart LR
     classDef uc fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
     classDef ext fill:#eeeeee,stroke:#616161,color:#212121
 
-    LT["👤 NV tiếp nhận"]:::actor
-    XL["👤 NV xử lý"]:::actor
-    GN["👤 NV giao nhận"]:::actor
-    KH["👤 Khách hàng<br/>(tác nhân phụ – nhận tin)"]:::actor
+    LT["«actor»<br/>NV tiếp nhận"]:::actor
+    XL["«actor»<br/>NV xử lý"]:::actor
+    GN["«actor»<br/>NV giao nhận"]:::actor
+    KH["«actor»<br/>Khách hàng<br/>(tác nhân phụ – nhận tin)"]:::actor
     PAY["«system»<br/>Cổng thanh toán"]:::ext
 
-    subgraph SYS["(a) Nghiệp vụ đơn hàng"]
+    subgraph SYS["Hệ thống quản lý chuỗi giặt ủi – (a) nghiệp vụ đơn hàng"]
         direction TB
         UC01(["UC01 Quản lý khách hàng"]):::uc
         UC03(["UC03 Tạo đơn hàng"]):::uc
@@ -27,5 +27,6 @@ flowchart LR
     GN --- UC04 & UC05 & UC09 & UC10
     UC03 -. "«include»" .-> UC06
     UC05 -. "«include»" .-> UC06
+    UC09 -. "«extend»" .-> UC05
     UC06 --- KH
     UC07 --- PAY

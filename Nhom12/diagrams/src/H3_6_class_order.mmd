@@ -2,80 +2,93 @@ classDiagram
     direction LR
     class OrderController {
         +create(actor, CreateOrderRequest) Order
-        +summary(id) OrderSummary
-        +pay(actor, id, PayRequest)
-        +branchReport(actor)
+        +get(actor, id) Order
+        +summary(actor, id) OrderSummary
+        +pay(actor, id, PayRequest) Payment
+        +branchReport(actor) List~BranchReport~
     }
     class OrderProcessFacade {
         +receiveOrder(actor, OrderBuilder) Order
         +pay(actor, orderId, method) Payment
-        +summary(orderId) OrderSummary
-        +customerHistory(customerId) List~Order~
+        +summary(actor, orderId) OrderSummary
+        +search(actor, customerId, status) List~Order~
+        +customerHistory(actor, customerId) List~Order~
     }
     class OrderService {
-        +newOrder() OrderBuilder
+        +newOrder(actor) OrderBuilder
         +create(actor, OrderBuilder) Order
         +discard(orderId)
-        +get(id) Order
+        +get(actor, id) Order
     }
     class CustomerService {
-        +create(actor, name, phone, address)
-        +search(keyword)
+        +create(actor, name, phone, address) Customer
+        +search(actor, keyword) List~Customer~
         +get(id) Customer
     }
     class ReportService {
         +byBranch(actor) List~BranchReport~
-        +serviceUsage(actor)
+        +serviceUsage(actor) Map
     }
     class OrderBuilder {
+        -catalog CatalogClient
         -lines List~OrderLine~
         +forCatalog(CatalogClient)$ OrderBuilder
         +customer(id) OrderBuilder
         +branch(id) OrderBuilder
+        +receivedBy(employeeId) OrderBuilder
         +method(ReceiveMethod) OrderBuilder
         +deliveryAddress(a) OrderBuilder
-        +addLine(serviceId, qty) OrderBuilder
+        +addLine(serviceId, quantity) OrderBuilder
         +build() Order
     }
     class Order {
         <<record>>
-        id, customerId, branchId
-        method, lines, total
+        id, customerId, branchId, receptionistId
+        method, deliveryAddress, lines, total
         +requiresIroning() boolean
+        +homeDelivery() boolean
     }
     class OrderLine {
         <<record>>
-        serviceId, unitPrice, amount
+        serviceId, serviceName, quantity
+        unitPrice, amount
     }
     class CatalogClient {
-        <<FeignClient>>
-        +quote(id, qty) Quote
+        <<interface, FeignClient>>
+        +quote(serviceId, quantity) Quote
     }
     class BranchClient {
-        <<FeignClient>>
+        <<interface, FeignClient>>
         +get(id) Branch
+        +all() List~Branch~
     }
     class ProcessingClient {
-        <<FeignClient>>
-        +start(StartRequest)
+        <<interface, FeignClient>>
+        +start(StartRequest) Processing
+        +get(orderId) Processing
+        +all() List~Processing~
     }
     class PaymentClient {
-        <<FeignClient>>
-        +pay(PayRequest)
-        +statusOf(orderId)
+        <<interface, FeignClient>>
+        +pay(PayRequest) Payment
+        +statusOf(orderId) PaymentStatus
+        +all() List~Payment~
     }
-    OrderController --> OrderProcessFacade
-    OrderController --> OrderService : newOrder(actor)
+    OrderController --> OrderProcessFacade : điều phối nghiệp vụ
+    OrderController --> OrderService : newOrder(actor), get()
+    OrderController --> ReportService
     OrderProcessFacade --> OrderService
     OrderProcessFacade --> CustomerService
     OrderProcessFacade --> ProcessingClient
     OrderProcessFacade --> PaymentClient
-    OrderService ..> OrderBuilder : tạo
-    OrderService --> BranchClient : kiểm tra chi nhánh (QĐ04)
     OrderProcessFacade --> BranchClient : tên chi nhánh (summary)
-    ReportService --> BranchClient
-    OrderBuilder --> CatalogClient
+    OrderService --> CustomerService : kiểm tra khách
+    OrderService --> BranchClient : kiểm tra chi nhánh (QĐ04)
+    OrderService --> CatalogClient : truyền cho Builder
+    OrderService ..> OrderBuilder : tạo
+    OrderBuilder --> CatalogClient : báo giá
     OrderBuilder ..> Order : build()
     Order *-- "1..*" OrderLine
     ReportService --> OrderService
+    ReportService --> BranchClient
     ReportService --> PaymentClient

@@ -3,14 +3,15 @@ stateDiagram-v2
     state "Giao tận nhà (processing-service)" as GN {
         [*] --> PENDING : đơn giao tận nhà được tạo
         PENDING --> ASSIGNED : assign() [NV có vai trò COURIER]
-        ASSIGNED --> ASSIGNED : phân công lại
+        ASSIGNED --> ASSIGNED : assign() [NV giao khác] / phân công lại
         ASSIGNED --> DELIVERING : đơn chuyển Sẵn sàng giao → Đang giao [đúng NV được phân công] / sinh 6 điểm GPS
         DELIVERING --> DELIVERED : đơn chuyển Đang giao → Hoàn tất [đúng NV được phân công]
         DELIVERED --> [*]
     }
     state "Thanh toán (payment-service) – độc lập với xử lý (QĐ07)" as TT {
         [*] --> UNPAID
-        UNPAID --> PAID : pay() thành công
-        UNPAID --> UNPAID : pay() bị cổng từ chối (ghi bản ghi FAILED)
-        PAID --> [*]
+        UNPAID --> PAID : pay() [cổng / phương thức chấp nhận]
+        UNPAID --> UNPAID : pay() [cổng từ chối] / ghi bản ghi FAILED
+        PAID --> PAID : pay() / từ chối "đã được thanh toán"
+    PAID --> [*]
     }

@@ -116,8 +116,11 @@ class BranchServiceTest {
     }
 
     @Test
-    @DisplayName("TC11 (phía chi nhánh) - QĐ04: ngừng hoạt động chi nhánh")
+    @DisplayName("TC11 (phía chi nhánh) - QĐ04: ngừng hoạt động chi nhánh; chỉ quản trị viên được khóa/thêm chi nhánh")
     void tc11_deactivateBranch() {
+        assertThrows(AccessDeniedException.class, () -> branches.setActive(warehouse, b, false));
+        assertThrows(AccessDeniedException.class, () -> branches.add(warehouse, "CN mới", "x", "y"));
+        assertTrue(branches.get(b).active());
         branches.setActive(CurrentUser.SYSTEM, b, false);
         assertFalse(branches.get(b).active());
     }

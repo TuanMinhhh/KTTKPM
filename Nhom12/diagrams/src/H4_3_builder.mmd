@@ -4,40 +4,50 @@ classDiagram
         +create(actor, CreateOrderRequest) Order
     }
     class OrderService {
-        +newOrder() OrderBuilder
+        -catalog CatalogClient
+        +newOrder(actor) OrderBuilder
         +create(actor, OrderBuilder) Order
     }
     class OrderBuilder {
         -catalog CatalogClient
         -customerId
         -branchId
+        -receptionistId
         -method ReceiveMethod
         -deliveryAddress
+        -appointment
+        -note
         -lines List~OrderLine~
+        -OrderBuilder(CatalogClient)
         +forCatalog(CatalogClient)$ OrderBuilder
         +customer(id) OrderBuilder
         +branch(id) OrderBuilder
+        +receivedBy(employeeId) OrderBuilder
         +method(m) OrderBuilder
         +deliveryAddress(a) OrderBuilder
+        +appointment(t) OrderBuilder
+        +note(n) OrderBuilder
         +addLine(serviceId, quantity) OrderBuilder
         +build() Order
     }
     class CatalogClient {
-        <<FeignClient – catalog-service>>
+        <<interface, FeignClient>>
         +quote(serviceId, quantity) Quote
     }
     class Order {
         <<record>>
-        id, customerId, branchId
-        method, lines, total
+        id, customerId, branchId, receptionistId
+        method, deliveryAddress, lines, total
     }
     class OrderLine {
         <<record>>
-        serviceId, unitPrice, amount
+        serviceId, serviceName, quantity
+        unitPrice, amount
     }
     OrderController ..> OrderBuilder : dựng từng bước
     OrderController --> OrderService
-    OrderService ..> OrderBuilder : newOrder()
-    OrderBuilder --> CatalogClient : lấy báo giá (REST)
+    OrderService --> CatalogClient
+    OrderService ..> OrderBuilder : newOrder(actor)
+    OrderBuilder --> CatalogClient : lấy báo giá (REST tới catalog-service)
     OrderBuilder ..> Order : build()
     Order *-- "1..*" OrderLine : giá đã chụp (QĐ06)

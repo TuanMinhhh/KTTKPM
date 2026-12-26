@@ -10,6 +10,7 @@ classDiagram
         +subscribe(listener)
         +unsubscribe(listener)
         +publish(event)
+        +failedDeliveries() int
     }
     class OrderStatusEvent {
         <<record>>

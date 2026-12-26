@@ -6,25 +6,39 @@ sequenceDiagram
     participant OF as order-service<br/>OrderProcessFacade
     participant PS as payment-service<br/>PaymentService
     participant CR as PaymentCreators.Online<br/>(Creator)
-    participant PP as OnlinePaymentProcessor<br/>(Product)
     participant AD as PaymentGatewayAdapter
     participant EX as ExternalPayApi<br/>(cổng giả lập)
 
     LT->>UI: Chọn "Trực tuyến"
     UI->>GW: POST /api/orders/{id}/payments {method: ONLINE}
-    GW->>OF: định tuyến lb://order-service
+    GW->>OF: pay(actor, orderId, ONLINE)
     OF->>OF: lấy tổng tiền đã chụp của đơn
     OF->>PS: POST /api/payments {orderId, amount, ONLINE}
-    PS->>PS: kiểm tra quyền M06, đơn chưa thanh toán (QĐ07)
-    PS->>CR: pay(orderId, amount)
-    CR->>CR: createProcessor() – Factory Method
-    CR->>PP: process(orderId, amount)
-    PP->>AD: charge(orderId, amount)
-    AD->>EX: makeCharge(ref, amount)
-    EX-->>AD: code "00", TXN000001
-    AD-->>PP: GatewayResponse(approved = true)
-    PP-->>CR: PaymentResult
-    CR-->>PS: Payment (PAID)
-    PS-->>OF: 201 Created
-    OF-->>GW: Payment
-    GW-->>UI: Thanh toán thành công
+    PS->>PS: kiểm tra quyền M06 (MANAGE)
+    alt không có quyền
+        PS-->>OF: 403
+    else đơn đã thanh toán (QĐ07)
+        PS-->>OF: 400 "đã được thanh toán"
+    else hợp lệ
+        PS->>CR: pay(orderId, amount)
+        create participant PP as OnlinePaymentProcessor<br/>(Product)
+        CR->>PP: createProcessor() – Factory Method
+        CR->>PP: process(orderId, amount)
+        PP->>AD: charge(orderId, amount)
+        AD->>EX: makeCharge(ref, amount)
+        alt cổng chấp nhận
+            EX-->>AD: code "00", TXN000001
+            AD-->>PP: GatewayResponse(approved = true)
+            PP-->>CR: PaymentResult(success)
+            CR-->>PS: Payment (PAID)
+        else cổng từ chối
+            EX-->>AD: code "51" – số dư không đủ
+            AD-->>PP: GatewayResponse(approved = false)
+            PP-->>CR: PaymentResult(fail)
+            CR-->>PS: Payment (FAILED)
+        end
+        PS->>PS: lưu bản ghi thanh toán
+        PS-->>OF: 201 Created (Payment)
+    end
+    OF-->>GW: kết quả
+    GW-->>UI: Thành công / Thất bại (có thể thu lại)

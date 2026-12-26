@@ -110,7 +110,7 @@ Máy cần có **JDK 17** và **Maven**; muốn chạy test cả hệ thống (`
 
 - **Phân quyền làm thế nào?**
   Đăng nhập ở staff-service. Sau đó giao diện gửi kèm mỗi yêu cầu một "thẻ nhân viên" (header `X-User-Id`, `X-User-Role`). Các API được chia thành 3 loại:
-  1. **API cho người dùng**: mỗi service tự kiểm tra theo ma trận quyền ở Bảng 2.5. Muốn ghi phải có quyền thao tác (●), muốn đọc phải có quyền xem (○). Ngoại lệ: chuyển bước xử lý đơn chỉ cần ○ ở M04, nhưng phải đúng vai trò của bước (NV xử lý giặt/ủi; NV giao được phân công giao tận nhà; lễ tân hoàn tất đơn khách tự lấy), sai vai trò trả 403. Chưa đăng nhập trả **401**, thiếu quyền trả **403**.
+  1. **API cho người dùng**: mỗi service tự kiểm tra theo ma trận quyền ở Bảng 2.5. Muốn ghi phải có quyền thao tác (●), muốn đọc phải có quyền xem (○). Ngoại lệ: chuyển bước xử lý đơn chỉ cần ○ ở M04, nhưng phải đúng vai trò của bước (NV xử lý giặt/ủi; NV giao được phân công giao tận nhà; lễ tân hoàn tất đơn khách tự lấy), sai vai trò trả 403. Hai thao tác siết thêm theo vai trò: phân công giao hàng chỉ lễ tân và quản trị viên làm được; thêm/khóa chi nhánh chỉ quản trị viên (NV kho vẫn lập phiếu kho bình thường). Chưa đăng nhập trả **401**, thiếu quyền trả **403**.
   2. **API tra cứu dùng chung** (danh mục dịch vụ, chi nhánh, danh sách nhân viên): ai cũng xem được.
   3. **API nội bộ** (`POST /api/processing`, `POST /api/payments`, `POST /api/notifications/order-status`): chỉ dành cho service gọi service. Gọi từ bên ngoài qua Gateway sẽ bị chặn (`InternalApiFilter`).
 

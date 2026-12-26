@@ -11,12 +11,12 @@ classDiagram
     }
     class StockItem {
         <<branch-service>>
+        branchId, materialId : String
         quantity, threshold
-        materialId : String
     }
     class StockVoucher {
         <<branch-service>>
-        id, type IN/OUT, note, createdBy
+        id, branchId, type IN/OUT, note, createdBy
         dòng: materialId, quantity, balanceAfter
     }
     class Material {
@@ -43,7 +43,8 @@ classDiagram
     }
     class OrderProcessing {
         <<processing-service>>
-        status, requiresIroning, homeDelivery
+        state : OrderState, history
+        requiresIroning, homeDelivery
         orderId, customerPhone : String
     }
     class Delivery {
@@ -61,9 +62,9 @@ classDiagram
         content, sent
         orderId, phone : String
     }
-    Branch "1" *-- "0..*" StockItem : trong cùng service
+    Branch "1" -- "0..*" StockItem : branchId
     StockItem "0..*" --> "1" Material
-    Branch "1" *-- "0..*" StockVoucher : phiếu nhập/xuất
+    Branch "1" -- "0..*" StockVoucher : branchId
     Customer "1" -- "0..*" Order : trong cùng service
     Order "1" *-- "1..*" OrderLine
     OrderProcessing "1" -- "0..1" Delivery : trong cùng service

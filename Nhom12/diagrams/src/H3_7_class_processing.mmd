@@ -44,7 +44,8 @@ classDiagram
         +orderStatusChanged(notice)
     }
     class DeliveryService {
-        +assign(actor, orderId, courierId)
+        +create(orderId, branchId, address) Delivery
+        +assign(actor, orderId, courierId) Delivery
         ~checkAssignedCourier(actor, orderId)
         ~startDelivering(orderId)
         ~markDelivered(orderId)
@@ -72,5 +73,21 @@ classDiagram
     OrderStatusListener <|.. NotificationListener
     NotificationListener --> NotificationClient
     DeliveryService --> GpsProvider
+    DeliveryService ..> Delivery : tạo, cập nhật
+    Delivery --> DeliveryStatus
+    class Delivery {
+        -orderId
+        -address
+        -courierId
+        -status DeliveryStatus
+        -track List~GpsPoint~
+    }
+    class DeliveryStatus {
+        <<enumeration>>
+        PENDING
+        ASSIGNED
+        DELIVERING
+        DELIVERED
+    }
     GpsProvider <|.. SimulatedGpsProvider
     DeliveryService --> StaffClient

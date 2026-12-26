@@ -6,11 +6,11 @@ flowchart TB
 
     subgraph CLIENT["«device» Máy người dùng"]
         subgraph BRW["«executionEnvironment» Trình duyệt web"]
-            UIA["«artifact» index.html, app.js"]:::art
+            UIA["«artifact» index.html, app.js<br/>(đóng gói trong api-gateway.jar, tải qua :8080)"]:::art
         end
     end
 
-    subgraph SERVER["«device» Máy chủ ứng dụng (bản demo: 1 máy) – CSDL SQLite: thư mục data/"]
+    subgraph SERVER["«device» Máy chủ ứng dụng (bản demo: 1 máy) – CSDL SQLite nhúng, file trong thư mục data/"]
         subgraph J0["«executionEnvironment» JVM :8080"]
             GWA["«artifact» api-gateway.jar"]:::infra
         end
@@ -59,4 +59,4 @@ flowchart TB
     A4 -. "HTTP (Feign)" .-> A2 & A3 & A5 & A6
     A5 -. "HTTP (Feign)" .-> A1 & A7
     GWA -. "đăng ký, tra cứu" .-> EUA
-    A4 -. "đăng ký, nhịp tim (mọi service)" .-> EUA
+    A4 -. "đăng ký, nhịp tim (mọi service đều làm như vậy)" .-> EUA

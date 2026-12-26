@@ -4,51 +4,57 @@ flowchart TB
     classDef act fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
     classDef sys fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
     classDef dec fill:#fff8e1,stroke:#f9a825,color:#5d4037
-    classDef ff fill:#ffffff,stroke:#212121,color:#212121
+    classDef note fill:#fffde7,stroke:#9e9e9e,color:#424242
 
     S((" ")):::start --> F["fork"]:::bar
-    F --> D0
+    F --> X1
     F --> P1
 
     subgraph XL["Nhánh xử lý và giao nhận (processing-service)"]
-        D0{"Giao tận nhà?"}:::dec
-        G1["NV tiếp nhận phân công NV giao nhận"]:::act
-        M1{{"merge"}}:::dec
         X1["NV xử lý: Đang giặt"]:::act
         D1{"Có là/ủi?"}:::dec
         X2["NV xử lý: Đang ủi/hoàn thiện"]:::act
+        M0{" "}:::dec
         X3["NV xử lý: Sẵn sàng giao"]:::act
         D2{"Giao tận nhà?"}:::dec
+        D5{"Đã phân công<br/>NV giao nhận?"}:::dec
+        G1["NV tiếp nhận / Quản trị<br/>phân công NV giao nhận"]:::act
+        M3{" "}:::dec
         G3["NV giao được phân công: Đang giao<br/>(ghi hành trình GPS)"]:::act
         G5["NV giao được phân công: Hoàn tất"]:::act
         G4["Khách đến quầy;<br/>NV tiếp nhận: Hoàn tất"]:::act
-        M2{{"merge"}}:::dec
-        FF1(["⊗ kết thúc nhánh"]):::ff
-        N1["Mỗi lần đổi trạng thái:<br/>notification-service gửi SMS"]:::sys
+        M2{" "}:::dec
     end
+    N1["Ghi chú: mỗi lần đổi trạng thái,<br/>notification-service gửi SMS cho khách"]:::note
 
     subgraph TT["Nhánh thanh toán (payment-service) – độc lập (QĐ07)"]
         P1["NV tiếp nhận chọn phương thức<br/>(tiền mặt, chuyển khoản, trực tuyến)"]:::act
         D3{"Trực tuyến?"}:::dec
         P2["Gửi yêu cầu tới cổng thanh toán"]:::sys
-        D4{"Thành công?"}:::dec
+        D4{"Cổng chấp nhận?"}:::dec
+        P4["Ghi bản ghi Thất bại"]:::sys
+        M4{" "}:::dec
         P3["Ghi nhận: Đã thanh toán"]:::sys
-        FF2(["⊗ kết thúc nhánh"]):::ff
     end
 
-    D0 -- "có" --> G1 --> M1
-    D0 -- "không" --> M1
-    M1 --> X1 --> D1
-    D1 -- "có" --> X2 --> X3
-    D1 -- "không" --> X3
-    X3 --> D2
-    D2 -- "có" --> G3 --> G5 --> M2
+    X1 --> D1
+    D1 -- "có" --> X2 --> M0
+    D1 -- "không" --> M0
+    M0 --> X3 --> D2
+    D2 -- "có" --> D5
+    D5 -- "chưa" --> G1 --> M3
+    D5 -- "rồi" --> M3
+    M3 --> G3 --> G5 --> M2
     D2 -- "không" --> G4 --> M2
-    M2 --> FF1
-    X1 -.- N1
+    XL -.- N1
 
     P1 --> D3
-    D3 -- "không" --> P3
+    D3 -- "không" --> M4
     D3 -- "có" --> P2 --> D4
-    D4 -- "không: ghi Thất bại, thử lại" --> P1
-    D4 -- "có" --> P3 --> FF2
+    D4 -- "không" --> P4 -- "thu lại" --> P1
+    D4 -- "có" --> M4
+    M4 --> P3
+
+    M2 --> J["join"]:::bar
+    P3 --> J
+    J --> E(("◉")):::start

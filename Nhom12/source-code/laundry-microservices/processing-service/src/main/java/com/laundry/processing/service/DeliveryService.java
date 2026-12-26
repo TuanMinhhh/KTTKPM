@@ -8,6 +8,7 @@ import com.laundry.common.security.AccessLevel;
 import com.laundry.common.security.AuthorizationService;
 import com.laundry.common.security.CurrentUser;
 import com.laundry.common.security.ModuleId;
+import com.laundry.common.security.Role;
 import com.laundry.processing.client.StaffClient;
 import com.laundry.processing.domain.Delivery;
 import com.laundry.processing.domain.DeliveryStatus;
@@ -45,9 +46,16 @@ public class DeliveryService {
         return repo.save(new Delivery(orderId, branchId, address.trim()));
     }
 
-    /** Phân công (hoặc đổi) nhân viên giao: hỏi staff-service để chắc chắn người được giao là nhân viên giao nhận. */
+    /**
+     * Phân công (hoặc đổi) nhân viên giao: hỏi staff-service để chắc chắn người được giao là nhân viên giao nhận.
+     * NV giao nhận có quyền thao tác M05 để giao đơn của mình, nhưng việc phân công chỉ dành cho
+     * NV tiếp nhận và quản trị viên (UC08).
+     */
     public synchronized Delivery assign(CurrentUser actor, String orderId, String courierId) {
         auth.require(actor, ModuleId.M05, AccessLevel.MANAGE);
+        if (actor.role() != Role.RECEPTION && actor.role() != Role.ADMIN) {
+            throw new AccessDeniedException("Chỉ nhân viên tiếp nhận hoặc quản trị viên được phân công giao hàng.");
+        }
         if (courierId == null || courierId.isBlank()) {
             throw new BusinessException("Hãy chọn nhân viên giao nhận.");
         }

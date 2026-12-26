@@ -1,13 +1,13 @@
 stateDiagram-v2
     direction TB
     [*] --> RECEIVED : order-service tạo đơn
-    RECEIVED --> WASHING : next() – NV xử lý
-    WASHING --> IRONING : [đơn có là/ủi] – NV xử lý
-    WASHING --> READY : [không có là/ủi] – NV xử lý
-    IRONING --> READY : next() – NV xử lý
-    READY --> DELIVERING : [giao tận nhà] – NV giao được phân công
-    DELIVERING --> COMPLETED : next() – NV giao được phân công
-    READY --> COMPLETED : [khách tự lấy] – NV tiếp nhận
+    RECEIVED --> WASHING : next() [NV xử lý]
+    WASHING --> IRONING : next() [có là/ủi, NV xử lý]
+    WASHING --> READY : next() [không là/ủi, NV xử lý]
+    IRONING --> READY : next() [NV xử lý]
+    READY --> DELIVERING : next() [giao tận nhà, NV giao được phân công]
+    DELIVERING --> COMPLETED : next() [NV giao được phân công]
+    READY --> COMPLETED : next() [khách tự lấy, NV tiếp nhận]
     COMPLETED --> [*]
     note right of COMPLETED : next() → BusinessException<br/>"Đơn hàng đã hoàn tất"
 

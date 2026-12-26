@@ -13,36 +13,43 @@ sequenceDiagram
     participant NO as notification-service
 
     LT->>UI: Nhập khách, chi nhánh, dịch vụ
-    UI->>+GW: POST /api/orders (X-User-Role: RECEPTION)
-    GW->>+OC: định tuyến lb://order-service
+    UI->>GW: POST /api/orders (X-User-Role: RECEPTION)
+    GW->>OC: định tuyến lb://order-service
     OC->>OS: newOrder(actor) – kiểm tra quyền M03
+    OS-->>OC: OrderBuilder
     loop mỗi dòng dịch vụ
-        OC->>+OB: addLine(serviceId, quantity)
-        OB->>+CA: GET /api/catalog/services/{id}/quote
-        CA-->>-OB: đơn giá, thành tiền (Strategy)
+        OC->>OB: addLine(serviceId, quantity)
+        OB->>CA: GET /api/catalog/services/{id}/quote
+        CA-->>OB: đơn giá, thành tiền (Strategy)
         Note over OB: chụp giá vào OrderLine (QĐ06)
-        deactivate OB
     end
-    OC->>+OF: receiveOrder(actor, builder)
-    OF->>+OS: create(actor, builder)
+    OC->>OF: receiveOrder(actor, builder)
+    OF->>OS: create(actor, builder)
     OS->>OB: build() – QĐ01, QĐ02 (giao tận nhà phải có địa chỉ)
-    OS->>+BR: GET /api/branches/{id}
-    BR-->>-OS: chi nhánh đang hoạt động (QĐ04)
-    OS->>OS: cấp mã DHxxx, lưu đơn
-    OS-->>-OF: Order
-    OF->>+PR: POST /api/processing (mã đơn, SĐT khách, có ủi?, giao tận nhà?, địa chỉ giao)
-    alt processing-service khởi tạo thành công
-        PR->>PR: tạo Delivery (nếu giao tận nhà), tạo OrderProcessing (RECEIVED)
-        PR->>+NO: POST /api/notifications/order-status (Observer)
-        NO-->>-PR: đã ghi nhận SMS
-        PR-->>OF: 201 Created
-        OF-->>OC: Order
-        OC-->>GW: 201 Created (mã đơn, tổng tiền)
-    else processing-service lỗi hoặc không phản hồi
-        PR-->>-OF: lỗi
-        OF->>OS: discard(orderId) – bù trừ, hủy đơn vừa tạo
-        OF-->>-OC: 503
-        OC-->>-GW: 503 kèm thông báo
+    OS->>OS: kiểm tra khách hàng tồn tại
+    OS->>BR: GET /api/branches/{id}
+    BR-->>OS: Branch
+    alt sai quy định / chi nhánh ngừng hoạt động (QĐ04)
+        OS--xOF: BusinessException
+        OF-->>OC: 400 (chưa cấp mã)
+    else hợp lệ
+        OS->>OS: cấp mã DHxxx, lưu đơn
+        OS-->>OF: Order
+        OF->>PR: POST /api/processing (mã đơn, SĐT khách, có ủi?, giao tận nhà?, địa chỉ giao)
+        alt processing-service khởi tạo thành công
+            PR->>PR: tạo Delivery (nếu giao tận nhà), tạo OrderProcessing (RECEIVED)
+            opt Observer – lỗi bị bỏ qua, không làm hỏng tạo đơn
+                PR->>NO: POST /api/notifications/order-status
+                NO-->>PR: đã ghi nhận SMS
+            end
+            PR-->>OF: 201 Created
+            OF-->>OC: Order (201, mã đơn, tổng tiền)
+        else processing-service lỗi hoặc không phản hồi
+            PR--xOF: lỗi
+            OF->>OS: discard(orderId) – bù trừ, hủy đơn vừa tạo
+            OF-->>OC: ném lại lỗi (5xx/không phản hồi → 503, 4xx giữ nguyên)
+        end
     end
-    GW-->>-UI: phản hồi
+    OC-->>GW: phản hồi
+    GW-->>UI: phản hồi
     UI-->>LT: Hiển thị kết quả

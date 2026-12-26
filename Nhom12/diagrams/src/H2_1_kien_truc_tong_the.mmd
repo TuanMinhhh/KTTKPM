@@ -8,7 +8,7 @@ flowchart TB
     GW["<b>API Gateway</b> :8080 – Spring Cloud Gateway<br/>điểm vào duy nhất · định tuyến /api/**"]:::infra
     EU["<b>Service Discovery</b> :8761<br/>Eureka Server – danh bạ tên → địa chỉ"]:::infra
 
-    UI -->|"HTTP/JSON"| GW
+    UI -->|"HTTP – tải giao diện (index.html, app.js) và gọi /api/**"| GW
     GW -.->|"tra cứu địa chỉ"| EU
 
     subgraph SERVICES["Các microservice nghiệp vụ – mỗi service một tiến trình và một CSDL SQLite riêng (file .db)"]
@@ -25,6 +25,8 @@ flowchart TB
     end
 
     GW --> ST & BR & CA & OR & PR & PA & NO
+
+    SERVICES -.->|"mọi service đăng ký, gửi nhịp tim"| EU
 
     PR -.-> GPS["Nguồn GPS (giả lập)"]:::ext
     PA -.-> PAY["Cổng thanh toán (giả lập)"]:::ext

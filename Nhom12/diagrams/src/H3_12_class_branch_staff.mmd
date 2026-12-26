@@ -26,6 +26,8 @@ classDiagram
         id, name, address, phone, active
     }
     class StockItem {
+        -branchId
+        -materialId
         -quantity int
         -threshold int
         +add(qty)
@@ -33,11 +35,11 @@ classDiagram
     }
     class StockVoucher {
         <<record>>
-        id (PN…/PX…), type IN/OUT, note
+        id PN…/PX…, branchId, type IN/OUT, note
         createdBy, createdAt
         lines List~Line~
     }
-    class Line {
+    class Line["StockVoucher.Line"] {
         <<record>>
         materialId, quantity, balanceAfter
     }
