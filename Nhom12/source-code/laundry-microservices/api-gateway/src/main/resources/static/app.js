@@ -43,6 +43,7 @@ const parseIntVN = (s) => {
     return NaN;
 };
 const canViewCustomers = () => can('RECEPTION', 'COURIER', 'ADMIN');   // M02: ○ hoặc ● theo Bảng 2.5
+const canViewPayments = () => can('RECEPTION', 'ADMIN');               // M06: ○ hoặc ● theo Bảng 2.5
 
 function toast(message, isError = false) {
     const el = $('#toast');
@@ -231,19 +232,52 @@ async function loadOrders() {
     const q = new URLSearchParams();
     if ($('#of-customer').value) q.set('customerId', $('#of-customer').value);
     if ($('#of-status').value) q.set('status', $('#of-status').value);
-    const orders = await run(() => api('GET', '/api/orders' + (q.toString() ? '?' + q : ''))) || [];
-    table($('#orders-table'), ['Mã đơn', 'Khách hàng', 'Chi nhánh', 'Hình thức', { label: 'Tổng tiền', num: true }, 'Tạo lúc'],
+    const showPay = canViewPayments();
+    const [orders, paid, procs] = await Promise.all([
+        run(() => api('GET', '/api/orders' + (q.toString() ? '?' + q : ''))).then((x) => x || []),
+        showPay ? loadPaidPayments() : Promise.resolve(null),
+        api('GET', '/api/processing').catch(() => null)   // trạng thái xử lý (processing-service); null nếu service tắt
+    ]);
+    const procOf = new Map((procs || []).map((p) => [p.orderId, p]));
+    const headers = ['Mã đơn', 'Khách hàng', 'Chi nhánh', 'Hình thức', 'Trạng thái đơn', { label: 'Tổng tiền', num: true }];
+    if (showPay) headers.push('Thanh toán', 'Hình thức thanh toán');
+    headers.push('Tạo lúc');
+    table($('#orders-table'), headers,
         orders.slice().reverse().map((o) => `<tr class="clickable" data-order="${esc(o.id)}">
             <td>${esc(o.id)}</td><td>${esc(customerName(o.customerId))}</td><td>${esc(o.branchId)}</td>
             <td>${o.method === 'HOME_DELIVERY' ? 'Giao tận nhà' : 'Khách tự lấy'}</td>
-            <td class="num">${money(o.total)}</td><td>${time(o.createdAt)}</td></tr>`));
+            <td>${procOf.has(o.id) ? statusBadge(procOf.get(o.id).status, procOf.get(o.id).statusLabel) : '<span class="muted">Không rõ</span>'}</td>
+            <td class="num">${money(o.total)}</td>
+            ${showPay ? paymentCells(paid, o.id) : ''}
+            <td>${time(o.createdAt)}</td></tr>`));
     document.querySelectorAll('#orders-table tr[data-order]').forEach((tr) => { tr.onclick = () => showOrderDetail(tr.dataset.order); });
 }
 
+// Các giao dịch đã thanh toán thành công, theo mã đơn (payment-service). null nếu payment-service không trả lời.
+async function loadPaidPayments() {
+    try {
+        const list = await api('GET', '/api/payments');
+        return new Map(list.filter((p) => p.status === 'PAID').map((p) => [p.orderId, p]));
+    } catch (e) {
+        return null;
+    }
+}
+
+function paymentCells(paid, orderId) {
+    if (!paid) return '<td class="muted">Không rõ</td><td class="muted">–</td>';
+    const p = paid.get(orderId);
+    return p ? `<td>${statusBadge('PAID', 'Đã thanh toán')}</td><td>${esc(METHOD_LABEL[p.method] || p.method)}</td>`
+        : `<td>${statusBadge('UNPAID', 'Chưa thanh toán')}</td><td class="muted">–</td>`;
+}
+
 async function showOrderDetail(orderId) {
-    const s = await run(() => api('GET', `/api/orders/${orderId}/summary`));
+    const [s, paidMap] = await Promise.all([
+        run(() => api('GET', `/api/orders/${orderId}/summary`)),
+        canViewPayments() ? loadPaidPayments() : Promise.resolve(null)
+    ]);
     if (!s) return;
     const paid = s.paymentCode === 'PAID';
+    const payment = paid && paidMap ? paidMap.get(orderId) : null;
     $('#order-detail').classList.remove('muted');
     $('#order-detail').innerHTML = `
         <div class="detail-grid">
@@ -253,6 +287,7 @@ async function showOrderDetail(orderId) {
             <span class="muted">Hình thức</span><span>${esc(s.method)}</span>
             <span class="muted">Trạng thái xử lý</span><span>${esc(s.processingStatus)}</span>
             <span class="muted">Thanh toán</span><span>${esc(s.paymentStatus)}${s.paidAmount ? ' (' + money(s.paidAmount) + ')' : ''}</span>
+            ${payment ? `<span class="muted">Hình thức thanh toán</span><span>${esc(METHOD_LABEL[payment.method] || payment.method)}${payment.reference ? ' – mã ' + esc(payment.reference) : ''}</span>` : ''}
         </div>
         <table><tr><th>Dịch vụ</th><th class="num">SL</th><th class="num">Đơn giá lúc tạo đơn</th><th class="num">Thành tiền</th></tr>
         ${s.lines.map((l) => `<tr><td>${esc(l.serviceName)}</td><td class="num">${l.quantity} ${l.unit === 'KG' ? 'kg' : 'món'}</td>
@@ -265,6 +300,7 @@ async function showOrderDetail(orderId) {
             const p = await run(() => api('POST', `/api/orders/${orderId}/payments`, { method: b.dataset.pay }));
             if (p) toast(p.status === 'PAID' ? `Thanh toán thành công (${p.reference})` : `Thanh toán thất bại: ${p.message}`, p.status !== 'PAID');
             showOrderDetail(orderId);
+            loadOrders();
         };
     });
 }

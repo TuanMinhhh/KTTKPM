@@ -117,26 +117,26 @@ add(
     chapter("CHƯƠNG 1. ĐẶC TẢ BÀI TOÁN VÀ YÊU CẦU"),
     heading("1.1. Mô tả bài toán"),
     para("Một chuỗi cửa hàng giặt ủi có nhiều chi nhánh, cung cấp dịch vụ giặt, sấy, là/ủi, giặt khô và các gói dịch vụ; giá tính theo kg hoặc theo món. "
-         "Khách mang đồ đến cửa hàng hoặc đặt nhân viên lấy đồ tận nơi (miễn phí). Đơn đi qua các bước Đã tiếp nhận → Đang giặt → Đang ủi/hoàn thiện → "
-         "Sẵn sàng giao → Hoàn tất; mỗi lần đổi trạng thái khách nhận được tin nhắn. Khách thanh toán bằng tiền mặt, chuyển khoản hoặc trực tuyến. "
-         "Mỗi chi nhánh quản lý kho vật tư riêng; quản trị viên xem báo cáo doanh thu theo chi nhánh."),
+         "Khách mang đồ đến cửa hàng và chọn tự đến lấy lại hoặc được giao tận nhà (miễn phí). Đơn đi qua các bước Đã tiếp nhận → Đang giặt → Đang ủi/hoàn thiện → "
+         "Sẵn sàng giao → (Đang giao) → Hoàn tất, mỗi bước do đúng vai trò phụ trách thực hiện; mỗi lần đổi trạng thái khách nhận được tin nhắn. Khách thanh toán bằng tiền mặt, chuyển khoản hoặc trực tuyến. "
+         "Mỗi chi nhánh quản lý kho vật tư riêng qua phiếu nhập/xuất; quản trị viên xem báo cáo doanh thu theo chi nhánh."),
     heading("1.2. Tác nhân"),
     tbl("Bảng 1.1. Các tác nhân của hệ thống", ["Tác nhân", "Vai trò"], [
-        ("Nhân viên tiếp nhận", "Quản lý khách hàng, tạo đơn, thu tiền, phân công giao nhận"),
-        ("Nhân viên xử lý", "Thực hiện giặt, ủi và cập nhật trạng thái xử lý"),
-        ("Nhân viên giao nhận", "Lấy đồ, trả đồ tận nơi; hành trình được ghi bằng GPS mô phỏng"),
-        ("Nhân viên kho", "Nhập, xuất vật tư và theo dõi tồn kho của chi nhánh"),
+        ("Nhân viên tiếp nhận", "Quản lý khách hàng, tạo đơn, thu tiền, phân công giao hàng, trả đồ cho khách tự đến lấy (Hoàn tất)"),
+        ("Nhân viên xử lý", "Thực hiện giặt, ủi và chuyển đơn tới Sẵn sàng giao"),
+        ("Nhân viên giao nhận", "Giao đồ tận nhà cho đơn được phân công (Đang giao → Hoàn tất); hành trình được ghi bằng GPS mô phỏng"),
+        ("Nhân viên kho", "Lập phiếu nhập/xuất vật tư và theo dõi tồn kho của chi nhánh"),
         ("Quản trị viên", "Quản lý nhân viên, dịch vụ, bảng giá, chi nhánh; xem báo cáo"),
         ("Khách hàng", "Cung cấp thông tin, nhận thông báo, thanh toán (không trực tiếp dùng hệ thống)"),
         ("Cổng thanh toán, nhà cung cấp SMS", "Hệ thống bên ngoài (mô phỏng)"),
     ], [2800, 6270]),
     heading("1.3. Quy tắc nghiệp vụ"),
     tbl("Bảng 1.2. Các quy tắc nghiệp vụ", ["Mã", "Nội dung"], [
-        ("QĐ01", "Mỗi đơn chọn một hình thức tiếp nhận: tại cửa hàng hoặc lấy đồ tận nơi; cả hai đều miễn phí giao nhận."),
-        ("QĐ02", "Đơn lấy tận nơi phải có địa chỉ lấy đồ, địa chỉ trả đồ và nhân viên giao nhận phụ trách."),
+        ("QĐ01", "Khách mang đồ đến cửa hàng; mỗi đơn chọn một hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà (miễn phí)."),
+        ("QĐ02", "Đơn giao tận nhà phải có địa chỉ giao đồ và nhân viên giao nhận được phân công; chỉ người được phân công mới giao đơn đó."),
         ("QĐ03", "Hành trình của nhân viên giao nhận được trình diễn bằng dữ liệu GPS mô phỏng."),
         ("QĐ04", "Mỗi đơn thuộc một chi nhánh đang hoạt động."),
-        ("QĐ05", "Mỗi chi nhánh có số liệu kho vật tư riêng."),
+        ("QĐ05", "Mỗi chi nhánh có số liệu kho vật tư riêng; tồn kho chỉ thay đổi qua phiếu nhập/xuất, phiếu đã lập không sửa, không xóa."),
         ("QĐ06", "Giá được lưu tại thời điểm tạo đơn; đổi bảng giá không làm thay đổi đơn đã tạo."),
         ("QĐ07", "Trạng thái xử lý và trạng thái thanh toán được quản lý độc lập."),
     ], [1000, 8070]),
@@ -145,12 +145,12 @@ add(
         ("FR01, FR02", "Quản lý dịch vụ, gói dịch vụ và bảng giá theo kg hoặc theo món", "M01 Dịch vụ & bảng giá"),
         ("FR03", "Quản lý khách hàng và lịch sử sử dụng dịch vụ", "M02 Khách hàng"),
         ("FR04", "Tạo, tra cứu và lọc đơn hàng theo khách hàng, trạng thái (dịch vụ, số lượng, ghi chú, lịch hẹn)", "M03 Đơn hàng"),
-        ("FR05", "Cập nhật và tra cứu lịch sử trạng thái xử lý", "M04 Xử lý đơn"),
-        ("FR06, FR07", "Phân công giao nhận, lấy/trả đồ tận nơi, xem hành trình GPS", "M05 Giao nhận & GPS"),
+        ("FR05", "Cập nhật trạng thái xử lý theo đúng vai trò của từng bước, tra cứu lịch sử", "M04 Xử lý đơn"),
+        ("FR06, FR07", "Phân công nhân viên giao, giao đồ tận nhà, xem hành trình GPS", "M05 Giao nhận & GPS"),
         ("FR08", "Thanh toán tiền mặt, chuyển khoản, trực tuyến", "M06 Thanh toán"),
         ("FR09", "Thông báo cho khách khi trạng thái đơn thay đổi", "M07 Thông báo"),
         ("FR10", "Quản lý nhân viên, tài khoản và vai trò", "M08 Nhân viên"),
-        ("FR11", "Quản lý chi nhánh, nhập/xuất/tồn kho vật tư", "M09 Chi nhánh & kho"),
+        ("FR11", "Quản lý chi nhánh; phiếu nhập/xuất vật tư nhiều dòng, lịch sử phiếu, tồn kho, cảnh báo sắp hết", "M09 Chi nhánh & kho"),
         ("FR12", "Báo cáo số đơn và doanh thu theo chi nhánh", "M10 Báo cáo"),
     ], [1400, 5170, 2500]),
     heading("1.5. Yêu cầu phi chức năng"),
@@ -196,10 +196,10 @@ add(
          "(xử lý lỗi, phân quyền, cấu hình gọi REST), không chứa nghiệp vụ."),
     tbl("Bảng 2.2. Danh sách microservice", ["Service", "Cổng", "Module", "Trách nhiệm và dữ liệu sở hữu"], [
         ("staff-service", "8081", "M08", "Nhân viên, tài khoản, đăng nhập, vai trò"),
-        ("branch-service", "8082", "M09", "Chi nhánh; vật tư, nhập/xuất/tồn kho theo chi nhánh (QĐ04, QĐ05)"),
+        ("branch-service", "8082", "M09", "Chi nhánh; vật tư, phiếu nhập/xuất, tồn kho theo chi nhánh (QĐ04, QĐ05)"),
         ("catalog-service", "8083", "M01", "Dịch vụ, gói dịch vụ, bảng giá, báo giá"),
         ("order-service", "8084", "M02, M03, M10", "Khách hàng, đơn hàng với giá đã chụp (QĐ06), điều phối quy trình đơn, báo cáo"),
-        ("processing-service", "8085", "M04, M05", "Trạng thái xử lý, lịch sử; giao nhận tận nơi, GPS mô phỏng"),
+        ("processing-service", "8085", "M04, M05", "Trạng thái xử lý, lịch sử; giao tận nhà, GPS mô phỏng"),
         ("payment-service", "8086", "M06", "Giao dịch thanh toán (QĐ07)"),
         ("notification-service", "8087", "M07", "Gửi và lưu thông báo cho khách"),
     ], [2100, 800, 1500, 4670]),
@@ -225,7 +225,8 @@ add(
     ], [2500, 3500, 3070]),
     heading("2.5. Bảo mật và phân quyền"),
     para("Người dùng đăng nhập ở staff-service; giao diện gửi kèm mỗi yêu cầu mã và vai trò người dùng (header X-User-Id, X-User-Role). Mỗi service tự kiểm tra quyền "
-         "theo ma trận Bảng 2.5: thao tác ghi cần quyền ●, đọc cần ○; chưa đăng nhập trả 401, thiếu quyền trả 403. Ba API nội bộ (POST /api/processing, POST /api/payments, "
+         "theo ma trận Bảng 2.5: thao tác ghi cần quyền ●, đọc cần ○; chưa đăng nhập trả 401, thiếu quyền trả 403. Riêng chuyển bước xử lý đơn chỉ cần ○ ở M04 "
+         "nhưng phải đúng vai trò của bước đó do trạng thái hiện tại quy định (mẫu State): NV xử lý giặt/ủi, NV giao nhận được phân công giao tận nhà, NV tiếp nhận hoàn tất đơn khách tự lấy; sai vai trò trả 403. Ba API nội bộ (POST /api/processing, POST /api/payments, "
          "POST /api/notifications/order-status) bị Gateway chặn khi gọi từ bên ngoài. Hạn chế: xác thực bằng header chỉ để minh họa; thực tế dùng JWT tại Gateway."),
     tbl("Bảng 2.5. Ma trận truy cập module theo vai trò (● thao tác, ○ xem, – không)",
         ["Module (service)", "Tiếp nhận", "Xử lý", "Giao nhận", "Kho", "Quản trị"],
@@ -253,15 +254,15 @@ add(
     fig("H3_0_use_case.png", "Hình 3.1. Biểu đồ use case (a): các nghiệp vụ đơn hàng", h=10.0),
     fig("H3_0b_use_case_quan_tri.png", "Hình 3.2. Biểu đồ use case (b): quản trị và thống kê", h=8.0),
     para("Hệ thống có 14 ca sử dụng: UC01 quản lý khách hàng, UC02 dịch vụ và bảng giá, UC03 tạo đơn, UC04 tra cứu đơn, UC05 cập nhật trạng thái xử lý, "
-         "UC06 gửi thông báo (được UC03, UC05 «include»), UC07 thanh toán, UC08 phân công giao nhận, UC09 lấy và trả đồ tận nơi, UC10 theo dõi GPS, "
-         "UC11 nhân viên và phân quyền, UC12 chi nhánh, UC13 kho vật tư, UC14 báo cáo. Ca quan trọng nhất được đặc tả ở Bảng 3.1."),
+         "UC06 gửi thông báo (được UC03, UC05 «include»), UC07 thanh toán, UC08 phân công giao hàng, UC09 giao đồ tận nhà, UC10 theo dõi GPS, "
+         "UC11 nhân viên và phân quyền, UC12 chi nhánh, UC13 kho vật tư (phiếu nhập/xuất), UC14 báo cáo. Ca quan trọng nhất được đặc tả ở Bảng 3.1."),
     tbl("Bảng 3.1. Đặc tả ca sử dụng UC03 – Tạo đơn hàng", ["Mục", "Nội dung"], [
         ("Tác nhân", "Chính: NV tiếp nhận. Phụ: khách hàng (nhận thông báo)."),
         ("Tiền điều kiện", "NV đã đăng nhập, có quyền thao tác M03; khách hàng đã có trong hệ thống."),
-        ("Luồng chính", "1. NV chọn khách, chi nhánh, hình thức tiếp nhận.\n2. NV thêm dịch vụ kèm khối lượng/số lượng; hệ thống tính tiền theo đơn giá hiện hành.\n"
-                        "3. Với đơn lấy tận nơi, NV nhập địa chỉ lấy và trả.\n4. NV xác nhận; hệ thống kiểm tra QĐ01, QĐ02, QĐ04, lưu đơn với giá đã chụp (QĐ06).\n"
-                        "5. Hệ thống tạo hồ sơ xử lý (Đã tiếp nhận), hồ sơ giao nhận nếu lấy tận nơi, và gửi thông báo cho khách."),
-        ("Luồng thay thế", "2a. Số lượng không hợp lệ (không dương, quá 1000, số món lẻ): báo lỗi.\n4a. Đơn rỗng hoặc thiếu địa chỉ (QĐ02), chi nhánh ngừng hoạt động (QĐ04): từ chối.\n"
+        ("Luồng chính", "1. NV chọn khách, chi nhánh, hình thức nhận lại đồ (khách tự lấy hoặc giao tận nhà).\n2. NV thêm dịch vụ kèm khối lượng/số lượng; hệ thống tính tiền theo đơn giá hiện hành.\n"
+                        "3. Với đơn giao tận nhà, NV nhập địa chỉ giao.\n4. NV xác nhận; hệ thống kiểm tra QĐ01, QĐ02, QĐ04, lưu đơn với giá đã chụp (QĐ06).\n"
+                        "5. Hệ thống tạo hồ sơ xử lý (Đã tiếp nhận), hồ sơ giao hàng (Chờ phân công) nếu giao tận nhà, và gửi thông báo cho khách."),
+        ("Luồng thay thế", "2a. Số lượng không hợp lệ (không dương, quá 1000, số món lẻ): báo lỗi.\n4a. Đơn rỗng hoặc đơn giao tận nhà thiếu địa chỉ giao (QĐ02), chi nhánh ngừng hoạt động (QĐ04): từ chối.\n"
                            "5a. catalog-service hoặc processing-service lỗi: trả 503, đơn không được lưu (bù trừ)."),
         ("Hậu điều kiện", "Đơn được lưu; trạng thái xử lý Đã tiếp nhận, trạng thái thanh toán Chưa thanh toán."),
     ], [1800, 7270]),
@@ -273,12 +274,14 @@ add(
          "OrderProcessFacade lưu đơn (sau khi hỏi branch-service), rồi gọi processing-service khởi tạo hồ sơ; processing-service phát sự kiện để notification-service nhắn tin. "
          "Nếu processing-service lỗi, Facade hủy đơn vừa lưu."),
     fig("H3_2_seq_cap_nhat_trang_thai.png", "Hình 3.5. Biểu đồ tuần tự: cập nhật trạng thái xử lý", h=8.0),
-    para("NV xử lý bấm chuyển trạng thái; ProcessingService kiểm tra quyền M04 rồi giao cho OrderProcessing, đối tượng này hỏi trạng thái hiện tại (**State**) để biết trạng thái kế tiếp. "
+    para("Nhân viên bấm chuyển bước; ProcessingService hỏi trạng thái hiện tại (**State**) bước kế tiếp do vai trò nào làm (nextPerformer), sai vai trò thì trả 403; bước giao tận nhà còn phải đúng NV được phân công. "
+         "Sau đó OrderProcessing chuyển sang trạng thái kế tiếp do trạng thái hiện tại quyết định. "
          "Sau đó OrderStatusPublisher phát sự kiện tới NotificationListener (**Observer**), listener gọi notification-service gửi SMS qua SmsSenderAdapter (**Adapter**). "
          "Nếu notification-service lỗi, publisher chỉ đếm số lần lỗi, đơn vẫn chuyển trạng thái."),
     fig("H3_3_seq_thanh_toan.png", "Hình 3.6. Biểu đồ tuần tự: thanh toán trực tuyến", h=8.0),
     para("order-service lấy tổng tiền đã chụp của đơn rồi gọi payment-service. PaymentService kiểm tra quyền M06 và đơn chưa thanh toán (QĐ07), sau đó Creator tương ứng "
-         "tạo bộ xử lý thanh toán (**Factory Method**); bộ xử lý trực tuyến gọi cổng thanh toán ngoài qua PaymentGatewayAdapter (**Adapter**). Luồng giao nhận được thiết kế tương tự."),
+         "tạo bộ xử lý thanh toán (**Factory Method**); bộ xử lý trực tuyến gọi cổng thanh toán ngoài qua PaymentGatewayAdapter (**Adapter**). Luồng giao tận nhà dùng chung API chuyển bước: "
+         "NV giao được phân công bấm Bắt đầu giao (sinh hành trình GPS 6 điểm), rồi Đã giao xong (đơn Hoàn tất, hồ sơ giao Đã giao)."),
     heading("3.4. Biểu đồ class"),
     para("Mỗi service có mô hình lớp riêng; các lớp thể hiện trực tiếp mẫu thiết kế được trình bày ở Chương 4."),
     fig("H3_5_class_catalog.png", "Hình 3.7. Biểu đồ lớp catalog-service (Composite, Strategy, Prototype)", h=4.0),
@@ -286,9 +289,9 @@ add(
     fig("H3_7_class_processing.png", "Hình 3.9. Biểu đồ lớp processing-service (State, Observer)", h=8.5),
     fig("H3_8_class_payment_notification.png", "Hình 3.10. Biểu đồ lớp payment-service và notification-service (Factory Method, Adapter)", h=9.5),
     heading("3.5. Biểu đồ state"),
-    fig("H3_9_state_xu_ly.png", "Hình 3.11. Biểu đồ state: trạng thái xử lý đơn", h=2.0),
-    para("Đơn đi qua 5 trạng thái; từ Đang giặt rẽ sang Đang ủi/hoàn thiện nếu đơn có dịch vụ là/ủi, ngược lại sang thẳng Sẵn sàng giao. Với đơn lấy tận nơi có thêm điều kiện: "
-         "chưa lấy đồ thì chưa giặt, chưa trả đồ thì chưa hoàn tất. Trạng thái thanh toán (Chưa thanh toán → Đã thanh toán, có thể Thất bại rồi thử lại) "
+    fig("H3_9_state_xu_ly.png", "Hình 3.11. Biểu đồ state: trạng thái xử lý đơn", h=11.0),
+    para("Đơn có 6 trạng thái; từ Đang giặt rẽ sang Đang ủi/hoàn thiện nếu đơn có dịch vụ là/ủi, ngược lại sang thẳng Sẵn sàng giao (các bước này do NV xử lý). "
+         "Từ Sẵn sàng giao, đơn giao tận nhà sang Đang giao rồi Hoàn tất (NV giao được phân công); đơn khách tự lấy sang thẳng Hoàn tất (NV tiếp nhận trả đồ tại quầy). Trạng thái thanh toán (Chưa thanh toán → Đã thanh toán, có thể Thất bại rồi thử lại) "
          "nằm ở payment-service, độc lập với trạng thái xử lý (QĐ07). Biểu đồ này là bản thiết kế của mẫu State (mục 4.4.2)."),
 )
 
@@ -387,15 +390,18 @@ add(
             "Strategy = PricingStrategy; ConcreteStrategy = PerKgPricing, PerItemPricing; Context = ServiceComponent.",
             "Nơi tính tiền không cần if/else; thêm cách tính mới cần một lớp, một đơn vị tính và một dòng trong forUnit(), phần dùng không đổi (TC04, TC05)."),
     pattern("4.4.2. State",
-            "Hành vi chuyển bước của đơn phụ thuộc trạng thái hiện tại và loại đơn (có ủi hay không); viết bằng switch dài thì khó mở rộng.",
-            "Mỗi trạng thái là một lớp cài đặt OrderState và tự quyết định trạng thái kế tiếp; OrderProcessing (context) giữ trạng thái hiện tại và lịch sử.",
-            "Context = OrderProcessing; State = OrderState; ConcreteState = OrderStates.Received, Washing, Ironing, Ready, Completed.",
+            "Bước tiếp theo của đơn và vai trò được thực hiện bước đó phụ thuộc trạng thái hiện tại và loại đơn (có ủi hay không, giao tận nhà hay khách tự lấy); viết bằng switch dài ở nhiều nơi thì khó mở rộng.",
+            "Mỗi trạng thái là một lớp cài đặt OrderState, tự quyết định trạng thái kế tiếp (next) và vai trò được chuyển bước (performer); OrderProcessing (context) giữ trạng thái hiện tại và lịch sử, ProcessingService từ chối người không đúng vai trò.",
+            "Context = OrderProcessing; State = OrderState; ConcreteState = OrderStates.Received, Washing, Ironing, Ready, Delivering, Completed.",
             "Thêm một bước mới trong luồng (ví dụ \"Đang sấy\") chỉ cần thêm một lớp trạng thái cùng mã trạng thái và sửa next() của bước liền trước. "
-            "Cái giá là số lớp tăng theo số trạng thái (TC12–TC14).",
-            ["public static final class Washing implements OrderState {",
-             "    @Override public StatusCode code() { return StatusCode.WASHING; }",
+            "Cái giá là số lớp tăng theo số trạng thái (TC12–TC14, TC37).",
+            ["public static final class Ready implements OrderState {",
+             "    @Override public StatusCode code() { return StatusCode.READY; }",
              "    @Override public OrderState next(OrderProcessing ctx) {",
-             "        return ctx.requiresIroning() ? new Ironing() : new Ready();",
+             "        return ctx.homeDelivery() ? new Delivering() : new Completed();",
+             "    }",
+             "    @Override public Role performer(OrderProcessing ctx) {   // ai được chuyển bước",
+             "        return ctx.homeDelivery() ? Role.COURIER : Role.RECEPTION;",
              "    }",
              "}"]),
     pattern("4.4.3. Observer",
@@ -416,7 +422,7 @@ add(
         ("Quản trị tạo, nhân bản gói dịch vụ", "Composite, Prototype"),
         ("NV tiếp nhận dựng đơn, tính tiền từng dòng", "Builder, Strategy, Composite"),
         ("order-service điều phối tạo đơn qua nhiều service, hủy nếu lỗi", "Facade (bù trừ kiểu Saga)"),
-        ("Hồ sơ xử lý chuyển trạng thái", "State"),
+        ("Hồ sơ xử lý chuyển trạng thái, đúng vai trò từng bước", "State"),
         ("Sự kiện được phát, khách nhận tin nhắn theo cấu hình bật/tắt SMS", "Observer, Adapter, Singleton"),
         ("Thanh toán trực tuyến qua cổng bên ngoài", "Factory Method, Adapter"),
     ], [5570, 3500]),
@@ -437,35 +443,36 @@ add(
         ("Sơ đồ", "Mermaid (mã nguồn trong diagrams/src)"),
     ], [2700, 6370]),
     para("Mã nguồn gồm 10 module Maven: laundry-common, discovery-server, api-gateway và 7 service; mỗi service theo cùng cấu trúc gói controller, service, domain, repository, "
-         "client, integration, config (tổng cộng 128 lớp Java, khoảng 4.700 dòng). Các script build.bat, start-all.bat, stop-all.bat, run-e2e.bat dùng để biên dịch, chạy và kiểm thử; reset-data.bat xóa dữ liệu để quay về dữ liệu mẫu."),
+         "client, integration, config (tổng cộng 129 tệp Java, khoảng 4.900 dòng). Các script build.bat, start-all.bat, stop-all.bat, run-e2e.bat dùng để biên dịch, chạy và kiểm thử; reset-data.bat xóa dữ liệu để quay về dữ liệu mẫu."),
     heading("5.2. Cài đặt các quy tắc nghiệp vụ"),
     tbl("Bảng 5.2. Vị trí cài đặt các quy tắc nghiệp vụ", ["Quy tắc", "Vị trí cài đặt", "Kiểm thử"], [
-        ("QĐ01, QĐ02", "OrderBuilder.build(); DeliveryService chỉ tạo giao nhận cho đơn lấy tận nơi, bắt buộc đủ địa chỉ", "TC09, TC23"),
-        ("QĐ03", "SimulatedGpsProvider; ràng buộc lấy/trả đồ với trạng thái ở ProcessingService, DeliveryService", "TC23, TC37"),
+        ("QĐ01, QĐ02", "ReceiveMethod (AT_STORE, HOME_DELIVERY); OrderBuilder.build() bắt buộc địa chỉ giao với đơn giao tận nhà; DeliveryService chỉ tạo hồ sơ giao cho đơn giao tận nhà, kiểm tra đúng NV được phân công", "TC09, TC23, TC24"),
+        ("QĐ03", "SimulatedGpsProvider sinh hành trình 6 điểm khi bắt đầu giao; vai trò từng bước ở OrderState.performer(), kiểm tra trong ProcessingService.advance()", "TC23, TC37"),
         ("QĐ04", "OrderService gọi branch-service kiểm tra chi nhánh đang hoạt động", "TC11, TC29"),
-        ("QĐ05", "StockItem theo cặp (chi nhánh, vật tư) trong branch-service", "TC28"),
+        ("QĐ05", "StockItem theo cặp (chi nhánh, vật tư); InventoryService.createVoucher() lập phiếu StockVoucher nhiều dòng, ghi trọn vẹn trong một giao dịch", "TC28, TC43, TC44"),
         ("QĐ06", "OrderBuilder.addLine() chép đơn giá từ catalog-service vào OrderLine", "TC10, TC34"),
         ("QĐ07", "Trạng thái xử lý ở processing-service, thanh toán ở payment-service", "TC21, TC22"),
     ], [1400, 6170, 1500]),
     heading("5.3. Kiểm thử"),
-    para("Kiểm thử đơn vị dùng JUnit 5 cho từng service, các service khác được thay bằng bản giả, CSDL là SQLite trong bộ nhớ nên chạy độc lập: **42/42 ca đạt**. "
-         "Kiểm thử đầu-cuối (e2e_test.py) chạy trên hệ thống thật qua Gateway: **11/11 đạt**; chế độ --failover thêm 2 ca tắt service: **2/2 đạt**."),
+    para("Kiểm thử đơn vị dùng JUnit 5 cho từng service, các service khác được thay bằng bản giả, CSDL là SQLite trong bộ nhớ nên chạy độc lập: **45/45 ca đạt**. "
+         "Kiểm thử đầu-cuối (e2e_test.py) chạy trên hệ thống thật qua Gateway: **12/12 đạt**; chế độ --failover thêm 2 ca tắt service: **2/2 đạt**."),
     tbl("Bảng 5.3. Kết quả kiểm thử đơn vị (tóm tắt)", ["Mã", "Nội dung và kết quả mong đợi", "Kết quả"], [
         ("TC01", "Singleton: getInstance() luôn trả cùng một đối tượng", "Đạt"),
         ("TC02–TC06", "Composite, Strategy, Prototype: Combo 47.700 đ/kg; trộn kg với món bị từ chối; 2,5 kg = 62.500 đ; 2,5 món bị từ chối; bản sao 45.050 đ", "Đạt"),
         ("TC07–TC11", "Builder, Facade: đơn 161.000 đ; đơn rỗng, thiếu địa chỉ, chi nhánh ngừng hoạt động bị từ chối; đơn cũ giữ giá khi đổi giá", "Đạt"),
-        ("TC12–TC16", "State, Observer: đủ 5 trạng thái; đơn chỉ giặt bỏ bước ủi; 4 sự kiện → 4 SMS; bên nhận lỗi đơn vẫn chuyển trạng thái", "Đạt"),
+        ("TC12–TC16", "State, Observer: NV xử lý qua các bước, NV tiếp nhận hoàn tất đơn khách tự lấy; đơn chỉ giặt bỏ bước ủi; 4 sự kiện → 4 SMS; bên nhận lỗi đơn vẫn chuyển trạng thái", "Đạt"),
         ("TC17–TC20, TC22", "Adapter, Factory Method: SMS lỗi được ghi nhận; tiền mặt, chuyển khoản, trực tuyến; cổng từ chối rồi thử lại; không thanh toán lại", "Đạt"),
-        ("TC23, TC24, TC37", "Giao nhận: đủ các bước, 6 + 6 điểm GPS; phân công sai vai trò bị từ chối; chưa lấy đồ chưa giặt, chưa trả chưa hoàn tất", "Đạt"),
+        ("TC23, TC24, TC37", "Giao tận nhà: phân công → Đang giao (6 điểm GPS) → Hoàn tất; phân công sai vai trò, chưa phân công, NV giao khác, đổi người khi đang giao bị từ chối; mỗi bước chỉ đúng vai trò được chuyển", "Đạt"),
         ("TC25, TC26", "Phân quyền: ma trận 11 thao tác, 13 xem, 26 không; thao tác sai vai trò bị từ chối", "Đạt"),
-        ("TC27–TC30", "Khách hàng, kho, báo cáo: trùng SĐT bị từ chối; tồn 5 có cảnh báo, xuất quá tồn bị từ chối; doanh thu theo chi nhánh", "Đạt"),
+        ("TC27–TC30", "Khách hàng, kho, báo cáo: trùng SĐT bị từ chối; phiếu nhập 20, xuất 15 → tồn 5 có cảnh báo, phiếu xuất quá tồn bị từ chối; doanh thu theo chi nhánh", "Đạt"),
         ("TC36, TC40", "Facade: processing-service lỗi thì không để lại đơn; lọc đơn theo khách hàng và trạng thái xử lý đúng", "Đạt"),
         ("TC41, TC42", "Lưu SQLite: mở lại file CSDL sau khi “khởi động lại” – đơn và giá đã chụp, trạng thái, lịch sử, GPS còn nguyên; mã đơn mới không trùng; đơn chuyển tiếp đúng", "Đạt"),
+        ("TC43, TC44", "Phiếu kho: một dòng xuất vượt tồn thì cả phiếu bị từ chối, không dòng nào bị trừ; lịch sử phiếu mới nhất trước, có tồn sau phiếu, lọc theo loại và vật tư", "Đạt"),
     ], [1700, 6370, 1000]),
     tbl("Bảng 5.4. Kết quả kiểm thử đầu-cuối", ["Mã", "Nội dung và kết quả quan sát", "Kết quả"], [
         ("TC31", "8 ứng dụng (7 service + Gateway) đăng ký với Eureka; gọi API qua cổng 8080", "Đạt"),
-        ("E2E-01..05", "Tạo đơn, khởi tạo xử lý, 4 thông báo, giao nhận 12 điểm GPS, báo cáo gộp từ 3 service", "Đạt"),
-        ("TC21, TC34", "QĐ07 và QĐ06 qua hai service", "Đạt"),
+        ("E2E-01..06", "Tạo đơn, khởi tạo xử lý, 4 thông báo; giao tận nhà (NV giao bấm bước giặt → 403, chưa phân công → 400) với 6 điểm GPS; báo cáo gộp từ 3 service; phiếu nhập/xuất kho qua Gateway", "Đạt"),
+        ("TC21, TC34", "QĐ07 (thu tiền không đổi trạng thái xử lý; NV tiếp nhận hoàn tất đơn khách tự lấy) và QĐ06 qua hai service", "Đạt"),
         ("TC35, TC38, TC39", "NV xử lý tạo đơn → 403; gọi API nội bộ qua Gateway → 403; chưa đăng nhập → 401", "Đạt"),
         ("TC32", "Tắt notification-service: đơn vẫn chuyển trạng thái, số lần gửi lỗi tăng", "Đạt"),
         ("TC33", "Tắt catalog-service: tạo đơn trả 503 có thông báo rõ; API khách hàng vẫn hoạt động", "Đạt"),
@@ -474,11 +481,11 @@ add(
     tbl("Bảng 5.5. Kịch bản demo", ["Bước", "Thao tác", "Điểm minh họa"], [
         ("1", "Chạy start-all.bat, mở Eureka dashboard", "Service Discovery"),
         ("2", "Lễ tân tạo đơn giặt 5 kg + ủi 3 món (161.000 đ); quản trị đổi giá, xem lại đơn cũ", "API Gateway, Builder, QĐ06"),
-        ("3", "NV xử lý chuyển trạng thái, xem tab Thông báo", "State, Observer, Adapter"),
+        ("3", "NV xử lý chuyển trạng thái tới Sẵn sàng giao; lễ tân hoàn tất đơn khách tự lấy; xem tab Thông báo", "State, Observer, Adapter"),
         ("4", "Quản trị bật giả lập cổng từ chối; lễ tân thu tiền trực tuyến lần 1 thất bại, lần 2 thành công", "Factory Method, Adapter, QĐ07"),
-        ("5", "Đơn lấy tận nơi: phân công, lấy đồ, giặt, trả đồ, xem bản đồ GPS", "Giao nhận, ràng buộc trạng thái"),
+        ("5", "Đơn giao tận nhà: lễ tân phân công, NV xử lý giặt xong, NV giao bấm Bắt đầu giao → Đã giao xong, xem bản đồ GPS", "Giao tận nhà, phân quyền theo bước"),
         ("6", "Tắt notification-service rồi catalog-service, thao tác tiếp", "Cô lập lỗi (NFR10)"),
-        ("7", "Quản trị xem báo cáo", "Gộp dữ liệu từ 3 service"),
+        ("7", "NV kho lập phiếu nhập/xuất, xem lịch sử phiếu; quản trị xem báo cáo", "QĐ05, gộp dữ liệu từ 3 service"),
     ], [700, 5370, 3000]),
     fig("03_xu_ly_don_state.png", "Hình 5.1. Màn hình xử lý đơn (State)", h=6.5, folder=SHOT),
     fig("10_eureka_dashboard.png", "Hình 5.2. Eureka dashboard: các service đã đăng ký", h=7.5, folder=SHOT),
@@ -492,7 +499,7 @@ add(
     heading("1. Kết quả đạt được"),
     para("Nhóm đã đặc tả bài toán, thiết kế và cài đặt hệ thống quản lý dịch vụ giặt ủi theo kiến trúc Microservices gồm API Gateway, Eureka và 7 service; "
          "mô hình hóa bằng 5 loại biểu đồ UML; áp dụng 10 mẫu GoF và 4 mẫu kiến trúc vào đúng vấn đề của bài toán. Hệ thống chạy được các luồng chính, "
-         "đạt 42/42 ca kiểm thử đơn vị, 11/11 ca đầu-cuối, chứng minh được cô lập lỗi khi tắt service và dữ liệu còn nguyên sau khi khởi động lại."),
+         "đạt 45/45 ca kiểm thử đơn vị, 12/12 ca đầu-cuối, chứng minh được cô lập lỗi khi tắt service và dữ liệu còn nguyên sau khi khởi động lại."),
     heading("2. Hạn chế"),
     bullet("SQLite phù hợp chạy trên một máy; mã do bộ đếm trong từng tiến trình cấp nên chưa chạy được nhiều bản sao của một service – cần CSDL máy chủ (PostgreSQL) và sequence/UUID."),
     bullet("Xác thực bằng header chỉ để minh họa; gọi thẳng cổng service có thể tự khai vai trò."),
@@ -513,7 +520,7 @@ add(
     heading("PHỤ LỤC"),
     heading("Phụ lục A. Hướng dẫn chạy hệ thống"),
     bullet("Yêu cầu: JDK 17, Maven 3.9; Python 3 nếu chạy kiểm thử đầu-cuối."),
-    bullet("Trong thư mục source-code/laundry-microservices: chạy build.bat (biên dịch, chạy 42 test), sau đó start-all.bat; đợi khoảng 60 giây. Muốn quay về dữ liệu mẫu: stop-all.bat rồi reset-data.bat."),
+    bullet("Trong thư mục source-code/laundry-microservices: chạy build.bat (biên dịch, chạy 45 test), sau đó start-all.bat; đợi khoảng 60 giây. Muốn quay về dữ liệu mẫu: stop-all.bat rồi reset-data.bat."),
     bullet("Mở http://localhost:8761 (Eureka, thấy 8 ứng dụng) và http://localhost:8080 (giao diện); đăng nhập nhanh theo vai trò, mật khẩu 123456."),
     bullet("Chạy run-e2e.bat để kiểm thử đầu-cuối; stop-all.bat để tắt toàn bộ."),
     heading("Phụ lục B. Cấu trúc thư mục nộp bài"),

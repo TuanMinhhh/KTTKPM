@@ -11,18 +11,18 @@ flowchart TB
     F --> P1
 
     subgraph XL["Nhánh xử lý và giao nhận (processing-service)"]
-        D0{"Lấy tận nơi?"}:::dec
+        D0{"Giao tận nhà?"}:::dec
         G1["NV tiếp nhận phân công NV giao nhận"]:::act
-        G2["NV giao nhận lấy đồ<br/>(ghi hành trình GPS)"]:::act
         M1{{"merge"}}:::dec
         X1["NV xử lý: Đang giặt"]:::act
         D1{"Có là/ủi?"}:::dec
         X2["NV xử lý: Đang ủi/hoàn thiện"]:::act
         X3["NV xử lý: Sẵn sàng giao"]:::act
-        D2{"Lấy tận nơi?"}:::dec
-        G3["NV giao nhận trả đồ<br/>(ghi hành trình GPS)"]:::act
-        G4["Khách nhận đồ tại quầy"]:::act
-        X4["NV xử lý: Hoàn tất"]:::act
+        D2{"Giao tận nhà?"}:::dec
+        G3["NV giao được phân công: Đang giao<br/>(ghi hành trình GPS)"]:::act
+        G5["NV giao được phân công: Hoàn tất"]:::act
+        G4["Khách đến quầy;<br/>NV tiếp nhận: Hoàn tất"]:::act
+        M2{{"merge"}}:::dec
         FF1(["⊗ kết thúc nhánh"]):::ff
         N1["Mỗi lần đổi trạng thái:<br/>notification-service gửi SMS"]:::sys
     end
@@ -36,15 +36,15 @@ flowchart TB
         FF2(["⊗ kết thúc nhánh"]):::ff
     end
 
-    D0 -- "có" --> G1 --> G2 --> M1
+    D0 -- "có" --> G1 --> M1
     D0 -- "không" --> M1
     M1 --> X1 --> D1
     D1 -- "có" --> X2 --> X3
     D1 -- "không" --> X3
     X3 --> D2
-    D2 -- "có" --> G3 --> X4
-    D2 -- "không" --> G4 --> X4
-    X4 --> FF1
+    D2 -- "có" --> G3 --> G5 --> M2
+    D2 -- "không" --> G4 --> M2
+    M2 --> FF1
     X1 -.- N1
 
     P1 --> D3

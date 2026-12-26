@@ -33,7 +33,7 @@ classDiagram
         +customer(id) OrderBuilder
         +branch(id) OrderBuilder
         +method(ReceiveMethod) OrderBuilder
-        +pickupAddress(a) OrderBuilder
+        +deliveryAddress(a) OrderBuilder
         +addLine(serviceId, qty) OrderBuilder
         +build() Order
     }

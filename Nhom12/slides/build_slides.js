@@ -129,7 +129,7 @@ agenda.forEach(([t, who], i) => {
   text(s, who, { x: 1.6, y: y + 0.36, w: 6.2, h: 0.3, fontSize: 14, color: C.accent4 });
 });
 card(s, 8.5, 1.55, 4.2, 4.6, C.background2, "summary");
-const stats = [["7", "microservice nghiệp vụ"], ["10", "mẫu thiết kế GoF"], ["42/42", "unit test đạt"]];
+const stats = [["7", "microservice nghiệp vụ"], ["10", "mẫu thiết kế GoF"], ["45/45", "unit test đạt"]];
 stats.forEach(([n, l], i) => {
   text(s, n, { x: 8.8, y: 1.8 + i * 1.45, w: 3.6, h: 0.8, fontSize: 44, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
   text(s, l, { x: 8.8, y: 2.6 + i * 1.45, w: 3.6, h: 0.35, fontSize: 15, color: C.text1 });
@@ -141,10 +141,10 @@ pres.addSection({ title: "Bài toán" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Bài toán" });
 title(s, "Bài toán: cửa hàng giặt ủi nhiều chi nhánh");
 text(s, bullets([
-  "Tiếp nhận đơn tại quầy hoặc lấy đồ tận nơi, theo dõi GPS mô phỏng",
-  "Xử lý giặt → (ủi) → sẵn sàng → hoàn tất, báo khách qua SMS",
+  "Nhận đồ tại cửa hàng; khách tự đến lấy hoặc giao tận nhà, theo dõi GPS mô phỏng",
+  "Giặt → (ủi) → sẵn sàng → (đang giao) → hoàn tất; mỗi bước đúng vai trò, báo khách qua SMS",
   "Thanh toán tiền mặt, chuyển khoản, cổng trực tuyến",
-  "Quản lý dịch vụ, bảng giá, nhân viên, chi nhánh, kho, báo cáo",
+  "Quản lý dịch vụ, bảng giá, nhân viên, chi nhánh, kho (phiếu nhập/xuất), báo cáo",
 ]), { x: 0.6, y: 1.45, w: 6.6, h: 2.6 });
 [["12", "nhóm chức năng"], ["7", "tác nhân"], ["7", "quy tắc nghiệp vụ"]].forEach(([n, l], i) => {
   const x = 7.6 + i * 1.75;
@@ -201,7 +201,7 @@ title(s, "Phân rã thành 7 service theo nghiệp vụ");
 const svcs = [
   ["catalog-service", ":8083", "M01 Dịch vụ, bảng giá", "Minh"],
   ["order-service", ":8084", "M02 Khách · M03 Đơn · M10 Báo cáo", "Anh"],
-  ["branch-service", ":8082", "M09 Chi nhánh, kho", "Anh"],
+  ["branch-service", ":8082", "M09 Chi nhánh, kho (phiếu)", "Anh"],
   ["processing-service", ":8085", "M04 Xử lý · M05 Giao nhận", "Tú"],
   ["notification-service", ":8087", "M07 Thông báo", "Tú"],
   ["payment-service", ":8086", "M06 Thanh toán", "Trường"],
@@ -347,24 +347,24 @@ memberSlide("order-service: Builder, Facade", "Cao Đức Anh", "H3_6_class_orde
     ["Facade", "OrderProcessFacade là điểm vào cho tạo đơn, thu tiền, chi tiết đơn – phối hợp OrderService, processing, payment, branch"],
     ["Bù trừ (Saga đơn giản)", "processing-service lỗi → hủy đơn vừa tạo, trả 503; đơn sai quy định không tốn mã (TC36)"],
   ] },
-  "Anh: demo tạo đơn 161.000 đ, xem chi tiết đơn, đơn lấy tận nơi thiếu địa chỉ bị từ chối. Câu hỏi: Facade khác Controller thế nào.");
+  "Anh: demo tạo đơn 161.000 đ, xem chi tiết đơn, đơn giao tận nhà thiếu địa chỉ bị từ chối. Câu hỏi: Facade khác Controller thế nào.");
 (() => {
   const sl = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Mẫu thiết kế" });
   title(sl, "processing-service: State, Observer");
   pill(sl, "Trình bày: Phạm Anh Tú", 10.15, 0.57, 2.55);
-  img(sl, DIA("H3_9_state_xu_ly.png"), 0.6, 1.3, 12.1, 1.6, "State");
-  img(sl, DIA("H4_10_observer.png"), 0.6, 3.05, 4.4, 3.85, "Observer");
+  img(sl, DIA("H3_9_state_xu_ly.png"), 0.6, 1.3, 2.95, 5.65, "State");
+  img(sl, DIA("H4_10_observer.png"), 3.7, 1.3, 3.75, 5.65, "Observer");
   const items = [
-    ["State", "Mỗi trạng thái tự quyết định trạng thái kế tiếp; Washing rẽ sang Ironing hoặc Ready tùy đơn có ủi (TC12–TC14)"],
+    ["State", "6 trạng thái; mỗi trạng thái tự quyết định bước kế tiếp và vai trò được chuyển (performer()): giặt/ủi do NV xử lý, giao tận nhà do NV giao được phân công, khách tự lấy do NV tiếp nhận (TC12–TC14, TC37)"],
     ["Observer", "OrderStatusPublisher báo cho NotificationListener → REST sang notification-service"],
     ["Cô lập lỗi", "publish() bắt lỗi từng Observer: tắt notification-service thì đơn vẫn chuyển trạng thái (TC16, TC32)"],
   ];
   items.forEach(([h, d], i) => {
-    const y = 3.15 + i * 1.25;
-    text(sl, h, { x: 5.4, y, w: 7.3, h: 0.38, fontSize: 18, bold: true, color: C.accent1 });
-    text(sl, d, { x: 5.4, y: y + 0.4, w: 7.3, h: 0.75, fontSize: 15 });
+    const y = [1.4, 3.1, 4.5][i];
+    text(sl, h, { x: 7.75, y, w: 4.95, h: 0.38, fontSize: 18, bold: true, color: C.accent1 });
+    text(sl, d, { x: 7.75, y: y + 0.4, w: 4.95, h: i === 0 ? 1.15 : 1.2, fontSize: 15 });
   });
-  sl.addNotes("Tú: demo chuyển trạng thái, xem thông báo, rồi đóng cửa sổ notification-service và chuyển tiếp. Câu hỏi: vì sao không dùng RabbitMQ.");
+  sl.addNotes("Tú: demo NV xử lý chuyển tới Sẵn sàng giao, NV khác bấm thì bị từ chối (403), xem thông báo, rồi đóng cửa sổ notification-service và chuyển tiếp. Câu hỏi: vì sao không dùng RabbitMQ.");
 })();
 memberSlide("payment, notification: Factory Method, Adapter", "Dương Tất Trường", "H4_5_adapter.png",
   [0.6, 1.3, 6.0, 5.5],
@@ -397,8 +397,8 @@ s.addNotes("Minh: API Gateway và Service Discovery có trong bài giảng (Netf
 pres.addSection({ title: "Kết quả" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kết quả" });
 title(s, "Kiểm thử: đúng nghiệp vụ và đúng kiến trúc");
-[["42/42", "unit test JUnit", "TC01–TC30 (trừ TC21) cùng TC36, TC37, TC40–TC42, phân quyền, kiểm tra đầu vào; service khác dùng bản giả"],
- ["11/11", "kiểm thử đầu-cuối", "Gọi qua Gateway như người dùng thật"],
+[["45/45", "unit test JUnit", "TC01–TC30 (trừ TC21) cùng TC36, TC37, TC40–TC44, phân quyền, kiểm tra đầu vào; service khác dùng bản giả"],
+ ["12/12", "kiểm thử đầu-cuối", "Gọi qua Gateway như người dùng thật"],
  ["2/2", "kiểm thử cô lập lỗi", "Tắt notification (TC32) và catalog (TC33) – hệ thống vẫn chạy"]].forEach(([n, l, d], i) => {
   const x = 0.6 + i * 4.1;
   text(s, n, { x, y: 1.45, w: 3.9, h: 1.0, fontSize: 54, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
@@ -416,7 +416,7 @@ s.addTable(tc.map((r, i) => r.map((c) => (i === 0 ? { text: c, options: { bold: 
   x: 0.6, y: 4.2, w: 12.1, colW: [1.2, 9.4, 1.5], fontSize: 14, color: C.text1, border: { type: "solid", pt: 0.75, color: "BFD3D9" },
   rowH: 0.44, valign: "middle", margin: 0.08, objectName: "tests",
 });
-s.addNotes("Trường: mvn clean package chạy 42 test; e2e_test.py chạy 11 ca qua Gateway; TC32/TC33 tắt hẳn service (chờ Eureka gỡ ~40 giây) để chứng minh cô lập lỗi.");
+s.addNotes("Trường: mvn clean package chạy 45 test; e2e_test.py chạy 12 ca qua Gateway; TC32/TC33 tắt hẳn service (chờ Eureka gỡ ~40 giây) để chứng minh cô lập lỗi.");
 
 // 17. Demo
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Kết quả" });
@@ -426,12 +426,12 @@ const steps = [
   "Eureka: 8 ứng dụng đã đăng ký",
   "NV tiếp nhận tạo đơn 161.000 đ (Builder)",
   "Quản trị đổi giá – đơn cũ không đổi",
-  "NV xử lý chuyển trạng thái – SMS",
+  "Chuyển trạng thái đúng vai trò – SMS",
   "Thu tiền online: thất bại rồi thành công",
-  "Lấy đồ → giặt xong → trả đồ, bản đồ GPS",
+  "Giao tận nhà: phân công → đang giao, GPS",
   "Tắt notification-service – vẫn xử lý được",
   "Tắt catalog-service – tạo đơn báo 503",
-  "Báo cáo chi nhánh gộp từ 3 service",
+  "Phiếu nhập/xuất kho; báo cáo từ 3 service",
 ];
 steps.forEach((t, i) => {
   const y = 1.4 + i * 0.6;
@@ -444,7 +444,7 @@ s.addNotes("Chạy start-all.bat trước giờ bảo vệ. Nếu máy lỗi, d�
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Kết quả" });
 s.addText("Kết luận", { placeholder: "title" });
 s.addText("Microservices giúp hệ thống chịu lỗi, triển khai độc lập và chia việc rõ ràng – với thiết kế giữ ở mức đơn giản", { placeholder: "body" });
-const done = ["7 service + Gateway + Eureka, giao diện web", "10 mẫu GoF (mỗi mẫu có test) + 4 mẫu kiến trúc", "42/42 unit test, 11/11 E2E, cô lập lỗi đạt"];
+const done = ["7 service + Gateway + Eureka, giao diện web", "10 mẫu GoF (mỗi mẫu có test) + 4 mẫu kiến trúc", "45/45 unit test, 12/12 E2E, cô lập lỗi đạt"];
 const next = ["PostgreSQL thay SQLite để chạy nhiều bản", "JWT tại Gateway", "Message broker cho thông báo, Docker"];
 [["Đạt được", done], ["Hướng phát triển", next]].forEach(([h, list], i) => {
   const x = 0.8 + i * 4.6;

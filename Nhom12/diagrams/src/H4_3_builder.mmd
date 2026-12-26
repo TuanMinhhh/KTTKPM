@@ -12,13 +12,13 @@ classDiagram
         -customerId
         -branchId
         -method ReceiveMethod
-        -pickupAddress
-        -returnAddress
+        -deliveryAddress
         -lines List~OrderLine~
         +forCatalog(CatalogClient)$ OrderBuilder
         +customer(id) OrderBuilder
         +branch(id) OrderBuilder
         +method(m) OrderBuilder
+        +deliveryAddress(a) OrderBuilder
         +addLine(serviceId, quantity) OrderBuilder
         +build() Order
     }

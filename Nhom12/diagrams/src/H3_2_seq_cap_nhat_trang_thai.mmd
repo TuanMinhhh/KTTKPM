@@ -1,6 +1,6 @@
 sequenceDiagram
     autonumber
-    actor XL as Nhân viên xử lý
+    actor XL as Nhân viên thực hiện bước
     participant UI as Web UI
     participant GW as API Gateway
     participant PS as processing-service<br/>ProcessingService
@@ -11,13 +11,19 @@ sequenceDiagram
     participant NO as notification-service
     participant SMS as SmsSenderAdapter
 
-    XL->>UI: Bấm "Chuyển trạng thái"
+    XL->>UI: Bấm "Chuyển sang: …"
     UI->>GW: PUT /api/processing/{orderId}/next
     GW->>PS: định tuyến lb://processing-service
-    PS->>PS: kiểm tra quyền M04 (MANAGE)
+    PS->>PS: kiểm tra quyền xem M04
+    PS->>OP: nextPerformer()
+    OP->>ST: performer(context)
+    ST-->>PS: vai trò được chuyển bước
+    alt vai trò người bấm khác vai trò của bước
+        PS-->>GW: 403 "Bước … do … thực hiện"
+    end
     PS->>OP: advance(nhân viên)
     OP->>ST: next(context)
-    ST-->>OP: trạng thái kế tiếp (Washing → Ironing hoặc Ready)
+    ST-->>OP: trạng thái kế tiếp (vd. Washing → Ironing hoặc Ready)
     OP-->>PS: StatusChange
     PS->>PUB: publish(OrderStatusEvent)
     PUB->>NL: onStatusChanged(event)

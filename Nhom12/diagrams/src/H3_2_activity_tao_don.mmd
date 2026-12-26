@@ -6,15 +6,15 @@ flowchart TB
 
     subgraph L1["Khách hàng"]
         S((" ")):::start
-        A1["Yêu cầu dịch vụ<br/>(tại quầy hoặc lấy tận nơi)"]:::act
+        A1["Mang đồ đến cửa hàng,<br/>chọn tự lấy hoặc giao tận nhà"]:::act
     end
     subgraph L2["NV tiếp nhận"]
         A2["Tìm khách hàng"]:::act
         D1{"Đã có?"}:::dec
         A3["Thêm khách hàng"]:::act
-        A4["Chọn chi nhánh, dịch vụ,<br/>khối lượng/số món, hình thức"]:::act
-        D2{"Lấy tận nơi?"}:::dec
-        A5["Nhập địa chỉ lấy và trả đồ"]:::act
+        A4["Chọn chi nhánh, dịch vụ,<br/>khối lượng/số món, hình thức nhận đồ"]:::act
+        D2{"Giao tận nhà?"}:::dec
+        A5["Nhập địa chỉ giao đồ"]:::act
         A6["Gửi yêu cầu tạo đơn"]:::act
         A7["Sửa thông tin theo thông báo lỗi"]:::act
     end
@@ -25,7 +25,7 @@ flowchart TB
         B3["Cấp mã đơn, lưu đơn"]:::sys
     end
     subgraph L4["processing-service, notification-service"]
-        C1["Tạo hồ sơ xử lý: Đã tiếp nhận;<br/>đơn lấy tận nơi: thêm hồ sơ giao nhận (Chờ phân công)"]:::sys
+        C1["Tạo hồ sơ xử lý: Đã tiếp nhận;<br/>đơn giao tận nhà: thêm hồ sơ giao (Chờ phân công)"]:::sys
         C2["Gửi SMS báo đã nhận đơn"]:::sys
         E((("  "))):::start
     end

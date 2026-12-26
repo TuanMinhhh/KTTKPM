@@ -35,7 +35,8 @@ def apply(doc, E, DIA):
     # ================= Mở đầu =================
     set_rich(P(1), "**Đề tài: HỆ THỐNG QUẢN LÝ DỊCH VỤ GIẶT ỦI THEO KIẾN TRÚC MICROSERVICES**")
     set_rich(P(5), text(5).replace("“Kiến trúc và thiết kế Hệ thống quản lý dịch vụ giặt ủi”",
-                                   "“Hệ thống quản lý dịch vụ giặt ủi theo kiến trúc Microservices”"))
+                                   "“Hệ thống quản lý dịch vụ giặt ủi theo kiến trúc Microservices”")
+                          .replace("giao nhận tận nơi", "giao đồ tận nhà"))
     set_rich(P(39), "Mỗi service lưu dữ liệu vào một cơ sở dữ liệu SQLite riêng (một file, không cần cài máy chủ CSDL); xác thực người dùng ở mức minh họa "
                     "(header sau đăng nhập) thay vì JWT; các service chạy trên một máy, mỗi service là một tiến trình riêng.")
     a = T(42)
@@ -115,27 +116,33 @@ def apply(doc, E, DIA):
     u03 = T(313)
     row_set(u03, "Tác nhân", 1, "Chính: NV tiếp nhận. Phụ: khách hàng (cung cấp thông tin, nhận thông báo).")
     row_set(u03, "Luồng thay thế", 1, "2a. Khối lượng không dương, quá 1000 hoặc số lượng món không nguyên: báo lỗi, NV nhập lại. / 4a. Đơn chưa có dịch vụ nào: báo lỗi. "
-                                      "/ 4b. Đơn lấy tận nơi thiếu địa chỉ lấy hoặc trả: từ chối (QĐ02). / 4c. Chi nhánh đã ngừng hoạt động: từ chối (QĐ04). "
+                                      "/ 4b. Đơn giao tận nhà thiếu địa chỉ giao: từ chối (QĐ02). / 4c. Chi nhánh đã ngừng hoạt động: từ chối (QĐ04). "
                                       "/ 4d. NV không đủ quyền: từ chối ngay, trước khi lấy giá. / 5a. catalog-service hoặc processing-service không phản hồi: báo lỗi 503, "
                                       "đơn không được lưu (đơn vừa tạo bị hủy – bù trừ).")
     u05 = T(316)
-    row_set(u05, "Luồng chính", 1, "1. NV chọn đơn cần xử lý. / 2. NV yêu cầu chuyển sang bước tiếp theo. / 3. Hệ thống xác định trạng thái kế tiếp; đơn không có dịch vụ "
-                                   "là/ủi bỏ qua bước Đang ủi/hoàn thiện. / 4. Hệ thống ghi lịch sử (trạng thái cũ, trạng thái mới, nhân viên, thời điểm). / 5. processing-service "
+    row_set(u05, "Tác nhân", 1, "Chính: NV xử lý (Đang giặt, Đang ủi, Sẵn sàng giao); NV giao nhận được phân công (Đang giao, Hoàn tất – đơn giao tận nhà); "
+                                "NV tiếp nhận (Hoàn tất – đơn khách tự lấy). Phụ: khách hàng (nhận thông báo).")
+    row_set(u05, "Tiền điều kiện", 1, "Đơn đã được tạo và có hồ sơ xử lý; NV có quyền xem M04 và đúng vai trò của bước tiếp theo.")
+    row_set(u05, "Luồng chính", 1, "1. NV chọn đơn cần xử lý. / 2. NV yêu cầu chuyển sang bước tiếp theo. / 3. Hệ thống hỏi trạng thái hiện tại bước kế tiếp và vai trò được thực hiện, "
+                                   "kiểm tra người bấm đúng vai trò; đơn không có dịch vụ là/ủi bỏ qua bước Đang ủi/hoàn thiện, đơn khách tự lấy không qua bước Đang giao. / 4. Hệ thống ghi lịch sử (trạng thái cũ, trạng thái mới, nhân viên, thời điểm). / 5. processing-service "
                                    "phát sự kiện đổi trạng thái; notification-service gửi tin nhắn cho khách và lưu thông báo (UC06). / 6. Hệ thống hiển thị trạng thái mới.")
-    row_set(u05, "Luồng thay thế", 1, "1a. NV không đủ quyền: từ chối. / 3a. Đơn đã Hoàn tất: báo lỗi, không đổi trạng thái. / 3b. Đơn lấy tận nơi chưa lấy đồ (khi bắt đầu giặt) "
-                                      "hoặc chưa trả đồ (khi hoàn tất): từ chối. / 5a. notification-service hoặc dịch vụ SMS lỗi: trạng thái xử lý vẫn đổi, lỗi được ghi nhận.")
+    row_set(u05, "Luồng thay thế", 1, "1a. NV không đủ quyền: từ chối. / 3a. Đơn đã Hoàn tất: báo lỗi, không đổi trạng thái. / 3b. Người bấm không đúng vai trò của bước: từ chối (403). "
+                                      "/ 3c. Bước giao tận nhà mà đơn chưa được phân công (400) hoặc người bấm không phải NV được phân công (403): từ chối. / 5a. notification-service hoặc dịch vụ SMS lỗi: trạng thái xử lý vẫn đổi, lỗi được ghi nhận.")
     u07 = T(319)
     row_set(u07, "Luồng chính", 1, "1. NV chọn đơn và phương thức thanh toán (tiền mặt, chuyển khoản hoặc trực tuyến). / 2. order-service lấy tổng tiền đã chụp của đơn và gửi "
                                    "sang payment-service. / 3. payment-service tạo bộ xử lý tương ứng với phương thức và thực hiện thanh toán. / 4. Tiền mặt, chuyển khoản: ghi nhận "
                                    "Đã thanh toán. Trực tuyến: gửi yêu cầu tới cổng thanh toán, nhận kết quả. / 5. Hệ thống lưu giao dịch và cập nhật trạng thái thanh toán của đơn.")
     u09 = T(322)
-    row_set(u09, "Tiền điều kiện", 1, "Đơn thuộc hình thức lấy tận nơi và có hồ sơ giao nhận ở trạng thái Chờ phân công.")
-    row_set(u09, "Luồng chính", 1, "1. NV tiếp nhận phân công đơn cho một NV giao nhận (UC08); trạng thái giao nhận là Đã phân công. / 2. NV giao nhận được phân công xác nhận "
-                                   "đã lấy đồ; hệ thống ghi hành trình GPS mô phỏng từ chi nhánh tới địa chỉ lấy đồ; trạng thái là Đã lấy đồ. / 3. Đơn được xử lý (UC05); khi "
-                                   "trạng thái xử lý là Sẵn sàng giao, NV giao nhận xác nhận đã trả đồ; hệ thống ghi hành trình tới địa chỉ trả đồ; trạng thái là Đã trả đồ. "
-                                   "/ 4. NV xử lý chuyển đơn sang Hoàn tất.")
-    row_set(u09, "Luồng thay thế", 1, "1a. Phân công cho nhân viên không thuộc vai trò giao nhận: từ chối. / 2a. NV không phải người được phân công: từ chối. / 2b. Thực hiện "
-                                      "sai thứ tự trạng thái (ví dụ trả đồ khi chưa lấy đồ): báo lỗi. / 3a. Đơn chưa Sẵn sàng giao: từ chối trả đồ.")
+    row_set(u09, "Tác nhân", 1, "Chính: NV giao nhận được phân công. Phụ: NV tiếp nhận hoặc quản trị viên (phân công); NV xử lý (đưa đơn tới Sẵn sàng giao).")
+    row_set(u09, "Tiền điều kiện", 1, "Đơn thuộc hình thức giao tận nhà và có hồ sơ giao hàng ở trạng thái Chờ phân công.")
+    row_set(u09, "Luồng chính", 1, "1. NV tiếp nhận phân công đơn cho một NV giao nhận (UC08); hồ sơ giao là Đã phân công (đổi người được cho tới khi bắt đầu giao). "
+                                   "/ 2. NV xử lý chuyển đơn tới Sẵn sàng giao (UC05). / 3. NV giao nhận được phân công bấm Bắt đầu giao: đơn sang Đang giao, hệ thống ghi "
+                                   "hành trình GPS mô phỏng từ chi nhánh tới địa chỉ giao (UC10); hồ sơ giao là Đang giao. / 4. Giao xong, NV giao nhận bấm Đã giao xong: "
+                                   "đơn Hoàn tất, hồ sơ giao là Đã giao.")
+    row_set(u09, "Luồng thay thế", 1, "1a. Phân công cho nhân viên không thuộc vai trò giao nhận: từ chối. / 1b. Đơn đã bắt đầu giao: không phân công lại được. "
+                                      "/ 3a. Đơn chưa được phân công: từ chối (400). / 3b. NV không phải người được phân công: từ chối (403). / 3c. Đơn chưa Sẵn sàng giao: "
+                                      "chưa đến lượt bước giao.")
+    row_set(u09, "Hậu điều kiện", 1, "Đơn ở trạng thái Hoàn tất; hồ sơ giao ở trạng thái Đã giao và lưu hành trình GPS.")
     for i in range(323, 330):
         if E[i].tag.endswith('}p') and text(i).startswith("Quy trình nghiệp vụ được chia thành hai biểu đồ"):
             set_rich(E[i], "Quy trình nghiệp vụ được chia thành hai biểu đồ có phân làn (swimlane) theo vai trò và service. Hình 3.2 mô tả giai đoạn tiếp nhận và tạo đơn. "
@@ -162,7 +169,7 @@ def apply(doc, E, DIA):
         480: "**Vai trò.** Component = ServiceComponent; Leaf = BasicService; Composite = ServicePackage; Client = CatalogService (báo giá).",
         497: "**Vai trò.** Facade = OrderProcessFacade; các hệ thống con = OrderService, CustomerService và các Feign client ProcessingClient, PaymentClient, BranchClient; Client = OrderController.",
         516: "**Vai trò.** Strategy = PricingStrategy; ConcreteStrategy = PerKgPricing, PerItemPricing; Context = ServiceComponent (priceFor()).",
-        533: "**Vai trò.** Context = OrderProcessing; State = OrderState; ConcreteState = OrderStates.Received, Washing, Ironing, Ready, Completed.",
+        533: "**Vai trò.** Context = OrderProcessing; State = OrderState; ConcreteState = OrderStates.Received, Washing, Ironing, Ready, Delivering, Completed; mỗi trạng thái còn cài performer() – vai trò được chuyển bước.",
         550: "**Vai trò.** Subject = OrderStatusPublisher (bộ phát sự kiện riêng thay cho chính OrderProcessing); Observer = OrderStatusListener; "
              "ConcreteObserver = NotificationListener (gọi REST sang notification-service).",
     }
@@ -195,6 +202,100 @@ def apply(doc, E, DIA):
     for i in range(len(E)):
         if E[i].tag.endswith("}p") and '"Đã hủy"' in text(i):
             set_rich(P(i), '**Lợi ích và lưu ý.** Quy tắc chuyển trạng thái nằm trong từng trạng thái; thêm một bước mới trong luồng (ví dụ "Đang sấy" giữa "Đang giặt" và "Đang ủi") chỉ cần thêm một lớp trạng thái cùng mã trạng thái tương ứng và sửa next() của bước liền trước, các trạng thái khác không phải sửa. Cái giá là số lớp tăng theo số trạng thái. Biểu đồ trạng thái ở Hình 3.14 là bản thiết kế tương ứng của mẫu này.')
+
+    # ================= Đợt rà soát 12/2026: giao tận nhà, phân quyền theo bước, phiếu kho =================
+    def runs_replace(i, old, new):
+        """Thay chữ trong từng run (giữ nguyên định dạng: in nghiêng, phông mã nguồn...)."""
+        p = Paragraph(E[i], doc)
+        for r in p.runs:
+            if old in r.text:
+                r.text = r.text.replace(old, new)
+                return
+        raise KeyError((i, old))
+
+    def keep_label(i, body):
+        """Giữ nhãn in đậm ở đầu đoạn (ví dụ "Khó quản lý giao nhận:") và thay phần sau."""
+        label = Paragraph(E[i], doc).runs[0].text.strip()
+        set_rich(P(i), f"**{label}** {body}")
+
+    runs_replace(3, "mở rộng hình thức nhận và giao đồ tận nơi", "mở rộng hình thức giao đồ tận nhà")
+    t22 = T(22)
+    row_set(t22, "5", 2, "Khách mang đồ đến cửa hàng; hỗ trợ hai hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà; lưu địa chỉ giao và nhân viên phụ trách.")
+    row_set(t22, "11", 2, "Quản lý danh mục vật tư, phiếu nhập/xuất và tồn kho cơ bản tại từng chi nhánh.")
+    set_rich(P(25), "Khách mang đồ đến cửa hàng; mỗi đơn hàng chọn một trong hai hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà. Giao tận nhà miễn phí.")
+    set_rich(P(26), "Đối với đơn giao tận nhà, hệ thống lưu địa chỉ giao đồ và nhân viên giao nhận được phân công; chỉ người được phân công mới giao đơn đó.")
+    set_rich(P(37), "Quản lý kho chỉ thực hiện theo dõi danh mục vật tư, phiếu nhập/xuất và số lượng tồn cơ bản; không xây dựng nghiệp vụ kế toán hoặc quản lý tồn kho chuyên sâu.")
+    set_rich(P(67), "Khách hàng mang đồ đến cửa hàng; sau khi xử lý xong, khách có thể tự đến lấy hoặc được giao tận nhà. Với hình thức giao tận nhà, hệ thống lưu địa chỉ giao, "
+                    "nhân viên giao nhận được phân công và hỗ trợ mô phỏng theo dõi hành trình GPS.")
+    keep_label(74, "Việc giao đồ tận nhà cần theo dõi địa chỉ, nhân viên phụ trách và tình trạng thực hiện.")
+    keep_label(76, "Không có chứng từ nhập, xuất và số liệu tồn cơ bản khiến việc kiểm soát vật tư phục vụ hoạt động giặt ủi gặp khó khăn.")
+    set_rich(P(85), "Hỗ trợ hai hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà.")
+    t94 = T(94)
+    row_set(t94, "2", 2, "Tiếp nhận yêu cầu, quản lý thông tin khách hàng, tạo đơn hàng, thu tiền, phân công giao hàng và trả đồ cho khách tự đến lấy.")
+    row_set(t94, "3", 2, "Thực hiện các công đoạn giặt, sấy, là/ủi, hoàn thiện và chuyển đơn tới trạng thái Sẵn sàng giao.")
+    row_set(t94, "4", 2, "Giao đồ tận nhà cho đơn được phân công, cập nhật trạng thái Đang giao, Hoàn tất và hành trình GPS mô phỏng.")
+    row_set(t94, "6", 2, "Quản lý danh mục vật tư, lập phiếu nhập/xuất và theo dõi tồn kho cơ bản.")
+    set_rich(P(102), "Lựa chọn hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà.")
+    set_rich(P(108), "Đối với đơn giao tận nhà, nhân viên cần nhập địa chỉ giao đồ. Hệ thống tạo hồ sơ giao hàng ở trạng thái Chờ phân công để phân công nhân viên giao nhận.")
+    steps_143 = {
+        118: "**1.4.3. Quy trình giao tận nhà**",
+        119: "Khách luôn mang đồ đến cửa hàng. Đối với đơn hàng chọn hình thức giao tận nhà, quy trình được thực hiện như sau:",
+        120: "Nhân viên tiếp nhận ghi nhận địa chỉ giao đồ khi lập đơn.",
+        121: "Hệ thống tạo hồ sơ giao hàng ở trạng thái Chờ phân công.",
+        122: "Nhân viên tiếp nhận hoặc quản trị viên phân công một nhân viên giao nhận (có thể đổi người cho tới khi bắt đầu giao).",
+        123: "Nhân viên xử lý giặt, ủi và chuyển đơn tới trạng thái “Sẵn sàng giao”.",
+        124: "Nhân viên giao nhận được phân công bấm “Bắt đầu giao”: đơn chuyển sang “Đang giao”, hệ thống ghi hành trình GPS mô phỏng và hiển thị trên bản đồ.",
+        125: "Giao xong, nhân viên giao nhận bấm “Đã giao xong”: đơn chuyển sang “Hoàn tất”.",
+        126: "Với đơn khách tự đến lấy, khi đơn “Sẵn sàng giao”, nhân viên tiếp nhận trao đồ tại quầy và chuyển đơn sang “Hoàn tất”.",
+        127: "Mỗi bước chỉ do đúng vai trò phụ trách thực hiện; hệ thống ghi lịch sử và gửi thông báo cho khách.",
+        128: "Việc giao tận nhà trong phạm vi đề tài là miễn phí, không phát sinh khoản phí giao hàng riêng.",
+    }
+    for i, t in steps_143.items():
+        set_rich(P(i), t)
+    set_rich(P(141), "Lập phiếu nhập kho gồm nhiều dòng vật tư, ghi lý do và người lập.")
+    set_rich(P(142), "Lập phiếu xuất kho; một dòng xuất vượt tồn thì cả phiếu bị từ chối; phiếu đã lập không sửa, không xóa.")
+    t148 = T(148)
+    row_set(t148, "QĐ01", 1, "Hình thức nhận lại đồ")
+    row_set(t148, "QĐ01", 2, "Khách mang đồ đến cửa hàng; mỗi đơn hàng chọn một trong hai hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà. Giao tận nhà miễn phí.")
+    row_set(t148, "QĐ02", 1, "Thông tin giao tận nhà")
+    row_set(t148, "QĐ02", 2, "Đơn giao tận nhà phải có địa chỉ giao đồ và nhân viên giao nhận được phân công; chỉ người được phân công mới giao đơn đó.")
+    row_set(t148, "QĐ05", 2, "Mỗi chi nhánh có số liệu kho vật tư cơ bản riêng; tồn kho chỉ thay đổi qua phiếu nhập/xuất, phiếu đã lập không sửa, không xóa.")
+    t153 = T(153)
+    row_set(t153, "FR06", 1, "Quản lý giao tận nhà")
+    row_set(t153, "FR06", 2, "Cho phép ghi nhận địa chỉ giao với đơn giao tận nhà, phân công nhân viên giao nhận, ghi nhận bắt đầu giao và đã giao.")
+    row_set(t153, "FR11", 2, "Cho phép quản lý thông tin chi nhánh, danh mục vật tư; lập phiếu nhập/xuất, xem lịch sử phiếu và số lượng tồn tại từng chi nhánh.")
+    set_rich(P(167), "Hệ thống hỗ trợ lựa chọn hình thức nhận lại đồ: khách tự đến cửa hàng lấy hoặc giao tận nhà.")
+    set_rich(P(168), "Với đơn giao tận nhà, hệ thống lưu địa chỉ giao đồ.")
+    set_rich(P(171), "Hệ thống ghi nhận bắt đầu giao và đã giao; chỉ nhân viên được phân công mới thực hiện được.")
+    row_set(d, "8", 2, "Đơn hàng, địa chỉ giao, nhân viên phụ trách, trạng thái giao hàng.")
+    t195 = T(195)
+    row_set(t195, "Giao nhận", 1, "Khách mang đồ đến cửa hàng; hỗ trợ khách tự đến lấy hoặc giao tận nhà.")
+    row_set(t195, "Giao nhận", 2, "Giao tận nhà miễn phí.")
+    row_set(t195, "Quản lý kho", 1, "Quản lý danh mục vật tư, phiếu nhập/xuất và số lượng tồn cơ bản.")
+    set_rich(P(198), text(198).replace("giao nhận tận nơi", "giao tận nhà"))
+    row_set(uc, "UC05", 2, "NV xử lý; NV giao nhận (giao tận nhà); NV tiếp nhận (hoàn tất đơn khách tự lấy)")
+    row_set(uc, "UC08", 1, "Phân công giao hàng")
+    row_set(uc, "UC09", 1, "Giao đồ tận nhà")
+    row_set(uc, "UC13", 1, "Quản lý kho vật tư (phiếu nhập/xuất)")
+    set_rich(P(311), text(311).replace("lấy trả đồ tận nơi (UC09, kèm UC08)", "giao đồ tận nhà (UC09, kèm UC08)"))
+    row_set(u03, "Luồng chính", 1, "1. NV chọn khách hàng, chi nhánh và hình thức nhận lại đồ (khách tự lấy hoặc giao tận nhà). / 2. NV thêm từng dịch vụ kèm khối lượng hoặc số lượng; "
+                                   "hệ thống tính tiền từng dòng theo đơn giá hiện hành. / 3. NV nhập ghi chú, thời gian hẹn (nếu có); với đơn giao tận nhà, nhập địa chỉ giao. "
+                                   "/ 4. NV xác nhận. Hệ thống kiểm tra QĐ01, QĐ02, QĐ04, lưu đơn cùng đơn giá đã chụp (QĐ06) và tính tổng tiền. / 5. Hệ thống tạo hồ sơ xử lý "
+                                   "ở trạng thái Đã tiếp nhận và gửi thông báo cho khách. / 6. Nếu giao tận nhà, hệ thống tạo hồ sơ giao hàng ở trạng thái Chờ phân công. "
+                                   "/ 7. Hệ thống hiển thị đơn và tổng tiền.")
+    row_set(u03, "Hậu điều kiện", 1, "Đơn được lưu; trạng thái xử lý là Đã tiếp nhận, trạng thái thanh toán là Chưa thanh toán; có hồ sơ giao hàng (Chờ phân công) nếu giao tận nhà.")
+    runs_replace(321, "Lấy và trả đồ tận nơi", "Giao đồ tận nhà")
+    set_rich(P(421), text(421).replace("Vấn đề. ", "**Vấn đề.** ", 1).replace("(địa chỉ lấy và trả đồ)", "(địa chỉ giao đồ khi giao tận nhà)"))
+    runs_replace(431, "if (method == ReceiveMethod.HOME_PICKUP", "if (method == ReceiveMethod.HOME_DELIVERY && isBlank(deliveryAddress)) {")
+    E[432].getparent().remove(E[432])
+    runs_replace(433, "Đơn lấy đồ tận nơi phải có địa chỉ lấy đồ và địa chỉ trả đồ (QĐ02).", "Đơn giao tận nhà phải có địa chỉ giao đồ (QĐ02).")
+    set_rich(P(531), text(531).replace("TC12, TC13, TC14.", "TC12, TC13, TC14, TC37."))
+    set_rich(P(532), "**Vấn đề.** Đơn hàng có vòng đời Đã tiếp nhận → Đang giặt → (Đang ủi/hoàn thiện) → Sẵn sàng giao → (Đang giao) → Hoàn tất, với quy tắc rẽ nhánh "
+                     "(bỏ qua bước ủi nếu đơn không có dịch vụ là/ủi; chỉ đơn giao tận nhà mới qua Đang giao), mỗi bước chỉ một vai trò được thực hiện và cấm chuyển trạng thái "
+                     "khi đã hoàn tất. Dùng kiểu liệt kê kết hợp switch ở nhiều nơi khiến các điều kiện chuyển trạng thái và phân quyền theo bước dài, khó mở rộng.")
+    set_rich(P(533), "**Giải pháp.** OrderState là giao diện; mỗi trạng thái là một lớp (OrderStates.Received, Washing, Ironing, Ready, Delivering, Completed) tự quyết định "
+                     "trạng thái kế tiếp trong next() và vai trò được chuyển bước trong performer(). OrderProcessing là context giữ trạng thái hiện tại và lịch sử thay đổi, "
+                     "ủy quyền việc chuyển trạng thái cho trạng thái hiện tại; ProcessingService từ chối người không đúng vai trò của bước (TC37).")
     for i, r in sorted(roles.items(), reverse=True):
         E[i].addnext(para(r))
     flow = T(573)

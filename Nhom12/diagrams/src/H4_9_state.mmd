@@ -1,0 +1,47 @@
+classDiagram
+    direction TB
+    class ProcessingService {
+        +advance(actor, orderId) StatusChange
+    }
+    class OrderProcessing {
+        <<Context>>
+        -state OrderState
+        -requiresIroning boolean
+        -homeDelivery boolean
+        -history List~StatusChange~
+        +nextPerformer() Role
+        +advance(byEmployee) StatusChange
+    }
+    class OrderState {
+        <<interface – State>>
+        +code() StatusCode
+        +next(OrderProcessing) OrderState
+        +performer(OrderProcessing) Role
+    }
+    class Received {
+        next: Washing · performer: PROCESSOR
+    }
+    class Washing {
+        next: Ironing hoặc Ready · performer: PROCESSOR
+    }
+    class Ironing {
+        next: Ready · performer: PROCESSOR
+    }
+    class Ready {
+        next: Delivering hoặc Completed
+        performer: COURIER hoặc RECEPTION
+    }
+    class Delivering {
+        next: Completed · performer: COURIER
+    }
+    class Completed {
+        next: lỗi · performer: không có
+    }
+    ProcessingService --> OrderProcessing : kiểm tra vai trò = nextPerformer()
+    OrderProcessing o--> OrderState : trạng thái hiện tại
+    OrderState <|.. Received
+    OrderState <|.. Washing
+    OrderState <|.. Ironing
+    OrderState <|.. Ready
+    OrderState <|.. Delivering
+    OrderState <|.. Completed

@@ -8,18 +8,24 @@ classDiagram
     class OrderProcessing {
         -state OrderState
         -history List~StatusChange~
+        -homeDelivery boolean
         +advance(byEmployee) StatusChange
+        +nextStatus() Optional~StatusCode~
+        +nextPerformer() Role
+        +plannedSteps() List~StatusCode~
         +requiresIroning() boolean
     }
     class OrderState {
         <<interface>>
         +code() StatusCode
         +next(OrderProcessing) OrderState
+        +performer(OrderProcessing) Role
     }
     class Received
     class Washing
     class Ironing
     class Ready
+    class Delivering
     class Completed
     class OrderStatusPublisher {
         -listeners List~OrderStatusListener~
@@ -39,8 +45,9 @@ classDiagram
     }
     class DeliveryService {
         +assign(actor, orderId, courierId)
-        +markPickedUp(courier, orderId)
-        +markDelivered(courier, orderId)
+        ~checkAssignedCourier(actor, orderId)
+        ~startDelivering(orderId)
+        ~markDelivered(orderId)
     }
     class GpsProvider {
         <<interface>>
@@ -59,6 +66,7 @@ classDiagram
     OrderState <|.. Washing
     OrderState <|.. Ironing
     OrderState <|.. Ready
+    OrderState <|.. Delivering
     OrderState <|.. Completed
     OrderStatusPublisher o-- OrderStatusListener : Subject → Observer
     OrderStatusListener <|.. NotificationListener

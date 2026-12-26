@@ -1,11 +1,11 @@
 stateDiagram-v2
     direction LR
-    state "Giao nhận (processing-service)" as GN {
-        [*] --> PENDING : đơn lấy tận nơi được tạo
+    state "Giao tận nhà (processing-service)" as GN {
+        [*] --> PENDING : đơn giao tận nhà được tạo
         PENDING --> ASSIGNED : assign() [NV có vai trò COURIER]
         ASSIGNED --> ASSIGNED : phân công lại
-        ASSIGNED --> PICKED_UP : markPickedUp() [đúng NV được giao]
-        PICKED_UP --> DELIVERED : markDelivered() [trạng thái xử lý = READY]
+        ASSIGNED --> DELIVERING : đơn chuyển Sẵn sàng giao → Đang giao [đúng NV được phân công] / sinh 6 điểm GPS
+        DELIVERING --> DELIVERED : đơn chuyển Đang giao → Hoàn tất [đúng NV được phân công]
         DELIVERED --> [*]
     }
     state "Thanh toán (payment-service) – độc lập với xử lý (QĐ07)" as TT {

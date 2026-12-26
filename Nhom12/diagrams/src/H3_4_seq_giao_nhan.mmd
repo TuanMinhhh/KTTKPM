@@ -1,11 +1,11 @@
 sequenceDiagram
     autonumber
     actor LT as NV tiếp nhận
-    actor GN as NV giao nhận
     actor XL as NV xử lý
+    actor GN as NV giao nhận
     participant GW as API Gateway
-    participant DS as processing-service<br/>DeliveryService
     participant PS as processing-service<br/>ProcessingService
+    participant DS as processing-service<br/>DeliveryService
     participant ST as staff-service
     participant GPS as SimulatedGpsProvider
 
@@ -19,21 +19,25 @@ sequenceDiagram
     else hợp lệ
         DS-->>-GW: 200 – PENDING → ASSIGNED
     end
-    GN->>GW: PUT /api/deliveries/{orderId}/pickup
-    GW->>+DS: markPickedUp(courier, orderId)
-    DS->>DS: đúng người được phân công? trạng thái ASSIGNED?
-    DS->>+GPS: simulateRoute(chi nhánh, địa chỉ lấy, 5 bước)
-    GPS-->>-DS: 6 điểm GPS
-    DS-->>-GW: 200 – ASSIGNED → PICKED_UP
     XL->>GW: PUT /api/processing/{orderId}/next (nhiều lần)
-    GW->>+PS: advance – chỉ bắt đầu giặt khi đã lấy đồ
+    GW->>+PS: advance – performer = PROCESSOR
     PS-->>-GW: … → READY (Sẵn sàng giao)
-    GN->>GW: PUT /api/deliveries/{orderId}/deliver
-    GW->>+DS: markDelivered(courier, orderId)
-    DS->>DS: trạng thái giao nhận PICKED_UP? trạng thái xử lý READY?
-    DS->>+GPS: simulateRoute(chi nhánh, địa chỉ trả, 5 bước)
+    GN->>GW: PUT /api/processing/{orderId}/next ("Bắt đầu giao")
+    GW->>+PS: advance(courier, orderId)
+    PS->>PS: nextPerformer() = COURIER? (sai vai trò → 403)
+    PS->>+DS: checkAssignedCourier(courier, orderId)
+    alt chưa phân công / NV giao khác
+        DS-->>PS: 400 / 403
+    else đúng NV được phân công
+        DS-->>-PS: OK
+    end
+    PS->>+DS: startDelivering(orderId)
+    DS->>+GPS: simulateRoute(chi nhánh, địa chỉ giao, 5 bước)
     GPS-->>-DS: 6 điểm GPS
-    DS-->>-GW: 200 – PICKED_UP → DELIVERED
-    XL->>GW: PUT /api/processing/{orderId}/next
-    GW->>+PS: advance – chỉ Hoàn tất khi đã trả đồ
-    PS-->>-GW: READY → COMPLETED
+    DS-->>-PS: ASSIGNED → DELIVERING
+    PS-->>-GW: 200 – READY → DELIVERING (Đang giao)
+    GN->>GW: PUT /api/processing/{orderId}/next ("Đã giao xong")
+    GW->>+PS: advance – kiểm tra vai trò và NV được phân công
+    PS->>+DS: markDelivered(orderId)
+    DS-->>-PS: DELIVERING → DELIVERED
+    PS-->>-GW: 200 – DELIVERING → COMPLETED

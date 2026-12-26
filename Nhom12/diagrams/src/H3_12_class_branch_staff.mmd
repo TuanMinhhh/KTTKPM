@@ -4,8 +4,9 @@ classDiagram
         +allBranches()
         +setActive(actor, id, value)
         +stock(actor, branchId)
-        +receive(actor, branchId, req)
-        +issue(actor, branchId, req)
+        +createVoucher(actor, branchId, req)
+        +vouchers(actor, branchId, type, materialId)
+        +voucher(actor, branchId, voucherId)
     }
     class BranchService {
         +add(actor, name, address, phone) Branch
@@ -14,8 +15,9 @@ classDiagram
     }
     class InventoryService {
         +addMaterial(actor, name, unit) Material
-        +receive(actor, branchId, materialId, qty) StockItem
-        +issue(actor, branchId, materialId, qty) StockItem
+        +createVoucher(actor, branchId, type, note, lines) StockVoucher
+        +vouchers(actor, branchId, type, materialId) List~StockVoucher~
+        +voucher(actor, branchId, id) StockVoucher
         +stockOf(actor, branchId) List~StockView~
         +lowStock(branchId) List~StockItem~
     }
@@ -28,6 +30,16 @@ classDiagram
         -threshold int
         +add(qty)
         +remove(qty)
+    }
+    class StockVoucher {
+        <<record>>
+        id (PN…/PX…), type IN/OUT, note
+        createdBy, createdAt
+        lines List~Line~
+    }
+    class Line {
+        <<record>>
+        materialId, quantity, balanceAfter
     }
     class StaffController {
         +login(req) Employee
@@ -53,5 +65,7 @@ classDiagram
     InventoryService ..> SystemConfig : ngưỡng tồn mặc định
     BranchService ..> Branch
     InventoryService ..> StockItem
+    InventoryService ..> StockVoucher : lập phiếu (ghi trọn vẹn)
+    StockVoucher *-- "1..*" Line
     StaffController --> StaffService
     StaffService ..> Employee
